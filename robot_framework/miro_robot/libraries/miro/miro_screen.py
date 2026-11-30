@@ -893,27 +893,35 @@ class MiroScreen:
 
     _WT_TAB = "wnd[0]/usr/subHEADER_AND_ITEMS:SAPLMR1M:6005/tabsHEADER/tabpHEADER_WT"
     _WT_TBL = (_WT_TAB + "/ssubHEADER_SCREEN:SAPLFDCB:0080/subSUB_WT:SAPLFWTD:0120/tblSAPLFWTDWT_DIALOG")
+    _WT_CELL = _WT_TBL + "/ctxtACWT_ITEM-WT_WITHCD[1,{row}]"       # WTax code cell of the SAP recording
     _WT_KEEP_CODE = "J0"          # WTax code of 194Q (TDS on purchase)
 
-    def _wt_rows(self) -> list[dict]:
-        """Rows of the Withholding tax table: {row, name, code}. Cell ids are the ones of the SAP recording."""
-        tbl = self.s.find(self._WT_TBL, required=False)
-        if tbl is None:
-            return []
+    @staticmethod
+    def _wt_com(what: str, fn):
+        """Run one SAP call of the withholding tax step; a failure names the call in the log."""
         try:
-            n = min(int(tbl.RowCount), int(tbl.VisibleRowCount))
-        except Exception:
-            n = int(getattr(tbl, "RowCount", 0) or 0)
+            return fn()
+        except (SapError, MiroDataError):
+            raise
+        except Exception as exc:
+            raise SapError(f"Withholding tax: {what} failed - {type(exc).__name__}: {exc}") from exc
+
+    def _wt_rows(self) -> list[dict]:
+        """Rows of the Withholding tax table: {row, name, code}.
+        Rows are found by probing the recording's cell id [1,<row>] - no RowCount / VisibleRowCount needed."""
+        tbl = self.s.find(self._WT_TBL, required=False)
         out = []
-        for row in range(n):
-            cell = self.s.find(f"{self._WT_TBL}/ctxtACWT_ITEM-WT_WITHCD[1,{row}]", required=False)
+        for row in range(30):
+            cell = self.s.find(self._WT_CELL.format(row=row), required=False)
             if cell is None:
-                continue
-            code = str(cell.Text or "").strip()
-            try:
-                name = str(tbl.GetCell(row, 0).Text or "").strip()   # first column: "194Q - TDS on Pur..."
-            except Exception:
-                name = ""
+                break
+            code = self._wt_com(f"read WTax code of row {row}", lambda c=cell: str(c.Text or "").strip())
+            name = ""
+            if tbl is not None:
+                try:
+                    name = str(tbl.GetCell(row, 0).Text or "").strip()      # "194Q - TDS on Pur..."
+                except Exception:
+                    name = ""                                                # then the code J0 decides
             out.append({"row": row, "name": name, "code": code})
         return out
 
@@ -923,30 +931,42 @@ class MiroScreen:
 
     def handle_withholding_tax(self) -> None:
         """Withholding tax tab: keep ONLY the 194Q TDS line, clear the WTax code of every other line.
-        Navigation and cell ids are the SAP recording's (tabpHEADER_WT / ctxtACWT_ITEM-WT_WITHCD[1,<row>]).
+        Same SAP calls as the recording: select tab tabpHEADER_WT; for each other row
+        ctxtACWT_ITEM-WT_WITHCD[1,<row>] .text = "" / .setFocus / .caretPosition = 0.
         Raises MiroDataError when the 194Q line is not there at the end (nothing may be posted then)."""
         # The recording's ids use subscreen 6005 = header EXPANDED. After the item selection the header is collapsed
         # (6006), where the tab strip does not exist - so open it first and collapse it again at the end.
-        self.expand_header()
+        self._wt_com("expand header", self.expand_header)
         tab = self.s.find(self._WT_TAB, required=False)
         if tab is None:
             raise SapError(f"Withholding tax tab not found in MIRO ({self.s.screen_info()})")
-        tab.Select()
+        self._wt_com("select Withholding tax tab", tab.Select)
         self.s.wait_ready()
+        self.note("Withholding tax tab open")
         rows = self._wt_rows()
         self.note("Withholding tax lines: " + (", ".join(f"[{r['row']}] {r['name'] or '?'} = '{r['code']}'" for r in rows) or "none"))
         removed = []
         for r in rows:
             if self._wt_is_194q(r) or (not r["name"] and not r["code"]):
                 continue
-            cell = self.s.find(f"{self._WT_TBL}/ctxtACWT_ITEM-WT_WITHCD[1,{r['row']}]")
-            cell.Text = ""                         # recording: .text = ""
-            cell.SetFocus()                        # recording: .setFocus
-            cell.CaretPosition = 0                 # recording: .caretPosition = 0
+            cell = self.s.find(self._WT_CELL.format(row=r["row"]))
+            n = r["row"]
+            def _set(c=cell):
+                c.Text = ""                                    # recording: .text = ""
+            def _focus(c=cell):
+                c.SetFocus()                                   # recording: .setFocus
+            def _caret(c=cell):
+                c.CaretPosition = 0                            # recording: .caretPosition = 0
+            self._wt_com(f"clear WTax code of row {n}", _set)
+            self._wt_com(f"focus WTax code cell of row {n}", _focus)
+            try:
+                self._wt_com(f"caret of row {n}", _caret)
+            except SapError as exc:                            # cosmetic only - the code is already cleared
+                self.note(f"(ignored) {exc}")
             removed.append(r["name"] or r["code"])
         if removed:
-            self.s.enter()
-            self.handle_messages("withholding tax")
+            self._wt_com("press Enter", self.s.enter)
+            self._wt_com("handle SAP messages", lambda: self.handle_messages("withholding tax"))
             self.note(f"Withholding tax: cleared {removed}")
         left = self._wt_rows()
         if not any(self._wt_is_194q(r) for r in left):
@@ -954,9 +974,9 @@ class MiroScreen:
         others = [r for r in left if not self._wt_is_194q(r) and r["code"]]
         if others:
             raise SapError(f"Withholding tax: other WTax code(s) could not be removed: {others}")
-        self.select_tab("HEADER_TOTAL")            # back to Basic data for the next steps
+        self._wt_com("back to Basic data tab", lambda: self.select_tab("HEADER_TOTAL"))
         if self.cfg.collapse_header and not self.collapsed:       # same state as before this step
-            if self.s.press_name("RM08M-HEADER_COLLAPSE", required=False):
+            if self._wt_com("collapse header", lambda: self.s.press_name("RM08M-HEADER_COLLAPSE", required=False)):
                 self.collapsed = True
 
     def leave(self) -> None:
