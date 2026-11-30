@@ -1,0 +1,97 @@
+========================================================================================================================
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                         
+========================================================================================================================
+MIRO mode: POST | company code 2000 | source status MATCHED | SAP backend gui
+Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | step delay: 1.5s
+[ WARN ] MIRO_MODE=POST - invoices WILL be posted in SAP
+Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_INVOICE_ID is set: process only that one in... 1 invoice(s) with status MATCHED waiting for MIRO
+SAP session ready (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+=== Invoice 4678/26-27 | PO 6100019846 | GRN 5000340790 | total 24335.0 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Press Enter (popup)
+  > Type INVFO-BLDAT = 31.07.2026
+  > Type INVFO-XBLNR = 4678/26-27
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100019846
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2001
+  > Type INVFO-SECCO = 2001
+  > Type INVFO-SGTXT = HIGH TENSILE ALLEN CAP M20 X 100
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Press button DESELECT_ALL
+  > Tick item row 8
+  > Tick item row 10
+  > Tick item row 13
+  > Tick item row 17
+  > Tick item row 18
+  > Press Enter
+  > Press button REFRESH
+  > Reading MIRO item table (all rows, Reference Document column)
+Refresh: rows [8, 10, 13, 17, 18] kept, other rows removed -> now rows [1, 2, 3, 4, 5]
+Selected 5 row(s) [1, 2, 3, 4, 5] for GRN 5000340790 = 20,623.00 (invoice taxable 20,623.00); other GRNs left unselected: ['5000324084', '5000348764', '5000359571']
+  > Reading MIRO item table (all rows, Reference Document column)
+HSN row 1: 73181500 OK (only HSN on invoice)
+HSN row 2: 73181500 OK (only HSN on invoice)
+HSN row 3: 73181500 OK (only HSN on invoice)
+HSN row 4: 73181500 OK (only HSN on invoice)
+HSN row 5: 73181500 OK (only HSN on invoice)
+  > Press button RM08M-HEADER_COLLAPSE
+  > Open tab Basic data
+  > Type INVFO-WRBTR = 24335.00
+  > Press Enter
+  > Open tab Basic data
+Balance after amount: -0.16
+  > Balance -0.16 not zero -> Details tab, Unpl. Del. Csts
+  > Open tab Details
+  > Type INVFO-BLART = X0
+  > Type INVFO-BEZNK = -0.16
+  > Press Enter
+Doc. Type set: X0 Invoice - Mundhwa
+Unpl. Del. Csts -0.16 entered - balance 0
+4678/26-27: first try failed (TECH: com_error: (-2147352567, 'Exception occurred.', (613, 'SAP Frontend Server', 'The method got an invalid argument.', None, 0, 0), None)) -> retrying once
+  > Command field: /n
+  > Press Enter
+=== RETRY 1/1: invoice 4678/26-27 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 31.07.2026
+  > Type INVFO-XBLNR = 4678/26-27
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100019846
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2001
+  > Type INVFO-SECCO = 2001
+  > Type INVFO-SGTXT = HIGH TENSILE ALLEN CAP M20 X 100
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Press button DESELECT_ALL
+  > Tick item row 8
+  > Tick item row 10
+  > Tick item row 13
+  > Tick item row 17
+  > Tick item row 18
+  > Press Enter
+  > Press button REFRESH
+  > Reading MIRO item table (all rows, Reference Document column)
