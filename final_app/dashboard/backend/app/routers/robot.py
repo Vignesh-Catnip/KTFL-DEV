@@ -26,7 +26,7 @@ from sqlalchemy import func, or_, select
 from ..config import get_settings
 from ..database import session_factory
 from ..models import AuditLog, Invoice, RobotRun
-from .persist import audit
+from ..services.persist import audit
 
 log = logging.getLogger("clearmatch.robot")
 

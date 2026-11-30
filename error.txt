@@ -23,8 +23,6 @@ Traceback (most recent call last):
   File "C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\venv\Lib\site-packages\uvicorn\config.py", line 434, in load_app
     return import_from_string(self.app)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\venv\Lib\site-packages\uvicorn\importer.py", line 22, in import_from_string
-    raise exc from None
   File "C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\venv\Lib\site-packages\uvicorn\importer.py", line 19, in import_from_string
     module = importlib.import_module(module_str)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -37,10 +35,12 @@ Traceback (most recent call last):
   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
   File "<frozen importlib._bootstrap_external>", line 995, in exec_module
   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
-  File "C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\app\main.py", line 15, in <module>
-    from .routers import auth, doctypes, flows, invoices, robot as robot_router
-  File "C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\app\routers\robot.py", line 29, in <module>
-    from .persist import audit
-ModuleNotFoundError: No module named 'app.routers.persist'
+  File "C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\app\main.py", line 85, in <module>
+    app = create_app()
+          ^^^^^^^^^^^^
+  File "C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\app\main.py", line 72, in create_app
+    for r in (auth.router, invoices.router, flows.router, robot_router.router, doctypes.router):
+                                                          ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'app.routers.robot' has no attribute 'router'
 
 (venv) C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend>
