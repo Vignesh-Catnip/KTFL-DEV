@@ -1,6 +1,7 @@
-MIRO_SAP_RESPONSE_TIMEOUT=15
-MIRO_SAVE_WAIT_TIMEOUT=30
-
-
-ROBOT_STALL_MINUTES=5
-GRN_CUTOFF_DATE=2026-09-09
+Traceback (most recent call last):
+  File "C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\app\services\robot.py", line 304, in _execute
+    stall = max(0, cfg.robot_stall_minutes) * 60
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\venv\Lib\site-packages\pydantic\main.py", line 1105, in __getattr__
+    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+AttributeError: 'Settings' object has no attribute 'robot_stall_minutes'. Did you mean: 'robot_timeout_minutes'?
