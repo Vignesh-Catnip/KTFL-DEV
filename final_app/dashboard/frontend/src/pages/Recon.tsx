@@ -590,7 +590,7 @@ export default function Recon() {
               onChange={v => setEdits({ ...edits, invoice_date: v })}
             />
 
-            <div className="mrow hd"><span>Field</span><span>Invoice</span><span>GRN / SAP</span><span /></div>
+            <div className="mrow hd"><span>Field</span><span>Invoice</span><span>GRN (Datalake)</span><span /></div>
             {d.compare.rows.filter(r => r.field !== 'invoice_date').map(r => (
               <div className="mrow" key={r.field}>
                 <span className="field-k">{r.label}</span>
