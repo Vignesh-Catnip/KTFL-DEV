@@ -19,7 +19,7 @@ import time
 from .config import Config
 from .matching import (MiroDataError, MiroRow, extract_document_number, format_sap_amount,
                        format_sap_date, is_duplicate_message, parse_sap_number)
-from .sapgui import SapError, SapSession, get_scripting_application
+from .sapgui import SapError, SapLogonError, SapSession, get_scripting_application
 
 log = logging.getLogger("miro.screen")
 
@@ -33,6 +33,10 @@ def _logged_on(sess) -> bool:
         return bool(sess.Info.User) and sess.Info.Program != "SAPMSYST"
     except Exception:
         return False
+
+
+class _Retry(Exception):
+    pass
 
 
 def connect_sap(cfg: Config) -> SapSession:
@@ -85,9 +89,24 @@ def connect_sap(cfg: Config) -> SapSession:
                     if not _logged_on(sess):
                         s = SapSession(sess, cfg)
                         s.opened_by_robot = False
-                        s.find("wnd[0]").Maximize()
-                        logon(s, cfg)
-                        return s
+                        try:
+                            s.find("wnd[0]").Maximize()
+                            logon(s, cfg)
+                            return s
+                        except SapLogonError:
+                            raise                         # wrong / expired password: stop, do not try again
+                        except Exception as exc:
+                            # a half-closed / stuck logon window (typical right after a SAP recovery): it is useless,
+                            # close it and open a clean connection instead of failing the whole run
+                            log.warning("open logon window of %s could not be used (%s) - closing it", cfg.sap_connection, exc)
+                            try:
+                                conn.CloseConnection()
+                                time.sleep(3)
+                            except Exception as exc2:
+                                log.warning("could not close the stuck logon window: %s", exc2)
+                            raise _Retry()
+        except _Retry:
+            pass                                          # fall through to step 3 (new connection)
         except SapError:
             raise
         except Exception as exc:
@@ -100,15 +119,10 @@ def connect_sap(cfg: Config) -> SapSession:
     conn = app.OpenConnection(cfg.sap_connection, True)
     sess = conn.Children.ElementAt(0)
     s = SapSession(sess, cfg)
-    s.find("wnd[0]").Maximize()
-    logon(s, cfg)
-    return s
-
-
-    s.opened_by_robot = True
+    s.opened_by_robot = True                             # closed again by close_sap (never the user's own windows)
     s.connection = conn
-    s.find("wnd[0]").Maximize()
     try:
+        s.find("wnd[0]").Maximize()
         logon(s, cfg)
     except Exception:
         close_sap(s)                                     # do not leave a dead logon window behind
@@ -126,27 +140,47 @@ def close_sap(s) -> None:
         log.warning("could not close the SAP connection the robot opened: %s", exc)
 
 
+def _wait_logon_screen(s: SapSession, seconds: float = 12.0) -> str:
+    """'fields' = user/password screen, 'popup' = a dialog is open (e.g. multiple-logon), '' = neither appeared in time."""
+    deadline = time.time() + seconds
+    while True:
+        if s.exists("wnd[0]/usr/txtRSYST-BNAME"):
+            return "fields"
+        if s.popup_open():
+            return "popup"
+        if time.time() >= deadline:
+            return ""
+        time.sleep(0.5)
+
+
 def logon(s: SapSession, cfg: Config) -> None:
     if _logged_on(s.s):
         return
     if not (cfg.sap_user and cfg.sap_password):
-        raise SapError("SAP_USER / SAP_PASSWORD environment variables are not set")
-    if s.exists("wnd[0]/usr/txtRSYST-MANDT") and cfg.sap_client:
-        s.find("wnd[0]/usr/txtRSYST-MANDT").Text = cfg.sap_client
-    s.find("wnd[0]/usr/txtRSYST-BNAME").Text = cfg.sap_user
-    s.find("wnd[0]/usr/pwdRSYST-BCODE").Text = cfg.sap_password
-    if s.exists("wnd[0]/usr/txtRSYST-LANGU") and cfg.sap_language:
-        s.find("wnd[0]/usr/txtRSYST-LANGU").Text = cfg.sap_language
-    s.enter()
+        raise SapLogonError("SAP_USER / SAP_PASSWORD environment variables are not set")
+    state = _wait_logon_screen(s)
+    if state == "":
+        raise SapError("SAP logon screen is not available (no user field and no dialog) - "
+                       f"screen {s.screen_info()}")
+    if state == "fields":
+        if s.exists("wnd[0]/usr/txtRSYST-MANDT") and cfg.sap_client:
+            s.find("wnd[0]/usr/txtRSYST-MANDT").Text = cfg.sap_client
+        s.find("wnd[0]/usr/txtRSYST-BNAME").Text = cfg.sap_user
+        s.find("wnd[0]/usr/pwdRSYST-BCODE").Text = cfg.sap_password
+        if s.exists("wnd[0]/usr/txtRSYST-LANGU") and cfg.sap_language:
+            s.find("wnd[0]/usr/txtRSYST-LANGU").Text = cfg.sap_language
+        s.enter()
+    else:
+        log.warning("SAP is already past the password field (dialog open) - continuing with the dialog")
 
     for _ in range(6):                                   # popups after logon
         mt, txt = s.status()
         if mt in ("E", "A") and not _logged_on(s.s):
-            raise SapError(f"SAP logon failed: {txt}")
+            raise SapLogonError(f"SAP logon failed: {txt}")
         if not s.popup_open():
             break
         if s.exists("wnd[1]/usr/pwdRSYST-NCODE"):
-            raise SapError("SAP asks for a NEW password for the robot user - change it manually")
+            raise SapLogonError("SAP asks for a NEW password for the robot user - change it manually")
         opt = f"wnd[1]/usr/radMULTI_LOGON_OPT{cfg.sap_multi_logon_option}"
         if s.exists(opt):                                # "user already logged on" popup
             s.find(opt).Select()
