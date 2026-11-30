@@ -172,8 +172,13 @@ class MiroLibrary:
     @_track
     def fix_withholding_tax(self, invoice):
         """Withholding tax tab: keep only the 194Q TDS line (PO series 51 / 61), clear every other WTax code."""
-        self.miro.handle_withholding_tax()
-        self._check_abap(invoice, "withholding_tax")
+        start = len(self.miro.log)
+        try:
+            self.miro.handle_withholding_tax()
+            self._check_abap(invoice, "withholding_tax")
+        finally:                                        # show what the step saw / did, also when it failed
+            for line in self.miro.log[start:]:
+                logger.info(line, also_console=True)
 
     @keyword("Select GRN Lines")
     @_track
