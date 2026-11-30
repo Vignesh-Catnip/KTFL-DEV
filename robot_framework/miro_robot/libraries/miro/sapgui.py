@@ -25,6 +25,10 @@ class SapError(Exception):
     ROBOT_SUPPRESS_NAME = True
 
 
+class SapLogonError(SapError):
+    """SAP refused the logon (wrong / expired password, locked user). Never retried - a retry could lock the user."""
+
+
 class SapTimeoutError(SapError):
     """SAP did not answer in time (busy / frozen). The session must be closed and reopened - never reused."""
 
