@@ -925,9 +925,12 @@ class MiroScreen:
         """Withholding tax tab: keep ONLY the 194Q TDS line, clear the WTax code of every other line.
         Navigation and cell ids are the SAP recording's (tabpHEADER_WT / ctxtACWT_ITEM-WT_WITHCD[1,<row>]).
         Raises MiroDataError when the 194Q line is not there at the end (nothing may be posted then)."""
+        # The recording's ids use subscreen 6005 = header EXPANDED. After the item selection the header is collapsed
+        # (6006), where the tab strip does not exist - so open it first and collapse it again at the end.
+        self.expand_header()
         tab = self.s.find(self._WT_TAB, required=False)
         if tab is None:
-            raise SapError("Withholding tax tab not found in MIRO")
+            raise SapError(f"Withholding tax tab not found in MIRO ({self.s.screen_info()})")
         tab.Select()
         self.s.wait_ready()
         rows = self._wt_rows()
@@ -952,6 +955,9 @@ class MiroScreen:
         if others:
             raise SapError(f"Withholding tax: other WTax code(s) could not be removed: {others}")
         self.select_tab("HEADER_TOTAL")            # back to Basic data for the next steps
+        if self.cfg.collapse_header and not self.collapsed:       # same state as before this step
+            if self.s.press_name("RM08M-HEADER_COLLAPSE", required=False):
+                self.collapsed = True
 
     def leave(self) -> None:
         """Exit MIRO without saving (answers 'Yes, data will be lost')."""
