@@ -301,7 +301,7 @@ def _execute(run_id: int, by: str | None, requeue_invoice_id: int | None = None)
             except OSError:
                 pass
             limit = cfg.robot_timeout_minutes * 60
-            stall = max(0, cfg.robot_stall_minutes) * 60
+            stall = max(0, getattr(cfg, "robot_stall_minutes", 15)) * 60
             t0 = time.time()
             while True:
                 try:
@@ -320,7 +320,7 @@ def _execute(run_id: int, by: str | None, requeue_invoice_id: int | None = None)
                         last = t0
                     if time.time() - last > stall:
                         _kill(_proc)
-                        status_, error = "TIMEOUT", (f"Robot printed nothing for {cfg.robot_stall_minutes} minutes "
+                        status_, error = "TIMEOUT", (f"Robot printed nothing for {stall / 60:g} minutes "
                                                      "(SAP not responding?) - stopped")
                         break
         if status_ == "DONE" and code != 0:
