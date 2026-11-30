@@ -82,6 +82,7 @@ class Settings(BaseSettings):
     # ---- MIRO robot (Robot Framework + SAP GUI) started from the dashboard ----
     robot_enabled: bool = False
     robot_dir: str = ""                      # folder that contains tasks/miro_posting.robot  (its own .env is used)
+    robot_stall_minutes: int = 15            # robot prints nothing for this long (SAP hung) -> it is stopped. 0 = off
     robot_python: str = ""                   # python that has robotframework installed ("" = this python)
     robot_task: str = "tasks/miro_posting.robot"
     robot_mode: str = ""                     # CHECK / PARK / POST - "" = whatever the robot's own .env says
