@@ -133,6 +133,8 @@ class Config:
 
     # ---- timing / output -----------------------------------------------------------------
     wait_timeout: float = 30.0
+    sap_response_timeout: float = 15.0    # SAP silent for this long -> timeout: close SAP, reopen, check, then continue
+    save_wait_timeout: float = 30.0       # the save (post / park) itself may take longer than a normal step
     poll_interval: float = 0.3
     step_delay: float = 0.0               # seconds to pause on every step (watch mode), e.g. 1.5
     output_dir: Path = field(default_factory=lambda: PROJECT_ROOT / "output")
@@ -221,6 +223,8 @@ def load_config() -> Config:
         balance_field=_env("MIRO_BALANCE_FIELD", Config.balance_field),
         park_menu=_env("MIRO_PARK_MENU", Config.park_menu),
         wait_timeout=_env_float("MIRO_WAIT_TIMEOUT", Config.wait_timeout),
+        sap_response_timeout=_env_float("MIRO_SAP_RESPONSE_TIMEOUT", Config.sap_response_timeout),
+        save_wait_timeout=_env_float("MIRO_SAVE_WAIT_TIMEOUT", Config.save_wait_timeout),
         poll_interval=_env_float("MIRO_POLL_INTERVAL", Config.poll_interval),
         step_delay=_env_float("MIRO_STEP_DELAY", Config.step_delay),
         output_dir=Path(_env("MIRO_OUTPUT_DIR", str(PROJECT_ROOT / "output"))),
