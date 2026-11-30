@@ -45,6 +45,22 @@ EXCEPTION_SUBFOLDERS = {
 }
 
 
+MOVE_ATTEMPTS = 4
+MOVE_WAIT = 0.5
+
+
+def safe(fn, job, *args) -> bool:
+    """Run one placement function; a file that cannot be moved is logged and left for the next sweep -
+    it must never break the job / robot run or make an invoice look finished."""
+    try:
+        fn(job, *args)
+        return True
+    except OSError as exc:
+        log.error("could not move the PDF of job %s (%s): %s - will retry on the next sweep",
+                  getattr(job, "id", "?"), getattr(job, "filename", "?"), exc)
+        return False
+
+
 def folders() -> dict[str, Path | None]:
     cfg = get_settings()
     if not cfg.watch_folder:
@@ -95,9 +111,18 @@ def move(src: Path | str | None, dest_dir: Path, new_name: str | None = None) ->
     if src.parent.resolve() == dest_dir.resolve() and src.name == name:
         return src
     dest_dir.mkdir(parents=True, exist_ok=True)
-    target = unique_target(dest_dir, name)
-    shutil.move(str(src), str(target))
-    return target
+    last: Exception | None = None
+    for attempt in range(MOVE_ATTEMPTS):                     # a locked file (antivirus, preview, SAP) is usually free a moment later
+        try:
+            target = unique_target(dest_dir, name)
+            shutil.move(str(src), str(target))
+            return target
+        except OSError as exc:                               # PermissionError / file in use
+            last = exc
+            log.warning("move of %s failed (%s) - attempt %s/%s", src.name, exc, attempt + 1, MOVE_ATTEMPTS)
+            time.sleep(MOVE_WAIT)
+    assert last is not None
+    raise last
 
 
 def copy_into(src: Path | str, dest_dir: Path, name: str) -> Path:
@@ -262,7 +287,10 @@ def sweep() -> int:
                 continue
             st = inv.miro_status or ""
             target, name = None, None
-            if st in ("POSTED", "PARKED"):
+            if st in ("POSTED", "PARKED") and not (inv.miro_doc_number or "").strip():
+                if sap_err is not None and not _inside(cur, sap_err):     # success is only real with a SAP document number
+                    target = sap_err
+            elif st in ("POSTED", "PARKED"):
                 if not _inside(cur, f["output"]):
                     target, name = f["output"], final_name(inv, cur)
             elif st in ("FAILED", "REVIEW", "UNKNOWN"):
@@ -279,5 +307,18 @@ def sweep() -> int:
                     moved += 1
             except OSError:
                 log.info("could not move %s - will retry", cur.name)
+        # extraction failed but the file could not be moved at the time (locked) -> try again
+        ocr_err = f["exception"] / "ocr_error" if f["exception"] else None
+        if ocr_err is not None:
+            for job in db.scalars(select(Job).where(Job.folder_path.is_not(None), Job.status == "FAILED")):
+                cur = Path(job.folder_path)
+                if cur.is_file() and not _inside(cur, f["exception"]):
+                    try:
+                        new = move(cur, ocr_err)
+                        if new:
+                            job.folder_path = str(new)
+                            moved += 1
+                    except OSError:
+                        log.info("could not move %s - will retry", cur.name)
         db.commit()
     return moved
