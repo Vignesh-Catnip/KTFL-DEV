@@ -1,1 +1,1 @@
-powershell -Command "$f='C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\app\routers\robot.py'; (Get-Content $f -Raw) -replace 'from \.persist import audit','from ..services.persist import audit' | Set-Content $f -NoNewline"
+type "C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\app\routers\robot.py"
