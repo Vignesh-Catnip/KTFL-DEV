@@ -393,6 +393,7 @@ class MiroLibrary:
         except Exception as exc:
             logger.warn(f"SAP recovery: close failed ({exc}) - continuing with a new session")
         self.sap, self.miro, self._sap_timeout = None, None, False
+        time.sleep(3)                                      # let SAP finish closing the window before looking for / opening one
         for attempt in (1, 2):
             try:
                 self.sap = connect_sap(self.cfg)
