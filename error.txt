@@ -1,7 +1,18 @@
-Traceback (most recent call last):
-  File "C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\app\services\robot.py", line 304, in _execute
-    stall = max(0, cfg.robot_stall_minutes) * 60
-                   ^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\venv\Lib\site-packages\pydantic\main.py", line 1105, in __getattr__
-    raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
-AttributeError: 'Settings' object has no attribute 'robot_stall_minutes'. Did you mean: 'robot_timeout_minutes'?
+========================================================================================================================
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                         
+========================================================================================================================
+MIRO mode: POST | company code 2000 | source status MATCHED | SAP backend gui
+Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | step delay: 1.5s
+[ WARN ] MIRO_MODE=POST - invoices WILL be posted in SAP
+Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_INVOICE_ID is set: process only that one in... 2 invoice(s) with status MATCHED waiting for MIRO
+[ WARN ] no reusable SAP session; found: KTFL HANA SANDBOX/session0: user=ATC01021 client=150 program=SAPMSYST -> skipped (not logged on)
+| FAIL |
+SAP element not found: wnd[0]/usr/txtRSYST-BNAME
+------------------------------------------------------------------------------------------------------------------------
+MIRO run finished: CHECKED 0 | PARKED 0 | POSTED 0 | REVIEW 0 | FAILED 0 | UNKNOWN 0 | SKIPPED 0
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                 | FAIL |
+1 task, 0 passed, 1 failed
+========================================================================================================================
+Output:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_000109\output.xml
+Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_000109\log.html
+Report:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_000109\report.html
