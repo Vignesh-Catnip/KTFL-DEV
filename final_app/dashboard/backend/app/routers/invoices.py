@@ -11,7 +11,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import AuditLog, Invoice, InvoiceLine, QUEUES, User
+from ..models import AuditLog, Invoice, InvoiceLine, Job, QUEUES, User
 from ..schemas import InvoiceEdit, ResolveIn  # LineEdit kept in schemas for future typed use
 from ..security import current_user, require
 from ..config import get_settings
@@ -19,6 +19,7 @@ from ..services import doctype, evidence, lens, pdfio, robot
 from ..services.vlm import get_vlm
 from ..services.sap import get_sap, sap_enrich
 from ..services.compare import build_compare
+from ..services.final_status import final_status
 from ..services.persist import audit, find_duplicate, header_from_invoice
 from ..services.pipeline import recheck_invoice
 from ..services.textutil import is_service_po
@@ -79,6 +80,7 @@ def detail(invoice_id: int, db: Session = Depends(get_db), _: User = Depends(cur
         "miro_selected_rows": inv.miro_selected_rows,
         "doc_type_options": doctype.options_for(db, inv.plant_code, get_settings().sap_client or None),
         "compare": build_compare(inv),
+        "final_status": final_status(db.scalar(select(Job).where(Job.invoice_id == inv.id).order_by(Job.id.desc()).limit(1)), inv),
         "history": [{"action": a.action, "actor": a.actor, "at": iso(a.created_at), "detail": a.detail}
                     for a in db.scalars(select(AuditLog).where(AuditLog.invoice_id == inv.id)
                                         .order_by(AuditLog.id.desc()).limit(50))],
