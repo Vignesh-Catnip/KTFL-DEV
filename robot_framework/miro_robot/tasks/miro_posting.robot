@@ -142,6 +142,7 @@ Run Invoice Steps With Timeout
     Run SAP Step With Timeout    Enter Tax And Business Place     ${invoice}
     Run SAP Step With Timeout    Select GRN Lines                 ${invoice}
     Run SAP Step With Timeout    Check And Fix HSN                ${invoice}
+    Run SAP Step With Timeout    Fix Withholding Tax              ${invoice}
     Run SAP Step With Timeout    Enter Amount And Settle Balance  ${invoice}
     Run SAP Step With Timeout    Simulate Invoice                 ${invoice}
     ${result}=    Complete Invoice    ${invoice}
@@ -152,6 +153,7 @@ Run SAP Step With Timeout
     ...                seconds, raise SapTimeoutError so the invoice is marked FAILED and SAP
     ...                is closed + reopened for the next one.
     [Arguments]    ${keyword_name}    ${invoice}
+    [Timeout]    ${SAP_STEP_TIMEOUT}
     ${status}    ${value}=    Run Keyword And Ignore Error
     ...    Run Keyword    ${keyword_name}    ${invoice}
     IF    '${status}' == 'FAIL'

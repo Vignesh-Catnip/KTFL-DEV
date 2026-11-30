@@ -427,3 +427,19 @@ tbody tr.click{cursor:pointer}
 .lens-crop{display:block;max-width:100%;max-height:56px;border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:4px;object-fit:contain;align-self:flex-start}
 
 .cellwrap{display:flex;gap:4px;align-items:center;min-width:0}.cellwrap .cellbox{flex:1;min-width:0}.cellscan{flex-shrink:0;padding:2px 6px}
+
+/* HSN mismatch - bright red so it cannot be missed */
+.cellbox.hsn-bad,.hsn-bad-wrap .cellbox{background:#ffe1e1;border:2px solid #e60000;color:#b00000;font-weight:800}
+.hsn-alert{margin:-4px 0 12px;padding:9px 12px;border-radius:8px;background:#fff0f0;border:2px solid #e60000;border-left-width:6px;
+  color:#a30000;font-size:12.5px;line-height:1.5}
+tr.hsn-row-bad td{background:#fff3f3}
+tr.hsn-row-bad td:first-child{border-left:5px solid #e60000}
+td.hsn-cell-bad{background:#ffd9d9!important;color:#b00000!important;font-weight:800;box-shadow:inset 0 0 0 2px #e60000}
+.hsn-pill{display:inline-flex;flex-direction:column;margin-top:4px;padding:3px 7px;border-radius:5px;background:#e60000;color:#fff;
+  font-size:10.5px;font-weight:800;letter-spacing:.03em;line-height:1.3}
+.hsn-pill small{font-size:10px;font-weight:600;opacity:.95;letter-spacing:0}
+/* GRN: extracted from invoice vs found in DATALAKE */
+.cellbox.grn-filled{background:#e9f8ef;border-color:#2e9e5b;color:#14602f}
+.grn-msg{margin:-4px 0 12px;padding:6px 11px;border-radius:7px;font-size:12px;font-weight:600;line-height:1.4}
+.grn-msg.ok{background:#e9f8ef;border:1px solid #2e9e5b;color:#14602f}
+.grn-msg.warn{background:#fff5e0;border:1px solid #f5c842;color:#7a4800}

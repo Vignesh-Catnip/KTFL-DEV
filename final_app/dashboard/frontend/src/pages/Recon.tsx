@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, type CompareRow, type CompareLine, type InvoiceDetail, type LensBox, type LensRect, type LensResult } from '../api'
 import { useAuth } from '../auth'
@@ -177,6 +177,22 @@ function Viewer({ id, page, pages, onClose, onPage }: { id: number; page: number
   )
 }
 
+/** HSN codes of the same family agree (7228 == 72284000) - same rule as the backend (>= 4 common digits) */
+const hsnDigits = (v: string | null | undefined) => String(v ?? '').replace(/\D/g, '')
+function hsnDiffers(a: string | null | undefined, b: string | null | undefined): boolean {
+  const x = hsnDigits(a), y = hsnDigits(b)
+  if (!x || !y) return false
+  const n = Math.min(x.length, y.length)
+  return !(n >= 4 && x.slice(0, n) === y.slice(0, n))
+}
+
+/** GRN: extracted from the invoice vs found in DATALAKE (SAP) - small message under the row */
+const GRN_MSG: Record<string, [string, string]> = {
+  BOTH: ['ok', '✓ GRN extracted from the invoice and reconciled with DATALAKE - extraction and DATALAKE reconciliation are working'],
+  INVOICE_ONLY: ['warn', '⚠ DATALAKE GRN is missing - the GRN was extracted from the invoice but is not in DATALAKE'],
+  DATALAKE_ONLY: ['warn', '⚠ Invoice GRN not extracted - the GRN was found in DATALAKE only'],
+}
+
 /** HSN display: single code or multiple codes shown cleanly as tags */
 function HsnDisplay({ value }: { value: string | null | undefined }) {
   if (!value) return <div className="cellbox mono">—</div>
@@ -239,7 +255,7 @@ function LensPanel({ res, busy, err, writable, onApply, onClose, canDetect, dete
   )
 }
 
-function InvoicePages({ id, pages, writable, onApply, target, kick, clearTarget, onViewerOpen, onViewerClose }: { id: number; pages: number; writable: boolean; onApply: (kind: 'PO' | 'GRN', v: string) => void; target: 'PO' | 'GRN' | null; kick: number; clearTarget: () => void; onViewerOpen?: () => void; onViewerClose?: () => void }) {
+function InvoicePages({ id, pages, writable, onApply, target, kick, clearTarget }: { id: number; pages: number; writable: boolean; onApply: (kind: 'PO' | 'GRN', v: string) => void; target: 'PO' | 'GRN' | null; kick: number; clearTarget: () => void }) {
   const [p, setP] = useState(1)
   const [src, setSrc] = useState('')
   const [err, setErr] = useState('')
@@ -300,9 +316,9 @@ function InvoicePages({ id, pages, writable, onApply, target, kick, clearTarget,
       {lensOn && <LensPanel target={target} res={res} busy={busy} err={lerr} writable={writable} onApply={onApply} onClose={() => { setLensOn(false); clearTarget() }}
         canDetect={!ocrAvail} detecting={detecting} onDetect={() => void detectAi()} detectMsg={detectMsg} />}
       {err ? <div className="empty">{err}</div> : src ? (
-        <PanZoom src={src} alt={`Invoice page ${p}`} onFull={() => { setBig(true); onViewerOpen?.() }} lens={lens} />
+        <PanZoom src={src} alt={`Invoice page ${p}`} onFull={() => setBig(true)} lens={lens} />
       ) : <div className="empty"><span className="spin" /></div>}
-      {big && <Viewer id={id} page={p} pages={pages} onClose={() => { setBig(false); onViewerClose?.() }} onPage={setP} />}
+      {big && <Viewer id={id} page={p} pages={pages} onClose={() => setBig(false)} onPage={setP} />}
     </div>
   )
 }
@@ -412,12 +428,14 @@ function LineItemsSection({ lines, invoiceHsn, writable, onSaved, invoiceId }: {
               </td>
             </tr>
           ) : (
-            <tr key={l.id} className={l.line_status !== 'OK' && l.line_status !== 'NA' ? 'bad' : ''}>
+            <tr key={l.id} className={(l.line_status !== 'OK' && l.line_status !== 'NA' ? 'bad' : '') + (hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? ' hsn-row-bad' : '')}>
               <td title={l.item}>{l.item.slice(0, 32)}</td>
-              <td className="mono" style={{ fontSize: 11.5 }}>
+              <td className={'mono' + (hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? ' hsn-cell-bad' : '')} style={{ fontSize: 11.5 }}
+                  title={hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? `HSN MISMATCH - invoice ${l.hsn_sac} vs SAP ${l.sap_item_hsn}` : undefined}>
                 {l.hsn_sac || '—'}{isSacServiceCode(l.hsn_sac) && <span className="sac-badge">SVC</span>}
+                {hsnDiffers(l.hsn_sac, l.sap_item_hsn) && <div className="hsn-pill">✕ HSN MISMATCH<small>Invoice {l.hsn_sac} ≠ SAP {l.sap_item_hsn}</small></div>}
               </td>
-              <td className="mono" style={{ fontSize: 11, color: l.sap_item_hsn && l.hsn_sac && l.sap_item_hsn !== l.hsn_sac ? '#8b1a1a' : '#666' }}
+              <td className={'mono' + (hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? ' hsn-cell-bad' : '')} style={{ fontSize: 11, color: hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? undefined : '#666' }}
                   title={l.sap_item_hsn ? `SAP PO line HSN: ${l.sap_item_hsn}` : 'SAP HSN not available'}>
                 {l.sap_item_hsn || '—'}
               </td>
@@ -463,11 +481,6 @@ export default function Recon() {
   const [tab, setTab] = useState<'inv' | 'grn' | 'po'>('inv')
   const [lensTarget, setLensTarget] = useState<'PO' | 'GRN' | null>(null)
   const [lensKick, setLensKick] = useState(0)
-  const [viewerOpen, setViewerOpen] = useState(false)
-  /** last value copied to clipboard via scan; auto-pastes into the matching input on focus */
-  const [clipScan, setClipScan] = useState<{ field: 'po_number' | 'grn_number'; value: string } | null>(null)
-  /** which match-detail field is currently focused (for showing the scan button) */
-  const [focusedField, setFocusedField] = useState<string | null>(null)
   const [edits, setEdits] = useState<Record<string, string>>({})
   const [reso, setReso] = useState('')
   const [note, setNote] = useState('')
@@ -495,11 +508,7 @@ export default function Recon() {
     setBusy(true)
     try {
       let queue = d.queue
-      if (Object.keys(edits).length) {
-        const r = await api.edit(iid, edits)
-        queue = r.queue as typeof d.queue
-        if (edits.gst_tax_code && r.gst_tax_code) toast('GST tax code set', `${r.gst_tax_code}${r.gst_tax_code_desc ? ' - ' + r.gst_tax_code_desc : ''}`)
-      }
+      if (Object.keys(edits).length) queue = (await api.edit(iid, edits)).queue as typeof d.queue
       if (reso && queue !== 'BLOCKED') queue = (await api.resolve(iid, { resolution: reso, note, approve_variance: approve })).queue as typeof d.queue
       setEdits({})
       load()
@@ -534,7 +543,7 @@ export default function Recon() {
   return (
     <section style={{ maxWidth: '100%', width: '100%' }}>
       <div className="recon-top">
-        <button className="back" onClick={() => { if (viewerOpen) { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) } else { nav(-1) } }} aria-label="Back"><Icon d={ICONS.back} size={18} /></button>
+        <button className="back" onClick={() => nav(-1)} aria-label="Back"><Icon d={ICONS.back} size={18} /></button>
         <div className="recon-title">
           <h1>Three-way reconciliation</h1>
           <p><span className="mono">{d.invoice_number || d.filename}</span> · {d.vendor}</p>
@@ -559,15 +568,12 @@ export default function Recon() {
         <div className="docwrap">
           <div className="doctabs">
             {([['inv', 'Digital Invoice'], ['grn', 'GRN Copy'], ['po', 'PO Copy']] as const).map(([k, l]) => (
-              <button key={k} className={'doctab' + (tab === k ? ' on' : '')} onClick={() => { setTab(k); if (k !== 'inv') setViewerOpen(false) }}>{l}</button>
+              <button key={k} className={'doctab' + (tab === k ? ' on' : '')} onClick={() => setTab(k)}>{l}</button>
             ))}
           </div>
           <div className="docview">
-            {tab === 'inv' && <InvoicePages id={iid} pages={d.page_count || 1} writable={writable} target={lensTarget} kick={lensKick} clearTarget={() => setLensTarget(null)} onViewerOpen={() => setViewerOpen(true)} onViewerClose={() => setViewerOpen(false)} onApply={(kind, v) => {
-              const field = kind === 'PO' ? 'po_number' : 'grn_number'
-              setEdits(e => ({ ...e, [field]: v }))
-              setClipScan({ field, value: v })
-              navigator.clipboard.writeText(v).catch(() => {/* clipboard permission denied — value is still set in the field */})
+            {tab === 'inv' && <InvoicePages id={iid} pages={d.page_count || 1} writable={writable} target={lensTarget} kick={lensKick} clearTarget={() => setLensTarget(null)} onApply={(kind, v) => {
+              setEdits(e => ({ ...e, [kind === 'PO' ? 'po_number' : 'grn_number']: v }))
               toast(kind === 'PO' ? 'PO number set' : 'GRN number set', `${v} - check it, then press Save`)
             }} />}
             {tab === 'grn' && <GrnCopy d={d} />}
@@ -590,41 +596,44 @@ export default function Recon() {
               onChange={v => setEdits({ ...edits, invoice_date: v })}
             />
 
-            <div className="mrow hd"><span>Field</span><span>Invoice</span><span>GRN (Datalake)</span><span /></div>
-            {d.compare.rows.filter(r => r.field !== 'invoice_date').map(r => (
-              <div className="mrow" key={r.field}>
+            <div className="mrow hd"><span>Field</span><span>Invoice</span><span>GRN / SAP</span><span /></div>
+            {d.compare.rows.filter(r => r.field !== 'invoice_date').map(r => {
+              const grnState = r.field === 'grn_number' && r.note.startsWith('GRN_STATE:') ? r.note.slice(10) : ''
+              const hsnBad = r.field === 'hsn_sac' && r.status === 'MISMATCH'
+              return (
+              <Fragment key={r.field}>
+              <div className="mrow">
                 <span className="field-k">{r.label}</span>
                 {EDITABLE[r.field] && writable ? (
                   <div className="cellwrap">
-                    <input className={'cellbox' + (edits[EDITABLE[r.field]] !== undefined ? ' edited' : '')} aria-label={r.label}
-                      value={edits[EDITABLE[r.field]] ?? (r.field === 'gst_tax_code' ? (d.gst_tax_code || '') : r.invoice)}
+                    <input className={'cellbox' + (edits[EDITABLE[r.field]] !== undefined ? ' edited' : '') + (grnState === 'BOTH' || grnState === 'INVOICE_ONLY' ? ' grn-filled' : '')} aria-label={r.label}
+                      value={edits[EDITABLE[r.field]] ?? (r.field === 'gst_tax_code' ? (d.gst_tax_code ?? r.invoice) : r.invoice)}
                       placeholder={r.field === 'gst_tax_code' ? 'I3 or 9%' : undefined}
                       title={r.field === 'gst_tax_code' ? 'Type a tax code (I3) or the GST rate (9, 9%, 18%) - the code is picked from the GST master when you Save' : undefined}
-                      onFocus={() => {
-                        setFocusedField(EDITABLE[r.field])
-                        /* auto-paste the last scanned value when the user clicks into the matching field */
-                        if (clipScan && clipScan.field === EDITABLE[r.field] && !edits[EDITABLE[r.field]]) {
-                          setEdits(e => ({ ...e, [clipScan.field]: clipScan.value }))
-                          setClipScan(null)
-                        }
-                      }}
-                      onBlur={() => setFocusedField(null)}
                       onChange={e => setEdits({ ...edits, [EDITABLE[r.field]]: e.target.value })} />
-                    {/* 🔍 SAP re-check button: visible only while PO/GRN field is focused or being edited */}
-                    {(r.field === 'po_number' || r.field === 'grn_number') && (focusedField === EDITABLE[r.field] || edits[EDITABLE[r.field]] !== undefined) && (
-                      <button type="button" className="btn sm cellscan" title="Re-check SAP with this PO / GRN number"
-                        onMouseDown={e => e.preventDefault()}   /* prevent blur before click fires */
-                        onClick={onSapLookup}>🔍</button>
+                    {(r.field === 'po_number' || r.field === 'grn_number') && (
+                      <button type="button" className="btn sm cellscan" title={`Scan the ${r.field === 'po_number' ? 'PO' : 'GRN'} number from the digital invoice`}
+                        onClick={() => { setLensTarget(r.field === 'po_number' ? 'PO' : 'GRN'); setTab('inv'); setLensKick(k => k + 1) }}>🔍</button>
                     )}
                   </div>
                 ) : r.field === 'hsn_sac' ? (
                   /* HSN: show single or multiple codes cleanly */
-                  <HsnDisplay value={r.invoice} />
-                ) : <div className="cellbox mono">{r.invoice || '—'}</div>}
-                <div className="cellbox po mono" title={r.po ? `PO: ${r.po}` : ''}>{r.field === 'hsn_sac' ? r.po || '—' : r.grn || '—'}</div>
+                  <div className={hsnBad ? 'hsn-bad-wrap' : ''}><HsnDisplay value={r.invoice} /></div>
+                ) : <div className={'cellbox mono' + (grnState === 'BOTH' || grnState === 'INVOICE_ONLY' ? ' grn-filled' : '')}>{r.invoice || '—'}</div>}
+                <div className={'cellbox po mono' + (hsnBad ? ' hsn-bad' : '') + (grnState === 'BOTH' || grnState === 'DATALAKE_ONLY' ? ' grn-filled' : '')}
+                     title={r.po ? `PO: ${r.po}` : ''}>{r.field === 'hsn_sac' ? r.po || '—' : r.grn || '—'}</div>
                 <Stat s={r.status} />
               </div>
-            ))}
+              {GRN_MSG[grnState] && <div className={'grn-msg ' + GRN_MSG[grnState][0]}>{GRN_MSG[grnState][1]}</div>}
+              {hsnBad && (
+                <div className="hsn-alert">
+                  <b>✕ HSN MISMATCH</b> - Invoice HSN <b className="mono">{r.invoice || '—'}</b> does not match SAP HSN
+                  {r.grn ? <> (GRN <b className="mono">{r.grn}</b>)</> : null}
+                  {r.po ? <> (PO <b className="mono">{r.po}</b>)</> : null}. Check the line items below - the lines with a wrong HSN are marked in red.
+                </div>
+              )}
+              </Fragment>
+            )})}
             <div className="mrow">
               <span className="field-k">MIRO document type</span>
               {writable && d.doc_type_options.length > 1 ? (
@@ -639,16 +648,28 @@ export default function Recon() {
             </div>
             <div className="muted" style={{ fontSize: 11.5, marginTop: 8 }}>HSN is read from the invoice only — the right-hand value is SAP's HSN, used just to compare.</div>
 
-            {/* SAP re-check result — shown inline after the 🔍 icon in the PO/GRN field is clicked */}
-            {sapResult != null && (
-              <div style={{ marginTop: 8, padding: '8px 10px', background: (sapResult.po_in_sap || sapResult.grn_in_sap) ? '#f0fdf4' : '#fef2f2', borderRadius: 6, border: `1px solid ${(sapResult.po_in_sap || sapResult.grn_in_sap) ? '#bbf7d0' : '#fecaca'}`, fontSize: 12 }}>
-                {(sapResult.po_in_sap || sapResult.grn_in_sap) ? (
-                  <><b>✓ SAP matched</b> — PO: {String(sapResult.po_number || '—')} · GRN: {String(sapResult.grn_number || '—')} · Plant: {String(sapResult.plant_code || '—')}<br />
-                  PO date: {String(sapResult.po_date || '—')} · GRN date: {String(sapResult.grn_date || '—')} · GRN amount: {sapResult.grn_amount ? `₹${Number(sapResult.grn_amount).toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : '—'}<br />
-                  Vendor: {String(sapResult.sap_vendor_code || sapResult.vendor_code || '—')} · Tax code: {String(sapResult.sap_tax_code || '—')}</>
-                ) : <b>✗ Not found in SAP</b>}
+            {/* SAP re-lookup button when PO or GRN is manually edited */}
+            {(writable && (edits.po_number !== undefined || edits.grn_number !== undefined)) ? (
+              <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
+                <button className="btn sm" onClick={onSapLookup} disabled={sapLooking}>
+                  {sapLooking ? '…' : '🔍'} Re-check SAP with entered PO/GRN
+                </button>
+                {sapResult != null ? (
+                  <span style={{ fontSize: 12, color: (sapResult.po_in_sap || sapResult.grn_in_sap) ? '#16a34a' : '#dc2626' }}>
+                    {(sapResult.po_in_sap || sapResult.grn_in_sap)
+                      ? `✓ Found — PO: ${sapResult.po_number || '—'}  GRN: ${sapResult.grn_number || '—'}  Plant: ${sapResult.plant_code || '—'}`
+                      : '✗ Not found in SAP'}
+                  </span>
+                ) : null}
               </div>
-            )}
+            ) : null}
+            {(sapResult != null && (sapResult.po_in_sap || sapResult.grn_in_sap)) ? (
+              <div style={{ marginTop: 8, padding: '8px 10px', background: '#f0fdf4', borderRadius: 6, border: '1px solid #bbf7d0', fontSize: 12 }}>
+                <b>SAP matched details</b><br />
+                PO date: {String(sapResult.po_date || '—')} · GRN date: {String(sapResult.grn_date || '—')} · GRN amount: {sapResult.grn_amount ? `₹${Number(sapResult.grn_amount).toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : '—'}<br />
+                Vendor code: {String(sapResult.sap_vendor_code || sapResult.vendor_code || '—')} · Plant: {String(sapResult.plant_code || '—')} · Tax code: {String(sapResult.sap_tax_code || '—')} · Company: {String(sapResult.company_code || '—')}
+              </div>
+            ) : null}
           </div>
 
           {open.length > 0 && (

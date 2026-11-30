@@ -88,6 +88,7 @@ class Settings(BaseSettings):
     robot_auto_run: bool = True              # start the robot by itself when matched invoices are waiting
     robot_auto_delay_seconds: int = 60       # wait for more invoices before starting (one SAP session at a time)
     robot_timeout_minutes: int = 120
+    grn_cutoff_date: str = "2026-09-09"      # TEMPORARY rule: GRN dated AFTER this day (YYYY-MM-DD) -> exception folder. "" = rule off
     robot_log_dir: str = "./data/robot_runs"
     log_dir: str = "./data/logs"             # backend.log (extraction, folder pickup, robot start) - one file per day, 30 days kept
     watcher_poll_seconds: int = 20

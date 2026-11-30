@@ -370,10 +370,14 @@ class MiroScreen:
         plant = business_place(inv)
         text = ""
         if c.enter_item_text:
-            for line in inv.get("lines") or []:
-                text = str(line.get("item") or "").strip()
-                if text:
-                    break
+            # SHORT TEXT of the MIRO item row that belongs to the invoice GRN (the correct line item) - NOT the
+            # first row that happens to be visible. Falls back to the first invoice line only if no row matches.
+            text = self._text_from_grn_row(inv)
+            if not text:
+                for line in inv.get("lines") or []:
+                    text = str(line.get("item") or "").strip()
+                    if text:
+                        break
             text = text[:50]                                  # SGTXT is 50 characters
 
         self.select_tab("HEADER_TOTAL")
@@ -868,6 +872,86 @@ class MiroScreen:
         if mt in ("E", "A"):
             raise SapError(f"[park] SAP refused parking: {txt}")
         return "", txt
+
+    # ---------------------------------------------------------- GRN line text / withholding tax
+    def _text_from_grn_row(self, inv: dict) -> str:
+        """SHORT TEXT of the MIRO item row whose Reference Document equals the invoice GRN.
+        Reads the table cells (nothing is selected or copied by position); "" when no row matches."""
+        from .matching import norm_doc
+        grn = norm_doc(inv.get("grn_number") or "")
+        if not grn:
+            return ""
+        try:
+            for r in self.read_rows():
+                if norm_doc(r.ref_doc) == grn and str(r.text or "").strip():
+                    self.note(f"Item text taken from MIRO row {r.index + 1} (GRN {grn})")
+                    return str(r.text).strip()
+            self.note(f"No MIRO row with GRN {grn} has a text - using the invoice line text")
+        except Exception as exc:
+            log.warning("_text_from_grn_row: %s", exc)
+        return ""
+
+    _WT_TAB = "wnd[0]/usr/subHEADER_AND_ITEMS:SAPLMR1M:6005/tabsHEADER/tabpHEADER_WT"
+    _WT_TBL = (_WT_TAB + "/ssubHEADER_SCREEN:SAPLFDCB:0080/subSUB_WT:SAPLFWTD:0120/tblSAPLFWTDWT_DIALOG")
+    _WT_KEEP_CODE = "J0"          # WTax code of 194Q (TDS on purchase)
+
+    def _wt_rows(self) -> list[dict]:
+        """Rows of the Withholding tax table: {row, name, code}. Cell ids are the ones of the SAP recording."""
+        tbl = self.s.find(self._WT_TBL, required=False)
+        if tbl is None:
+            return []
+        try:
+            n = min(int(tbl.RowCount), int(tbl.VisibleRowCount))
+        except Exception:
+            n = int(getattr(tbl, "RowCount", 0) or 0)
+        out = []
+        for row in range(n):
+            cell = self.s.find(f"{self._WT_TBL}/ctxtACWT_ITEM-WT_WITHCD[1,{row}]", required=False)
+            if cell is None:
+                continue
+            code = str(cell.Text or "").strip()
+            try:
+                name = str(tbl.GetCell(row, 0).Text or "").strip()   # first column: "194Q - TDS on Pur..."
+            except Exception:
+                name = ""
+            out.append({"row": row, "name": name, "code": code})
+        return out
+
+    @staticmethod
+    def _wt_is_194q(r: dict) -> bool:
+        return "194Q" in r["name"].upper() or (not r["name"] and r["code"] == MiroScreen._WT_KEEP_CODE)
+
+    def handle_withholding_tax(self) -> None:
+        """Withholding tax tab: keep ONLY the 194Q TDS line, clear the WTax code of every other line.
+        Navigation and cell ids are the SAP recording's (tabpHEADER_WT / ctxtACWT_ITEM-WT_WITHCD[1,<row>]).
+        Raises MiroDataError when the 194Q line is not there at the end (nothing may be posted then)."""
+        tab = self.s.find(self._WT_TAB, required=False)
+        if tab is None:
+            raise SapError("Withholding tax tab not found in MIRO")
+        tab.Select()
+        self.s.wait_ready()
+        rows = self._wt_rows()
+        self.note("Withholding tax lines: " + (", ".join(f"[{r['row']}] {r['name'] or '?'} = '{r['code']}'" for r in rows) or "none"))
+        removed = []
+        for r in rows:
+            if self._wt_is_194q(r) or (not r["name"] and not r["code"]):
+                continue
+            cell = self.s.find(f"{self._WT_TBL}/ctxtACWT_ITEM-WT_WITHCD[1,{r['row']}]")
+            cell.Text = ""                         # recording: .text = ""
+            cell.SetFocus()                        # recording: .setFocus
+            cell.CaretPosition = 0                 # recording: .caretPosition = 0
+            removed.append(r["name"] or r["code"])
+        if removed:
+            self.s.enter()
+            self.handle_messages("withholding tax")
+            self.note(f"Withholding tax: cleared {removed}")
+        left = self._wt_rows()
+        if not any(self._wt_is_194q(r) for r in left):
+            raise MiroDataError("Withholding tax: the 194Q TDS line is missing - invoice not posted")
+        others = [r for r in left if not self._wt_is_194q(r) and r["code"]]
+        if others:
+            raise SapError(f"Withholding tax: other WTax code(s) could not be removed: {others}")
+        self.select_tab("HEADER_TOTAL")            # back to Basic data for the next steps
 
     def leave(self) -> None:
         """Exit MIRO without saving (answers 'Yes, data will be lost')."""

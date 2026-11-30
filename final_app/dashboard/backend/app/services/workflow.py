@@ -11,6 +11,8 @@
       4. exception/
             ocr_error/    Any extraction failure (OCR/VLM error, duplicate, service PO, corrupt PDF)
             sap_error/    Any SAP / robot failure (ABAP error, already posted, tax code error, etc.)
+            po_series_mismatch/  PO is not a 51 / 61 series PO (service PO 81/82/83 or any other series)
+            grn_date_exception/  GRN date is after GRN_CUTOFF_DATE (temporary rule)
 
 Rules:
   - Rename happens ONLY in output/ after a successful SAP post
@@ -35,6 +37,12 @@ from ..database import session_factory
 from ..models import Invoice, Job
 
 log = logging.getLogger("clearmatch.workflow")
+
+# pipeline exception reason -> sub-folder of exception/ (anything else goes to ocr_error)
+EXCEPTION_SUBFOLDERS = {
+    "po_series_mismatch": "po_series_mismatch",
+    "grn_date_cutoff": "grn_date_exception",
+}
 
 
 def folders() -> dict[str, Path | None]:
@@ -61,6 +69,8 @@ def ensure_folders() -> None:
     if exc:
         (exc / "ocr_error").mkdir(parents=True, exist_ok=True)
         (exc / "sap_error").mkdir(parents=True, exist_ok=True)
+        for sub in EXCEPTION_SUBFOLDERS.values():
+            (exc / sub).mkdir(parents=True, exist_ok=True)
 
 
 def move(src: Path | str | None, dest_dir: Path, new_name: str | None = None) -> Path | None:
@@ -125,12 +135,14 @@ def place_failed(job: Job) -> None:
 
 
 def place_exception(job: Job, reason: str) -> None:
-    """Pipeline exception (service PO 81/82/83, SAC 99xx, or any extraction-level issue):
-       → exception/ocr_error/  (no rename)"""
+    """Pipeline exception:
+       PO not 51/61 series  → exception/po_series_mismatch/
+       GRN date > cutoff    → exception/grn_date_exception/
+       SAC 99xx / other     → exception/ocr_error/   (no rename)"""
     f = folders()
     if f["input"] is None or not job.folder_path:
         return
-    new = move(job.folder_path, f["exception"] / "ocr_error")
+    new = move(job.folder_path, f["exception"] / EXCEPTION_SUBFOLDERS.get(reason, "ocr_error"))
     if new:
         job.folder_path = str(new)
 

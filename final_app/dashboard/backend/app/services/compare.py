@@ -36,14 +36,19 @@ def build_compare(inv: Invoice) -> dict:
     po_hsn = ", ".join(sorted({v for k, vs in hs.items() if not k.startswith("MSEG.") for v in vs}))
     hsn_state = ("MISSING" if not inv_hsn else "MISSING" if not sap_hsn and inv.sap_checked
                  else "MISMATCH" if inv.hsn_match is False else "OK")
+    # GRN extraction (from the invoice) vs reconciliation with DATALAKE (SAP MSEG): BOTH / INVOICE_ONLY / DATALAKE_ONLY / NONE
+    grn_dl = (snap.get("grn") if inv.grn_in_sap else "") or ""
+    grn_src = str((inv.field_sources or {}).get("grn_number", ""))
+    grn_inv_shown = "" if (grn_src.startswith("SAP") and grn_dl) else (inv.grn_number or "")   # taken from SAP = not extracted
+    grn_state = ("BOTH" if grn_inv_shown and grn_dl else "INVOICE_ONLY" if grn_inv_shown
+                 else "DATALAKE_ONLY" if grn_dl else "NONE")
     rows = [
         _row("vendor_code", "Vendor code", inv.vendor_code, str(po_hdr.get("LIFNR", "")).lstrip("0") or None,
              str(po_hdr.get("LIFNR", "")).lstrip("0") or None, "NA",
              "SQL reference only - vendor code is not taken from the invoice"),
         _row("po_number", "PO number", inv.po_number, snap.get("po") and po_hdr.get("EBELN"), po_hdr.get("EBELN"),
              st("po_number")),
-        _row("grn_number", "GRN number", inv.grn_number, snap.get("grn") if inv.grn_in_sap else "",
-             "", st("grn_number")),
+        _row("grn_number", "GRN number", grn_inv_shown, grn_dl, "", st("grn_number"), "GRN_STATE:" + grn_state),
         _row("plant_code", "Plant", inv.plant_code, grn_plant, po_plant, st("plant_code"), "plant code is taken from SQL (GRN plant, else PO plant)"),
         _row("subtotal", "Taxable value", f"{inv.subtotal:,.2f}", f"{grn_val:,.2f}" if grn_val else "",
              f"{po_net:,.2f}" if po_net else "", st("subtotal")),

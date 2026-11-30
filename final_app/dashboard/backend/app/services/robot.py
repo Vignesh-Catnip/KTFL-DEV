@@ -26,7 +26,7 @@ from sqlalchemy import func, or_, select
 from ..config import get_settings
 from ..database import session_factory
 from ..models import AuditLog, Invoice, RobotRun
-from ..services.persist import audit
+from .persist import audit
 
 log = logging.getLogger("clearmatch.robot")
 
@@ -101,13 +101,8 @@ def pending_count(db, mode: str | None = None) -> int:
     if mode != "CHECK":
         cond = or_(cond, Invoice.miro_status == "CHECKED",
                    (Invoice.miro_status == "FAILED") & (func.coalesce(Invoice.miro_attempts, 0) < 3))
-    # Exclude service POs (81/82/83) — robot must never auto-post service invoices
-    from sqlalchemy import not_
-    service_po_filter = not_(or_(
-        Invoice.po_number.like("81%"),
-        Invoice.po_number.like("82%"),
-        Invoice.po_number.like("83%"),
-    ))
+    # Only PO series 51 / 61 are processed - every other series is an exception, the robot never posts it
+    service_po_filter = or_(Invoice.po_number.like("51%"), Invoice.po_number.like("61%"))
     q = select(Invoice).where(Invoice.status == "MATCHED", Invoice.queue == "MATCHED", cond, service_po_filter)
     n = 0
     checked: dict[int, datetime] = {}
