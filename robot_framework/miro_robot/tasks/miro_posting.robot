@@ -161,17 +161,14 @@ Run SAP Step With Timeout
     END
 
 Handle SAP Hang If Needed
-    [Documentation]    If the last error looks like a timeout / hang, close and reopen SAP
-    ...                so the next invoice can run. Otherwise leave SAP as-is (miro.leave()
-    ...                was already called by Record Failure).
+    [Documentation]    After a failed invoice make sure SAP is usable for the next one.
+    ...                SAP silent for more than MIRO_SAP_RESPONSE_TIMEOUT (15 s) = timeout: the session is closed,
+    ...                SAP is reopened and checked. If SAP cannot be recovered the run STOPS here - the failed invoice
+    ...                is already FAILED (its PDF goes to exception/sap_error) and the waiting invoices stay untouched.
     [Arguments]    ${error}
-    ${err_str}=    Convert To String    ${error}
-    ${is_hang}=    Run Keyword And Return Status
-    ...    Should Contain Any    ${err_str}    timeout    hang    not responding    SapTimeoutError
-    IF    ${is_hang}
-        Log    SAP step timed out - closing and reopening SAP for next invoice.    console=True
-        Run Keyword And Ignore Error    Close SAP Session
-        Run Keyword And Ignore Error    Reopen SAP Session
+    ${ok}=    Ensure SAP Responding    ${error}
+    IF    not ${ok}
+        Fatal Error    SAP could not be recovered - run stopped. Remaining invoices were not touched.
     END
 
 Run Invoice Steps
