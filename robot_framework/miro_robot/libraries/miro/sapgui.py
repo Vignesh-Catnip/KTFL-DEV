@@ -25,6 +25,10 @@ class SapError(Exception):
     ROBOT_SUPPRESS_NAME = True
 
 
+class SapTimeoutError(SapError):
+    """SAP did not answer in time (busy / frozen). The session must be closed and reopened - never reused."""
+
+
 FIELD_TYPES = ("GuiCTextField", "GuiTextField", "GuiComboBox", "GuiPasswordField", "GuiCheckBox",
                "GuiRadioButton", "GuiButton", "GuiTableControl", "GuiLabel")
 
@@ -157,7 +161,10 @@ class SapSession:
         self.enter()
 
     def wait_ready(self) -> None:
-        deadline = time.time() + self.cfg.wait_timeout
+        """Wait until SAP is not busy. No answer within the response timeout (default 15 s) = SapTimeoutError.
+        While saving (post / park) the longer save timeout applies - see long_wait()."""
+        limit = getattr(self, "_wait_limit", None) or getattr(self.cfg, "sap_response_timeout", 15.0)
+        deadline = time.time() + limit
         while time.time() < deadline:
             try:
                 if not self.s.Busy:
@@ -165,7 +172,30 @@ class SapSession:
             except Exception:
                 return
             time.sleep(self.cfg.poll_interval)
-        raise SapError(f"SAP still busy after {self.cfg.wait_timeout}s")
+        raise SapTimeoutError(f"SAP timeout - no response after {limit:g}s (session busy / not responding)")
+
+    def long_wait(self, seconds: float):
+        """with sap.long_wait(30): ...  - a longer limit for the save itself (SAP may legitimately need longer)."""
+        from contextlib import contextmanager
+
+        @contextmanager
+        def _cm():
+            old = getattr(self, "_wait_limit", None)
+            self._wait_limit = seconds
+            try:
+                yield
+            finally:
+                self._wait_limit = old
+        return _cm()
+
+    def is_responding(self) -> bool:
+        """True when SAP answers a trivial question within the response timeout."""
+        try:
+            self.wait_ready()
+            _ = self.s.Info.SystemName
+            return True
+        except Exception:
+            return False
 
     # ------------------------------------------------------------ status bar / popups
     def status(self) -> tuple[str, str]:
