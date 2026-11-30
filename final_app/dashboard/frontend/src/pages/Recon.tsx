@@ -186,11 +186,15 @@ function hsnDiffers(a: string | null | undefined, b: string | null | undefined):
   return !(n >= 4 && x.slice(0, n) === y.slice(0, n))
 }
 
-/** GRN: extracted from the invoice vs found in DATALAKE (SAP) - small message under the row */
+/** GRN: where the value came from - always stated; a SQL value is never shown as "extracted from the invoice" */
 const GRN_MSG: Record<string, [string, string]> = {
-  BOTH: ['ok', '✓ GRN extracted from the invoice and reconciled with DATALAKE - extraction and DATALAKE reconciliation are working'],
-  INVOICE_ONLY: ['warn', '⚠ DATALAKE GRN is missing - the GRN was extracted from the invoice but is not in DATALAKE'],
-  DATALAKE_ONLY: ['warn', '⚠ Invoice GRN not extracted - the GRN was found in DATALAKE only'],
+  BOTH: ['ok', 'GRN Number extracted successfully from Invoice.'],
+  INVOICE_ONLY: ['ok', 'GRN Number extracted successfully from Invoice.'],
+  SQL_FALLBACK: ['info', 'GRN Number could not be extracted from the invoice. Retrieved from SQL Server (DATALAKE) using PO Number and Line Item Text.'],
+  DATALAKE_ONLY: ['info', 'GRN Number could not be extracted from the invoice. Retrieved from SQL Server (DATALAKE) using PO Number and Line Item Text.'],
+  AMBIGUOUS: ['warn', 'GRN Number could not be extracted from the invoice and several GRNs in SQL Server (DATALAKE) match this PO / line items. None was chosen - marked for REVIEW, please enter the correct GRN.'],
+  MANUAL: ['ok', 'GRN Number entered manually.'],
+  NONE: ['warn', 'GRN Number could not be extracted from the invoice and no matching GRN was found in SQL Server (DATALAKE).'],
 }
 
 /** HSN display: single code or multiple codes shown cleanly as tags */
@@ -417,7 +421,7 @@ function LineItemsSection({ lines, invoiceHsn, writable, onSaved, invoiceId }: {
             <tr key={l.id} className="editing">
               <td><input className="line-edit" value={editVals.item} onChange={e => setEditVals(v => ({ ...v, item: e.target.value }))} /></td>
               <td><input className="line-edit" style={{ width: 90 }} value={editVals.hsn_sac} onChange={e => setEditVals(v => ({ ...v, hsn_sac: e.target.value }))} /></td>
-              <td className="mono" style={{ fontSize: 11, color: '#666' }}>{l.sap_item_hsn || '—'}</td>
+              <td className="mono lt-hsn">{l.sap_item_hsn || '—'}</td>
               <td><input className="line-edit" style={{ width: 70, textAlign: 'right' }} value={editVals.quantity} onChange={e => setEditVals(v => ({ ...v, quantity: e.target.value }))} /></td>
               <td style={{ textAlign: 'right' }}>{l.gr_quantity ?? '—'}</td>
               <td><input className="line-edit" style={{ width: 90, textAlign: 'right' }} value={editVals.amount} onChange={e => setEditVals(v => ({ ...v, amount: e.target.value }))} /></td>
@@ -428,14 +432,14 @@ function LineItemsSection({ lines, invoiceHsn, writable, onSaved, invoiceId }: {
               </td>
             </tr>
           ) : (
-            <tr key={l.id} className={(l.line_status !== 'OK' && l.line_status !== 'NA' ? 'bad' : '') + (hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? ' hsn-row-bad' : '')}>
+            <tr key={l.id} className={(l.line_status !== 'OK' && l.line_status !== 'NA' ? 'bad' : '')}>
               <td title={l.item}>{l.item.slice(0, 32)}</td>
-              <td className={'mono' + (hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? ' hsn-cell-bad' : '')} style={{ fontSize: 11.5 }}
+              <td className={'mono lt-hsn' + (hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? ' hsn-diff' : '')}
                   title={hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? `HSN MISMATCH - invoice ${l.hsn_sac} vs SAP ${l.sap_item_hsn}` : undefined}>
                 {l.hsn_sac || '—'}{isSacServiceCode(l.hsn_sac) && <span className="sac-badge">SVC</span>}
-                {hsnDiffers(l.hsn_sac, l.sap_item_hsn) && <div className="hsn-pill">✕ HSN MISMATCH<small>Invoice {l.hsn_sac} ≠ SAP {l.sap_item_hsn}</small></div>}
+                {hsnDiffers(l.hsn_sac, l.sap_item_hsn) && <div className="hsn-pill">HSN mismatch<small>Invoice {l.hsn_sac} ≠ SAP {l.sap_item_hsn}</small></div>}
               </td>
-              <td className={'mono' + (hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? ' hsn-cell-bad' : '')} style={{ fontSize: 11, color: hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? undefined : '#666' }}
+              <td className={'mono lt-hsn' + (hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? ' hsn-diff' : '')}
                   title={l.sap_item_hsn ? `SAP PO line HSN: ${l.sap_item_hsn}` : 'SAP HSN not available'}>
                 {l.sap_item_hsn || '—'}
               </td>
@@ -562,6 +566,7 @@ export default function Recon() {
       </div>
 
       {d.multi_po_flag && <div className="panel" style={{ padding: 12, marginBottom: 14, borderColor: '#9cc3ee', background: '#e3effc' }}>ⓘ Multi-PO invoice: {d.red_flag_reason}. {d.queue === 'MATCHED' ? 'PO, GRN and every line agree with SAP.' : 'Check the lines below.'}</div>}
+      {d.final_status && <div className="final-status" title={d.final_status.reason}><b>Final status:</b> {d.final_status.label}{d.final_status.reason ? ` - ${d.final_status.reason.slice(0, 160)}` : ''}</div>}
       {d.miro_message && <div className={d.miro_status === 'FAILED' ? 'err' : 'panel'} style={{ padding: 12, marginBottom: 14 }}>Robot: {d.miro_message}{d.miro_doc_number ? ` (document ${d.miro_doc_number})` : ''}</div>}
 
       <div className="recon-grid">
@@ -606,7 +611,7 @@ export default function Recon() {
                 <span className="field-k">{r.label}</span>
                 {EDITABLE[r.field] && writable ? (
                   <div className="cellwrap">
-                    <input className={'cellbox' + (edits[EDITABLE[r.field]] !== undefined ? ' edited' : '') + (grnState === 'BOTH' || grnState === 'INVOICE_ONLY' ? ' grn-filled' : '')} aria-label={r.label}
+                    <input className={'cellbox' + (edits[EDITABLE[r.field]] !== undefined ? ' edited' : '') + (grnState === 'BOTH' || grnState === 'INVOICE_ONLY' ? ' grn-filled' : grnState === 'SQL_FALLBACK' ? ' grn-sql' : '')} aria-label={r.label}
                       value={edits[EDITABLE[r.field]] ?? (r.field === 'gst_tax_code' ? (d.gst_tax_code ?? r.invoice) : r.invoice)}
                       placeholder={r.field === 'gst_tax_code' ? 'I3 or 9%' : undefined}
                       title={r.field === 'gst_tax_code' ? 'Type a tax code (I3) or the GST rate (9, 9%, 18%) - the code is picked from the GST master when you Save' : undefined}
@@ -619,17 +624,17 @@ export default function Recon() {
                 ) : r.field === 'hsn_sac' ? (
                   /* HSN: show single or multiple codes cleanly */
                   <div className={hsnBad ? 'hsn-bad-wrap' : ''}><HsnDisplay value={r.invoice} /></div>
-                ) : <div className={'cellbox mono' + (grnState === 'BOTH' || grnState === 'INVOICE_ONLY' ? ' grn-filled' : '')}>{r.invoice || '—'}</div>}
-                <div className={'cellbox po mono' + (hsnBad ? ' hsn-bad' : '') + (grnState === 'BOTH' || grnState === 'DATALAKE_ONLY' ? ' grn-filled' : '')}
+                ) : <div className={'cellbox mono' + (grnState === 'BOTH' || grnState === 'INVOICE_ONLY' ? ' grn-filled' : grnState === 'SQL_FALLBACK' ? ' grn-sql' : '')}>{r.invoice || '—'}</div>}
+                <div className={'cellbox po mono' + (hsnBad ? ' hsn-bad' : '') + (grnState === 'BOTH' || grnState === 'SQL_FALLBACK' ? ' grn-filled' : '')}
                      title={r.po ? `PO: ${r.po}` : ''}>{r.field === 'hsn_sac' ? r.po || '—' : r.grn || '—'}</div>
                 <Stat s={r.status} />
               </div>
-              {GRN_MSG[grnState] && <div className={'grn-msg ' + GRN_MSG[grnState][0]}>{GRN_MSG[grnState][1]}</div>}
+              {r.field === 'grn_number' && GRN_MSG[grnState] && <div className={'grn-msg ' + GRN_MSG[grnState][0]}>{GRN_MSG[grnState][1]}</div>}
               {hsnBad && (
                 <div className="hsn-alert">
                   <b>✕ HSN MISMATCH</b> - Invoice HSN <b className="mono">{r.invoice || '—'}</b> does not match SAP HSN
                   {r.grn ? <> (GRN <b className="mono">{r.grn}</b>)</> : null}
-                  {r.po ? <> (PO <b className="mono">{r.po}</b>)</> : null}. Check the line items below - the lines with a wrong HSN are marked in red.
+                  {r.po ? <> (PO <b className="mono">{r.po}</b>)</> : null}. Check the line items below - lines with a different HSN are marked with an "HSN mismatch" label.
                 </div>
               )}
               </Fragment>
