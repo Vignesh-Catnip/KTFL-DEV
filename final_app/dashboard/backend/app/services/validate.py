@@ -134,7 +134,12 @@ def validate(h: dict, lines: list[dict]) -> dict:
         iss.append(issue("MISSING_PO", BLOCK, "MISSING",
                          "PO number is missing" if not _po
                          else f"PO '{_po}' is not a valid 10-digit number", "po_number", _po))
-    if not h.get("grn_number"):
+    if not h.get("grn_number") and h.get("grn_ambiguous"):
+        iss.append(issue("GRN_AMBIGUOUS", RECON, "MISSING",
+                         "GRN number could not be read from the invoice and several GRNs in SQL Server (DATALAKE) fit "
+                         f"this PO / line items: {', '.join(h['grn_ambiguous'])}. The right one cannot be chosen "
+                         "automatically - please enter the correct GRN.", "grn_number"))
+    elif not h.get("grn_number"):
         iss.append(issue("MISSING_GRN", BLOCK, "MISSING", "GRN number is missing", "grn_number"))
     elif not grn_is_valid(h["grn_number"]):
         iss.append(issue("INVALID_GRN", BLOCK, "MISSING",
