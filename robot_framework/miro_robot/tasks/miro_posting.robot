@@ -142,8 +142,8 @@ Run Invoice Steps With Timeout
     Run SAP Step With Timeout    Enter Tax And Business Place     ${invoice}
     Run SAP Step With Timeout    Select GRN Lines                 ${invoice}
     Run SAP Step With Timeout    Check And Fix HSN                ${invoice}
-    Run SAP Step With Timeout    Fix Withholding Tax              ${invoice}
     Run SAP Step With Timeout    Enter Amount And Settle Balance  ${invoice}
+    Run SAP Step With Timeout    Fix Withholding Tax              ${invoice}
     Run SAP Step With Timeout    Simulate Invoice                 ${invoice}
     ${result}=    Complete Invoice    ${invoice}
     Log    ${invoice}[invoice_number] -> ${result}    console=True
