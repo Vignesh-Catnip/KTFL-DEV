@@ -149,8 +149,10 @@ def run_dict(r: RobotRun) -> dict:
             "has_report": bool(r.report_path)}
 
 
-def trigger(by: str | None = "system", reason: str = "MANUAL") -> dict:
-    """Start the robot now (or remember to run again when the current run ends)."""
+def trigger(by: str | None = "system", reason: str = "MANUAL",
+            requeue_invoice_id: int | None = None) -> dict:
+    """Start the robot now (or remember to run again when the current run ends).
+    When requeue_invoice_id is set the robot processes ONLY that one invoice."""
     global _running_id, _rerun, _auto_due, _thread
     ok, why = configured()
     if not ok:
@@ -166,7 +168,8 @@ def trigger(by: str | None = "system", reason: str = "MANUAL") -> dict:
             db.add(run)
             db.commit()
             _running_id = run.id
-        t = threading.Thread(target=_execute, args=(run.id, by), daemon=True, name=f"robot-run-{run.id}")
+        t = threading.Thread(target=_execute, args=(run.id, by, requeue_invoice_id),
+                             daemon=True, name=f"robot-run-{run.id}")
         t.start()
         return {"started": True, "queued": False, "run_id": run.id, "reason": ""}
 
@@ -192,11 +195,15 @@ def _kill(proc: subprocess.Popen) -> None:
             pass
 
 
-def _command(out_dir: Path) -> list[str]:
+def _command(out_dir: Path, requeue_invoice_id: int | None = None) -> list[str]:
     cfg = get_settings()
     root, task = robot_paths()
     py = cfg.robot_python.strip() or sys.executable
-    return [py, "-m", "robot", "--outputdir", str(out_dir), "--consolewidth", "120", str(task)]
+    cmd = [py, "-m", "robot", "--outputdir", str(out_dir), "--consolewidth", "120"]
+    if requeue_invoice_id is not None:
+        cmd += ["-v", f"REQUEUE_INVOICE_ID:{requeue_invoice_id}"]
+    cmd.append(str(task))
+    return cmd
 
 
 def _summarise(db, started: datetime) -> dict:
@@ -212,7 +219,7 @@ def _summarise(db, started: datetime) -> dict:
     return counts
 
 
-def _execute(run_id: int, by: str | None) -> None:
+def _execute(run_id: int, by: str | None, requeue_invoice_id: int | None = None) -> None:
     global _running_id, _rerun, _proc
     cfg = get_settings()
     root, _ = robot_paths()
@@ -232,7 +239,8 @@ def _execute(run_id: int, by: str | None) -> None:
         else:
             kw["start_new_session"] = True
         with open(log_file, "wb") as fh:
-            _proc = subprocess.Popen(_command(out_dir), cwd=str(root), stdout=fh, stderr=subprocess.STDOUT, env=env, **kw)
+            _proc = subprocess.Popen(_command(out_dir, requeue_invoice_id), cwd=str(root),
+                                     stdout=fh, stderr=subprocess.STDOUT, env=env, **kw)
             try:
                 code = _proc.wait(timeout=cfg.robot_timeout_minutes * 60)
             except subprocess.TimeoutExpired:
