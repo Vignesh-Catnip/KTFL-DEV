@@ -915,7 +915,9 @@ class MiroScreen:
             cell = self.s.find(self._WT_CELL.format(row=row), required=False)
             if cell is None:
                 break
-            code = self._wt_com(f"read WTax code of row {row}", lambda c=cell: str(c.Text or "").strip())
+            # SAP shows an empty input as underscores ("__"): that is "no code", not a code to clear
+            code = self._wt_com(f"read WTax code of row {row}",
+                                lambda c=cell: re.sub(r"[_\s]", "", str(c.Text or "")))
             name = ""
             if tbl is not None:
                 try:
