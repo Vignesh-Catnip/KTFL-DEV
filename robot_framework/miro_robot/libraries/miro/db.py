@@ -102,7 +102,8 @@ class MiroDb:
             self.conn.commit()
             return [self._clean(r) for r in rows]
 
-        redo = ["FAILED"]                    # CHECKED is re-picked only when mode is PARK/POST
+        redo: list[str] = []                 # FAILED is NOT picked again by itself: its PDF is in exception/sap_error and only the
+                                             # dashboard "Re-queue" (which clears the status) sends it back. CHECKED is re-picked in PARK/POST.
         sql = f"""
             SELECT id, invoice_number, invoice_date, po_number, grn_number, vendor, vendor_code,
                    currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
@@ -131,6 +132,14 @@ class MiroDb:
         return [self._clean(r) for r in rows]
 
     # ------------------------------------------------------------ claiming / results
+    def current_status(self, invoice_id: int) -> str:
+        """The invoice's MIRO status right now ('' when none) - used to decide whether a retry is safe."""
+        with self._cur() as cur:
+            cur.execute("SELECT COALESCE(miro_status, '') AS s FROM invoices WHERE id = %s", (invoice_id,))
+            row = cur.fetchone()
+        self.conn.commit()
+        return row["s"] if row else ""
+
     def claim(self, invoice_id: int, mode: str, max_attempts: int) -> bool:
         """Atomically mark the invoice IN_PROGRESS. False if another run took it or it is done.
         CHECK mode never writes to `invoices` (dry run) - nothing to claim."""
@@ -144,7 +153,6 @@ class MiroDb:
                        miro_updated_at = NOW()
                  WHERE id = %(id)s
                    AND (miro_status IS NULL OR miro_status = ''
-                        OR (miro_status = 'FAILED' AND COALESCE(miro_attempts, 0) < %(max)s)
                         OR (miro_status = 'CHECKED' AND %(mode)s <> 'CHECK'))
                 RETURNING id""", {"id": invoice_id, "max": max_attempts, "mode": mode})
             ok = cur.fetchone() is not None
