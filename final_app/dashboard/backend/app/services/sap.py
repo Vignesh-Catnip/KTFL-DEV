@@ -189,6 +189,7 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
     cfg = get_settings()
     notes: list[str] = []
     h["sap_mismatches"], h["line_mismatches"] = [], []
+    h["grn_ambiguous"] = []                                  # GRNs that fit equally well (GRN not read from the invoice)
     h["sap_checked"] = False
     if gw is None:
         return ["SAP not connected - invoice could not be cross-checked"]
@@ -339,11 +340,25 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
         ok = bool(best) and (bool(inv_groups) or score(best[1], use_po=False) >= 1)
         if ok and grn_rows and score(grn_rows, use_po=False) >= score(best[1], use_po=False):
             ok = False                                      # the stamp GRN fits at least as well
+        if ok and not grn:
+            # GRN NOT read from the invoice (handwritten ...): it is taken from SQL only when it is safe -
+            # the PO must be the invoice's PO and, when several GRNs fit, one must be clearly the best.
+            # Never an arbitrary pick: equally good GRNs -> nothing is filled and the invoice goes to REVIEW.
+            if not po_ok(best[1]):
+                ok = False
+                notes.append(f"GRN fallback: GRN {best[0]} belongs to another PO than {po_now} - not used")
+            elif len(groups) > 1:
+                ranked = sorted(((score(rows), len(rows), g) for g, rows in groups.items()), reverse=True)
+                if ranked[0][0] - ranked[1][0] < 2:
+                    ok = False
+                    h["grn_ambiguous"] = sorted(groups)
+                    notes.append(f"GRN fallback: several GRNs fit PO {po_now or '?'} / the line items equally well "
+                                 f"{sorted(groups)} - none is chosen, needs REVIEW")
         if ok:
             resolved = best
             if len(groups) > 1:
                 notes.append(f"Several GRNs found {sorted(groups)} - picked {best[0]} "
-                             f"(best match on line amounts / taxable value / PO)")
+                             f"(clearly the best match on line amounts / taxable value / PO)")
         elif grn_rows:
             resolved = (grn, grn_rows)
 
