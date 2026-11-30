@@ -39,9 +39,21 @@ def build_compare(inv: Invoice) -> dict:
     # GRN extraction (from the invoice) vs reconciliation with DATALAKE (SAP MSEG): BOTH / INVOICE_ONLY / DATALAKE_ONLY / NONE
     grn_dl = (snap.get("grn") if inv.grn_in_sap else "") or ""
     grn_src = str((inv.field_sources or {}).get("grn_number", ""))
-    grn_inv_shown = "" if (grn_src.startswith("SAP") and grn_dl) else (inv.grn_number or "")   # taken from SAP = not extracted
-    grn_state = ("BOTH" if grn_inv_shown and grn_dl else "INVOICE_ONLY" if grn_inv_shown
-                 else "DATALAKE_ONLY" if grn_dl else "NONE")
+    grn_inv_shown = inv.grn_number or ""                         # the GRN field is filled even when SQL supplied it ...
+    ambiguous = any(i.get("code") == "GRN_AMBIGUOUS" for i in (inv.issues or []))
+    # ... but its SOURCE is always stated: SQL_FALLBACK (retrieved from DATALAKE) is never shown as extracted from the invoice
+    if ambiguous and not grn_inv_shown:
+        grn_state = "AMBIGUOUS"
+    elif grn_inv_shown and grn_src.startswith("SAP"):
+        grn_state = "SQL_FALLBACK"
+    elif grn_src == "MANUAL" and grn_inv_shown:
+        grn_state = "MANUAL"
+    elif grn_inv_shown and grn_dl:
+        grn_state = "BOTH"
+    elif grn_inv_shown:
+        grn_state = "INVOICE_ONLY"
+    else:
+        grn_state = "NONE"
     rows = [
         _row("vendor_code", "Vendor code", inv.vendor_code, str(po_hdr.get("LIFNR", "")).lstrip("0") or None,
              str(po_hdr.get("LIFNR", "")).lstrip("0") or None, "NA",
