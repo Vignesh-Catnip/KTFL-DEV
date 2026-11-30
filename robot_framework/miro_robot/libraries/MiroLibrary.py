@@ -7,6 +7,7 @@ shows exactly where an invoice stopped.
 from __future__ import annotations
 
 import functools
+import time
 import json
 import sys
 import traceback
@@ -22,7 +23,7 @@ from miro.config import load_config                # noqa: E402
 from miro.db import MiroDb                         # noqa: E402
 from miro.matching import MiroDataError, plan_hsn, plan_selection   # noqa: E402
 from miro.miro_screen import MiroScreen, connect_sap       # noqa: E402
-from miro.sapgui import SapError                   # noqa: E402
+from miro.sapgui import SapError, SapTimeoutError   # noqa: E402
 
 
 def _track(fn):
@@ -34,8 +35,10 @@ def _track(fn):
         except MiroDataError:
             self._error_kind = "DATA"
             raise
-        except SapError:
+        except SapError as exc:
             self._error_kind = self._error_kind if self._error_kind == "SAVE" else "SAP"
+            if isinstance(exc, SapTimeoutError):
+                self._sap_timeout = True                 # the session is not usable any more -> recover before anything else
             raise
         except Exception:
             if self._error_kind != "SAVE":
@@ -54,6 +57,7 @@ class MiroLibrary:
         self.sap = None
         self.miro: MiroScreen | None = None
         self._error_kind = ""
+        self._sap_timeout = False
         self._plan = None
         self._run_stats = {"CHECKED": 0, "PARKED": 0, "POSTED": 0, "REVIEW": 0,
                            "FAILED": 0, "UNKNOWN": 0, "SKIPPED": 0}
@@ -131,6 +135,7 @@ class MiroLibrary:
     @keyword("Claim Invoice")
     def claim(self, invoice):
         self._error_kind = ""
+        self._sap_timeout = False
         self._plan = None
         self._unplanned = 0.0
         self._sel_txt = ""
@@ -271,7 +276,11 @@ class MiroLibrary:
 
         self._error_kind = "SAVE"                      # from here an exception may mean "saved?"
         try:
-            doc, txt = self.miro.park() if self.cfg.mode == "PARK" else self.miro.post()
+            with self.sap.long_wait(self.cfg.save_wait_timeout):
+                doc, txt = self.miro.park() if self.cfg.mode == "PARK" else self.miro.post()
+        except SapTimeoutError:
+            self._error_kind = "SAVE"                  # SAP went silent while saving: the document MAY exist -> UNKNOWN, no retry
+            raise
         except (SapError, MiroDataError):
             self._error_kind = "SAP"                   # SAP explicitly refused -> nothing saved
             raise
@@ -304,6 +313,16 @@ class MiroLibrary:
         (the document may already exist in SAP - a second try could post it twice)."""
         kind = self._error_kind or "TECH"
         ok = self.cfg.retry_on_failure > 0 and kind in ("SAP", "TECH")
+        if ok and (self._sap_timeout or self.sap is None or not self.sap.is_responding()):
+            # SAP did not answer: close it, open a fresh session, make sure it works - and only retry when the
+            # invoice is still ours and nothing was saved (never blindly repeat a posting).
+            recovered = self.recover_sap(f"timeout on invoice {invoice.get('invoice_number')}: {error}")
+            now = self.db.current_status(int(invoice["id"]))
+            if now != "IN_PROGRESS":
+                logger.warn(f"{invoice.get('invoice_number')}: MIRO status is '{now}' after the SAP timeout - not retrying")
+                ok = False
+            elif not recovered:
+                ok = False
         logger.info(f"{invoice.get('invoice_number')}: first try failed ({kind}: {error}) -> "
                     f"{'retrying once' if ok else 'no retry for this kind of error'}", also_console=True)
         return ok
@@ -352,12 +371,58 @@ class MiroLibrary:
                 logger.warn(f"Could not move PDF to sap_error folder: {exc}")
 
         if self.miro and status != "UNKNOWN":
-            self.miro.leave()
+            try:
+                self.miro.leave()
+            except Exception as exc:                    # a dead SAP session must not stop the run - recovery follows
+                logger.warn(f"Could not leave the MIRO screen after the failure: {exc}")
         return status
 
     def _move_to_sap_error(self, invoice, reason: str = "sap_error") -> None:
         """The dashboard moves the PDF to exception/sap_error/ when it sees the FAILED / REVIEW / UNKNOWN result in the DB."""
         logger.debug(f"{invoice.get('invoice_number')}: PDF is moved to exception/sap_error by the dashboard")
+
+    # ================================================================ SAP recovery
+    def recover_sap(self, reason: str = "") -> bool:
+        """Close the SAP session the robot opened, open a fresh one, re-create the scripting objects and check that
+        SAP answers (within the response timeout). Two attempts. Returns True when SAP works again."""
+        started = datetime.now()
+        logger.warn(f"SAP RECOVERY started ({reason or 'no reason given'})")
+        try:
+            from miro.miro_screen import close_sap
+            close_sap(self.sap)
+        except Exception as exc:
+            logger.warn(f"SAP recovery: close failed ({exc}) - continuing with a new session")
+        self.sap, self.miro, self._sap_timeout = None, None, False
+        for attempt in (1, 2):
+            try:
+                self.sap = connect_sap(self.cfg)
+                self.sap.say = self._say
+                self.miro = MiroScreen(self.sap, self.cfg)
+                if self.sap.is_responding():
+                    secs = (datetime.now() - started).total_seconds()
+                    logger.info(f"SAP RECOVERY ok on attempt {attempt} after {secs:.0f}s ({self.sap.screen_info()})",
+                                also_console=True)
+                    self._run_stats["SAP_RECOVERED"] = self._run_stats.get("SAP_RECOVERED", 0) + 1
+                    return True
+                logger.warn(f"SAP recovery attempt {attempt}: new session does not respond")
+            except Exception as exc:
+                logger.warn(f"SAP recovery attempt {attempt} failed: {exc}")
+            self.sap, self.miro = None, None
+            time.sleep(2)
+        logger.error("SAP RECOVERY FAILED - SAP could not be reopened")
+        logger.console("SAP RECOVERY FAILED - SAP could not be reopened")
+        return False
+
+    @keyword("Ensure SAP Responding")
+    def ensure_sap_responding(self, error=""):
+        """After a failed invoice: if SAP timed out / is gone / does not answer, recover it. Returns True when SAP is
+        usable, False when it cannot be recovered (the run must stop; the failed invoice is already FAILED ->
+        exception/sap_error and the waiting invoices stay untouched)."""
+        text = str(error).lower()
+        hung = self._sap_timeout or self.sap is None or any(k in text for k in ("timeout", "not responding", "hang"))
+        if not hung and self.sap is not None and self.sap.is_responding():
+            return True
+        return self.recover_sap(f"after error: {error}")
 
     @keyword("Reset SAP Screen")
     def reset_screen(self):
