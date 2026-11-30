@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..database import get_db
 from ..models import AuditLog, Invoice, Job, User
+from ..services.final_status import final_status
 from ..security import current_user, require
 from ..services import robot, vlm, worker, workflow
 from ..services.persist import audit
@@ -179,10 +180,13 @@ async def upload(files: list[UploadFile] = File(...), db: Session = Depends(get_
 
 @router.get("/jobs")
 def jobs(limit: int = 100, db: Session = Depends(get_db), _: User = Depends(current_user)):
-    return [{"id": j.id, "filename": j.filename, "status": j.status, "stage": j.stage, "source": j.source,
+    rows = list(db.scalars(select(Job).order_by(Job.id.desc()).limit(min(limit, 500))))
+    invs = {i.id: i for i in db.scalars(select(Invoice).where(Invoice.id.in_([j.invoice_id for j in rows if j.invoice_id])))} if rows else {}
+    return [{"final_status": final_status(j, invs.get(j.invoice_id)),
+             "id": j.id, "filename": j.filename, "status": j.status, "stage": j.stage, "source": j.source,
              "invoice_id": j.invoice_id, "queue": j.queue, "error": j.error, "by": j.created_by,
              "created_at": iso(j.created_at), "finished_at": iso(j.finished_at)}
-            for j in db.scalars(select(Job).order_by(Job.id.desc()).limit(min(limit, 500)))]
+            for j in rows]
 
 
 @router.post("/jobs/{job_id}/retry")
