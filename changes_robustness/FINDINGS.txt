@@ -1,0 +1,20 @@
+ClearMatch - worst-case test findings (32 new backend tests + 7 new DB tests, all passing)
+
+FOUND AND FIXED
+1. Invoices stuck IN_PROGRESS forever if robot/dashboard died -> now UNKNOWN ("check in SAP"), never auto-retried (no double posting).
+2. Robot hung (SAP frozen) -> stall watchdog kills it after ROBOT_STALL_MINUTES (default 15) of no output; run marked TIMEOUT.
+3. Dashboard restart/refresh while robot runs -> orphan robot detected by pid file; no 2nd robot started, invoices untouched.
+4. Repeated failing runs -> automatic starts back off; "Run robot now" is never blocked.
+5. Robot-side PDF moves were broken (relative import) -> removed; dashboard sweep moves files (POSTED -> output as <GRN>_<Journal>_invoice.pdf; FAILED/REVIEW/UNKNOWN -> exception/sap_error; re-queued -> back to processing).
+6. Moves could overwrite files with the same name -> never overwrite now (name_1.pdf...).
+7. Browser uploads were outside the folder workflow -> now copied into processing/ and routed to exception sub-folders like watch-folder files.
+8. Retry of a failed job crashed (KeyError 'error') -> fixed.
+9. DATALAKE down while extracting -> invoice kept, marked not SAP-checked, never goes to MATCHED.
+10. Bug found by the tests: robot.py was missing 'from . import workflow' -> post-run sweep silently failed. Fixed.
+11. Frontend: offline banner when backend unreachable, log view no longer crashes, backoff shown.
+
+LIMITS / DECISIONS FOR YOU
+- Windows: if SAP GUI blocks the COM call itself, Robot's [Timeout] cannot interrupt it; the stall watchdog is the backstop.
+- WTax: if 194Q is missing the invoice currently FAILS (strict). Tell me if you prefer to continue instead.
+- Older backend tests (PO 81 fixtures, old folder names) and old robot e2e tests were already stale; not changed.
+New settings: ROBOT_STALL_MINUTES, GRN_CUTOFF_DATE (default 2026-09-09).

@@ -26,6 +26,7 @@ from sqlalchemy import func, or_, select
 from ..config import get_settings
 from ..database import session_factory
 from ..models import AuditLog, Invoice, RobotRun
+from . import workflow
 from .persist import audit
 
 log = logging.getLogger("clearmatch.robot")
@@ -37,6 +38,9 @@ _auto_due: float | None = None
 _proc: subprocess.Popen | None = None
 _stop = threading.Event()
 _thread: threading.Thread | None = None
+_stopped_by_user = False
+_fail_streak = 0                 # consecutive runs that did nothing (SAP / robot not usable)
+_backoff_until = 0.0             # automatic starts wait until then; "Run robot now" ignores it
 
 
 def now() -> datetime:
@@ -133,6 +137,7 @@ def status() -> dict:
                 "running": _running_id is not None, "running_id": _running_id,
                 "auto_run": get_settings().robot_auto_run, "waiting": pending_count(db, mode) if ok else 0,
                 "next_auto_in": max(0, int(_auto_due - time.time())) if _auto_due else None,
+                "backoff_in": max(0, int(_backoff_until - time.time())) if _backoff_until else None,
                 "last": run_dict(last) if last else None}
 
 
@@ -142,6 +147,57 @@ def run_dict(r: RobotRun) -> dict:
             "finished_at": r.finished_at.isoformat() if r.finished_at else None,
             "exit_code": r.exit_code, "summary": r.summary or {}, "error": r.error,
             "has_report": bool(r.report_path)}
+
+
+# ------------------------------------------------------------------------------ safety net
+def _pid_file() -> Path:
+    return Path(get_settings().robot_log_dir) / "robot.pid"
+
+
+def _pid_alive(pid: int) -> bool:
+    try:
+        if os.name == "nt":                                      # os.kill(pid, 0) would TERMINATE a process on Windows
+            out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, timeout=15)
+            return str(pid) in out.stdout
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except Exception:
+        return False
+
+
+def _orphan_alive() -> bool:
+    """A robot started by a previous dashboard process is still running (the dashboard was restarted meanwhile).
+    Only one robot / SAP session may run - a new start waits until it is gone."""
+    try:
+        pf = _pid_file()
+        if not pf.is_file():
+            return False
+        pid = int(pf.read_text().strip() or 0)
+        if pid and pid != os.getpid() and _pid_alive(pid):
+            return True
+        pf.unlink(missing_ok=True)
+    except Exception:
+        pass
+    return False
+
+
+def recover_in_progress(db, reason: str) -> int:
+    """No robot is running, so an invoice still IN_PROGRESS was cut off in the middle (SAP crash, robot stopped,
+    dashboard / machine restart). It may or may not have been saved in SAP: mark it UNKNOWN so that a person checks SAP -
+    never retried automatically, and never left on 'Posting...' forever."""
+    n = 0
+    for inv in db.scalars(select(Invoice).where(Invoice.miro_status == "IN_PROGRESS")):
+        inv.miro_status = "UNKNOWN"
+        inv.miro_message = f"{reason} - check in SAP (MIRO / FB03) whether it was saved before you re-queue it"
+        inv.miro_updated_at = now()
+        audit(db, "MIRO_UNKNOWN", inv.id, {"reason": reason}, "ROBOT", commit=False)
+        n += 1
+    if n:
+        db.commit()
+        log.warning("%d invoice(s) were IN_PROGRESS without a robot: marked UNKNOWN (%s)", n, reason)
+    return n
 
 
 def trigger(by: str | None = "system", reason: str = "MANUAL",
@@ -154,6 +210,9 @@ def trigger(by: str | None = "system", reason: str = "MANUAL",
         return {"started": False, "queued": False, "reason": why}
     with _lock:
         _auto_due = None
+        if _running_id is None and _orphan_alive():
+            return {"started": False, "queued": True, "run_id": None,
+                    "reason": "A robot run from before the dashboard restart is still working - wait until it ends"}
         if _running_id is not None:
             _rerun = True
             return {"started": False, "queued": True, "run_id": _running_id,
@@ -215,7 +274,7 @@ def _summarise(db, started: datetime) -> dict:
 
 
 def _execute(run_id: int, by: str | None, requeue_invoice_id: int | None = None) -> None:
-    global _running_id, _rerun, _proc
+    global _running_id, _rerun, _proc, _stopped_by_user
     cfg = get_settings()
     root, _ = robot_paths()
     log_dir = Path(cfg.robot_log_dir)
@@ -233,21 +292,51 @@ def _execute(run_id: int, by: str | None, requeue_invoice_id: int | None = None)
             kw["creationflags"] = 0x08000000                    # CREATE_NO_WINDOW
         else:
             kw["start_new_session"] = True
+        env["PYTHONUNBUFFERED"] = "1"                            # live output: the stall watchdog reads the log's age
         with open(log_file, "wb") as fh:
             _proc = subprocess.Popen(_command(out_dir, requeue_invoice_id), cwd=str(root),
                                      stdout=fh, stderr=subprocess.STDOUT, env=env, **kw)
             try:
-                code = _proc.wait(timeout=cfg.robot_timeout_minutes * 60)
-            except subprocess.TimeoutExpired:
-                _kill(_proc)
-                status_, error = "TIMEOUT", f"Robot stopped after {cfg.robot_timeout_minutes} minutes"
+                _pid_file().write_text(str(_proc.pid))
+            except OSError:
+                pass
+            limit = cfg.robot_timeout_minutes * 60
+            stall = max(0, cfg.robot_stall_minutes) * 60
+            t0 = time.time()
+            while True:
+                try:
+                    code = _proc.wait(timeout=5)
+                    break
+                except subprocess.TimeoutExpired:
+                    pass
+                if time.time() - t0 > limit:
+                    _kill(_proc)
+                    status_, error = "TIMEOUT", f"Robot stopped after {cfg.robot_timeout_minutes} minutes"
+                    break
+                if stall:
+                    try:
+                        last = max(log_file.stat().st_mtime, t0)
+                    except OSError:
+                        last = t0
+                    if time.time() - last > stall:
+                        _kill(_proc)
+                        status_, error = "TIMEOUT", (f"Robot printed nothing for {cfg.robot_stall_minutes} minutes "
+                                                     "(SAP not responding?) - stopped")
+                        break
         if status_ == "DONE" and code != 0:
             status_, error = "FAILED", f"Robot finished with {code} failed task(s) - see the log"
+        if _stopped_by_user and status_ != "DONE":
+            error = "Stopped from the dashboard"
     except Exception as exc:
         log.exception("robot run failed to start")
         status_, error = "FAILED", f"{type(exc).__name__}: {exc}"
     finally:
         _proc = None
+        _stopped_by_user = False
+        try:
+            _pid_file().unlink(missing_ok=True)
+        except OSError:
+            pass
     with session_factory()() as db:
         run = db.get(RobotRun, run_id)
         run.status, run.exit_code, run.error, run.finished_at = status_, code, error, now()
@@ -258,15 +347,41 @@ def _execute(run_id: int, by: str | None, requeue_invoice_id: int | None = None)
         audit(db, "ROBOT_RUN", None, {"run_id": run_id, "status": status_, "summary": run.summary,
                                       "mode": run.mode}, by, commit=False)
         db.commit()
+        # whatever the robot left half-way is now visible as UNKNOWN; PDFs follow the results (output / sap_error)
+        try:
+            recover_in_progress(db, "The robot run ended while this invoice was being entered")
+        except Exception:
+            log.exception("recover_in_progress failed")
+            db.rollback()
+    try:
+        workflow.sweep()
+    except Exception:
+        log.exception("folder sweep after the robot run failed")
+    _note_outcome(status_, run.summary or {}, requeue_invoice_id)
     with _lock:
         again, _rerun, _running_id = _rerun, False, None
     if again:
         trigger(by, "AUTO")
 
 
+def _note_outcome(status_: str, summary: dict, requeue_invoice_id: int | None) -> None:
+    """A run that did nothing because SAP / the robot is not usable would be repeated every minute for ever: back off."""
+    global _fail_streak, _backoff_until
+    if status_ in ("FAILED", "TIMEOUT") and not summary and requeue_invoice_id is None:
+        _fail_streak += 1
+        if _fail_streak >= 2:
+            _backoff_until = time.time() + min(900, 60 * 2 ** min(_fail_streak - 1, 4))
+            log.warning("robot run %s without doing anything %d times in a row - next automatic start in %ds",
+                        status_, _fail_streak, int(_backoff_until - time.time()))
+    else:
+        _fail_streak, _backoff_until = 0, 0.0
+
+
 def stop_current() -> bool:
+    global _stopped_by_user
     p = _proc
     if p and p.poll() is None:
+        _stopped_by_user = True
         _kill(p)
         return True
     return False
@@ -283,7 +398,9 @@ def _loop() -> None:
 
         # 1. Event-driven: a matched invoice arrived and scheduled an auto-run
         due = _auto_due
-        if due and now_t >= due and _running_id is None:
+        if now_t < _backoff_until:
+            pass                                                  # SAP / robot was not usable lately - wait
+        elif due and now_t >= due and _running_id is None:
             _auto_due = None
             try:
                 r = trigger("AUTO", "AUTO")
@@ -317,6 +434,8 @@ def start() -> None:
         for r in db.scalars(select(RobotRun).where(RobotRun.status == "RUNNING")):
             r.status, r.error, r.finished_at = "INTERRUPTED", "Dashboard restarted while the robot was running", now()
         db.commit()
+        if not _orphan_alive():                                   # no robot of an earlier dashboard still working
+            recover_in_progress(db, "The dashboard was restarted while this invoice was being entered")
         waiting = pending_count(db) if configured()[0] else 0
     _running_id = None
     _stop.clear()

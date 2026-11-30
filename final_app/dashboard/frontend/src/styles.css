@@ -443,3 +443,5 @@ td.hsn-cell-bad{background:#ffd9d9!important;color:#b00000!important;font-weight
 .grn-msg{margin:-4px 0 12px;padding:6px 11px;border-radius:7px;font-size:12px;font-weight:600;line-height:1.4}
 .grn-msg.ok{background:#e9f8ef;border:1px solid #2e9e5b;color:#14602f}
 .grn-msg.warn{background:#fff5e0;border:1px solid #f5c842;color:#7a4800}
+
+.offline-bar{background:#fff0f0;border-bottom:2px solid #e60000;color:#a30000;font-size:13px;font-weight:600;padding:7px 16px;text-align:center}

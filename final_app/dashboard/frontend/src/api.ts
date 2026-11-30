@@ -77,7 +77,7 @@ export interface Job { id: number; filename: string; status: string; stage: stri
 export interface Stats { trend?: Record<string, number[]>; queues: Record<string, number>; value: Record<string, number>; posting: Record<string, number>; plants: { plant: string; count: number }[]; pending_jobs: number; total: number; straight_through_pct: number }
 
 export interface RobotRun { id: number; status: string; trigger: string; by: string | null; mode: string | null; started_at: string | null; finished_at: string | null; exit_code: number | null; summary: Record<string, number>; error: string | null; has_report: boolean }
-export interface RobotStatus { enabled: boolean; configured: boolean; problem: string; mode: string; running: boolean; running_id: number | null; auto_run: boolean; waiting: number; next_auto_in: number | null; last: RobotRun | null }
+export interface RobotStatus { enabled: boolean; configured: boolean; problem: string; mode: string; running: boolean; running_id: number | null; auto_run: boolean; waiting: number; next_auto_in: number | null; backoff_in?: number | null; last: RobotRun | null }
 export interface ErrorLine { item: string; quantity: number; gr_quantity: number | null; amount: number; gr_amount: number | null; rate: number; status: string; problem: string; fix: string; diff_quantity: number | null; diff_amount: number | null; gr_row: string | null }
 
 export const api = {
@@ -96,7 +96,7 @@ export const api = {
     return request<{ total: number; page: number; size: number; items: InvoiceRow[] }>(`/api/invoices?${qs}`)
   },
   invoice: (id: number) => request<InvoiceDetail>(`/api/invoices/${id}`),
-  edit: (id: number, body: Record<string, unknown>) => request<{ queue: string; gst_tax_code?: string | null; gst_tax_code_desc?: string | null }>(`/api/invoices/${id}`, { method: 'PATCH', ...json(body) }),
+  edit: (id: number, body: Record<string, unknown>) => request<{ queue: string }>(`/api/invoices/${id}`, { method: 'PATCH', ...json(body) }),
   recheck: (id: number) => request<{ queue: string }>(`/api/invoices/${id}/recheck`, { method: 'POST' }),
   resolve: (id: number, body: { resolution: string; note: string; approve_variance: boolean }) =>
     request<{ queue: string }>(`/api/invoices/${id}/resolve`, { method: 'POST', ...json(body) }),

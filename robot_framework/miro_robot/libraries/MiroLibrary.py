@@ -293,31 +293,9 @@ class MiroLibrary:
         return status
 
     def _move_to_output(self, invoice, doc_number: str) -> None:
-        """Move posted invoice PDF from processing/ to output/ with rename via app workflow."""
-        try:
-            import importlib.util, os
-            app_root = os.environ.get("CLEARMATCH_APP_ROOT", "")
-            if not app_root:
-                return
-            spec = importlib.util.spec_from_file_location(
-                "workflow",
-                os.path.join(app_root, "backend", "app", "services", "workflow.py")
-            )
-            wf = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(wf)
-
-            class _Inv:
-                def __init__(self, d, doc):
-                    self.id = int(d.get("id", 0))
-                    self.grn_number = d.get("grn_number", "")
-                    self.invoice_number = d.get("invoice_number", "")
-                    self.miro_doc_number = doc
-                    self.miro_status = "POSTED"
-                    self.queue = d.get("queue", "matched")
-
-            wf.place_posted_by_id(_Inv(invoice, doc_number))
-        except Exception as exc:
-            logger.warn(f"output folder move skipped: {exc}")
+        """The PDF follows the result in the DB: the dashboard moves it to output/ (renamed) right after the run
+        and every few seconds while it runs - the robot itself does not touch the folders."""
+        logger.debug(f"{invoice.get('invoice_number')}: PDF is moved to output/ by the dashboard")
 
     @keyword("Should Retry Invoice")
     def should_retry(self, invoice, error):
@@ -378,32 +356,8 @@ class MiroLibrary:
         return status
 
     def _move_to_sap_error(self, invoice, reason: str = "sap_error") -> None:
-        """Move the invoice PDF to exception/sap_error/ via the app's workflow module."""
-        try:
-            import importlib, sys as _sys
-            # Locate the app's workflow module (it lives in the FastAPI app, not the robot)
-            # Robot and app share the same machine, so we import directly
-            import importlib.util, os
-            # Try to find app workflow module from env or common paths
-            app_root = os.environ.get("CLEARMATCH_APP_ROOT", "")
-            if not app_root:
-                return                               # app root not configured — skip silently
-            spec = importlib.util.spec_from_file_location(
-                "workflow",
-                os.path.join(app_root, "backend", "app", "services", "workflow.py")
-            )
-            wf = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(wf)
-            # Build a minimal Invoice-like object from the invoice dict
-            class _Inv:
-                def __init__(self, d):
-                    self.id = int(d.get("id", 0))
-                    self.grn_number = d.get("grn_number", "")
-                    self.invoice_number = d.get("invoice_number", "")
-                    self.miro_doc_number = ""
-            wf.move_to_sap_error(_Inv(invoice), reason)
-        except Exception as exc:
-            logger.warn(f"sap_error folder move skipped: {exc}")
+        """The dashboard moves the PDF to exception/sap_error/ when it sees the FAILED / REVIEW / UNKNOWN result in the DB."""
+        logger.debug(f"{invoice.get('invoice_number')}: PDF is moved to exception/sap_error by the dashboard")
 
     @keyword("Reset SAP Screen")
     def reset_screen(self):

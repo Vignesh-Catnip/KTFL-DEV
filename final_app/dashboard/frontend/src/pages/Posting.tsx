@@ -25,7 +25,10 @@ export default function Posting() {
     try { const r = await api.robotRun(); toast(r.started ? 'Robot started' : 'Robot busy', r.started ? 'It is posting the matched invoices now' : r.reason); loadRb() }
     catch (e) { toast('Robot not started', (e as Error).message, true) }
   }
-  const showLog = async (id: number) => setLog({ id, text: await api.robotLog(id) })
+  const showLog = async (id: number) => {
+    try { setLog({ id, text: await api.robotLog(id) }) }
+    catch (e) { toast('Log not available', (e as Error).message, true) }
+  }
 
   const requeue = async (id: number) => {
     try { await api.requeue(id); toast('Re-queued', 'The robot will try this invoice again'); load() }

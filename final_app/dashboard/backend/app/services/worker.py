@@ -51,21 +51,23 @@ def re_enqueue_failed(db, job_id: int, user: str | None = None) -> "Job":
         raise ValueError(f"Job {job_id} not found")
     if job.status not in ("FAILED", "EXCEPTION"):
         raise ValueError(f"Job {job_id} is not in FAILED / EXCEPTION state (current: {job.status})")
-    # Move the file back from error folder to upload dir so it can be re-processed
+    # The upload copy is what is read again. If it is gone, take the PDF from where the folder workflow put it.
     cfg = get_settings()
     stored = Path(job.stored_path) if job.stored_path else None
     if stored is None or not stored.is_file():
-        # Try to find the file in the error folder
         f = workflow.folders()
-        if f["error"]:
-            candidate = f["error"] / (stored.name if stored else job.filename)
+        candidates = [Path(job.folder_path)] if job.folder_path else []
+        if f.get("exception"):
+            for sub in ("ocr_error", "sap_error", *workflow.EXCEPTION_SUBFOLDERS.values()):
+                candidates.append(f["exception"] / sub / job.filename)
+        for candidate in candidates:
             if candidate.is_file():
                 dest_dir = Path(cfg.upload_dir)
                 dest_dir.mkdir(parents=True, exist_ok=True)
                 new_path = dest_dir / f"{int(time.time() * 1000)}_{job.filename}"
-                import shutil as _shutil
-                _shutil.copyfile(str(candidate), str(new_path))
+                shutil.copyfile(str(candidate), str(new_path))
                 job.stored_path = str(new_path)
+                break
     job.status = "QUEUED"
     job.error = None
     job.stage = "Queued for retry"
@@ -88,6 +90,15 @@ def enqueue(db, src: Path, filename: str, source: str = "UPLOAD", user: str | No
     dest = dest_dir / f"{int(time.time() * 1000)}_{Path(filename).name}"
     if Path(src) != dest:
         shutil.copyfile(src, dest)
+    if folder_path is None and source == "UPLOAD":
+        # a browser upload joins the same folder workflow as a dropped file: it sits in processing/ with its own name,
+        # so an exception / posted result is placed in the right folder afterwards
+        try:
+            f = workflow.folders()
+            if f["processing"] is not None:
+                folder_path = str(workflow.copy_into(src, f["processing"], Path(filename).name))
+        except Exception:
+            log.exception("could not place the uploaded %s in the processing folder", filename)
     job = Job(filename=Path(filename).name, stored_path=str(dest), source=source, created_by=user,
               folder_path=folder_path)
     db.add(job)

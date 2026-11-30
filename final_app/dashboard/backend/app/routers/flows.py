@@ -192,9 +192,7 @@ def retry(job_id: int, db: Session = Depends(get_db), user: User = Depends(requi
         raise HTTPException(404, "Job not found")
     if j.status not in ("FAILED", "EXCEPTION"):
         raise HTTPException(409, "Only failed jobs can be retried")
-    j.status, j.error, j.stage = "QUEUED", None, None
-    db.commit()
-    worker._wake.set()
+    worker.re_enqueue_failed(db, job_id, user.username)
     return {"ok": True}
 
 

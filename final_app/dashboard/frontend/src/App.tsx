@@ -18,13 +18,14 @@ function Shell() {
   const { user, logout } = useAuth()
   const [stats, setStats] = useState<Stats | null>(null)
   const [health, setHealth] = useState<{ sap: boolean; ollama: boolean; sapDetail: string; robot?: { enabled: boolean; configured: boolean; running: boolean; mode: string; waiting: number } } | null>(null)
+  const [offline, setOffline] = useState(false)          // the backend does not answer (restart / network): data on screen may be old
   const [sideOpen, setSideOpen] = useState(true)
   const loc = useLocation()
 
   useEffect(() => {
     let live = true
     const tick = () => {
-      api.stats().then(s => live && setStats(s)).catch(() => {})
+      api.stats().then(s => { if (live) { setStats(s); setOffline(false) } }).catch(e => { if (live && !(e && typeof e.status === 'number')) setOffline(true) })
       api.health().then(h => live && setHealth({ sap: h.sap.connected, ollama: h.ollama.ok, sapDetail: h.sap.detail, robot: h.robot })).catch(() => {})
     }
     tick()
@@ -63,6 +64,7 @@ function Shell() {
         </div>
         <div className="brand-accent" />
       </header>
+      {offline && <div className="offline-bar" role="alert">The server is not reachable right now - the data on this page may be old. It reconnects by itself.</div>}
       <div className="shell">
         <aside className={'side' + (sideOpen ? '' : ' side-closed')}>
           <div className="side-inner">

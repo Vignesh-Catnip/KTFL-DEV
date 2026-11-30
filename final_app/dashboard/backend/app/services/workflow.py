@@ -73,9 +73,19 @@ def ensure_folders() -> None:
             (exc / sub).mkdir(parents=True, exist_ok=True)
 
 
+def unique_target(dest_dir: Path, name: str) -> Path:
+    """dest_dir/name; when that exists a timestamp (and a counter) is put in front - nothing is ever overwritten."""
+    target = dest_dir / name
+    n = 0
+    while target.exists():
+        n += 1
+        target = dest_dir / (f"{int(time.time())}_{name}" if n == 1 else f"{int(time.time())}_{n}_{name}")
+    return target
+
+
 def move(src: Path | str | None, dest_dir: Path, new_name: str | None = None) -> Path | None:
     """Move (and optionally rename) a file into dest_dir.
-    Never overwrites — a clash gets a timestamp prefix. Returns the new path."""
+    Never overwrites - a clash gets a timestamp prefix. Returns the new path."""
     if not src:
         return None
     src = Path(src)
@@ -85,10 +95,16 @@ def move(src: Path | str | None, dest_dir: Path, new_name: str | None = None) ->
     if src.parent.resolve() == dest_dir.resolve() and src.name == name:
         return src
     dest_dir.mkdir(parents=True, exist_ok=True)
-    target = dest_dir / name
-    if target.exists():
-        target = dest_dir / f"{int(time.time())}_{name}"
+    target = unique_target(dest_dir, name)
     shutil.move(str(src), str(target))
+    return target
+
+
+def copy_into(src: Path | str, dest_dir: Path, name: str) -> Path:
+    """Copy (the source stays) a file into dest_dir under its own name; never overwrites."""
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    target = unique_target(dest_dir, name)
+    shutil.copyfile(str(src), str(target))
     return target
 
 
@@ -213,13 +229,26 @@ def move_to_sap_error(inv: Invoice, reason: str = "sap_error") -> None:
                     log.info("Invoice %s PDF → exception/sap_error (%s): %s", inv.id, reason, new)
 
 
+def _inside(p: Path, base: Path | None) -> bool:
+    if base is None:
+        return False
+    try:
+        p.resolve().relative_to(base.resolve())
+        return True
+    except (ValueError, OSError):
+        return False
+
+
 def sweep() -> int:
-    """Called periodically by the watcher.
-    After a successful SAP post: move processing/ → output/ with rename.
-    Returns number of files moved."""
+    """Called periodically by the watcher and after every robot run. The folders follow the dashboard / robot result:
+       POSTED / PARKED            -> output/  (renamed <GRN>_<Journal>_invoice.pdf), from wherever the file is
+       FAILED / REVIEW / UNKNOWN  -> exception/sap_error/   (the robot hit a SAP / data problem)
+       re-queued (no MIRO status) -> back to processing/ when the file is in exception/sap_error/
+    Returns the number of files moved."""
     f = folders()
     if f["input"] is None:
         return 0
+    sap_err = f["exception"] / "sap_error" if f["exception"] else None
     moved = 0
     with session_factory()() as db:
         rows = db.execute(
@@ -229,20 +258,26 @@ def sweep() -> int:
         ).all()
         for job, inv in rows:
             cur = Path(job.folder_path)
-            # Only move files that are still in processing/ (not already in output/ or exception/)
-            if f["exception"] and str(cur).startswith(str(f["exception"])):
+            if not cur.is_file():
                 continue
-            if f["output"] and str(cur).startswith(str(f["output"])):
+            st = inv.miro_status or ""
+            target, name = None, None
+            if st in ("POSTED", "PARKED"):
+                if not _inside(cur, f["output"]):
+                    target, name = f["output"], final_name(inv, cur)
+            elif st in ("FAILED", "REVIEW", "UNKNOWN"):
+                if sap_err is not None and not _inside(cur, sap_err):
+                    target = sap_err
+            elif st == "" and _inside(cur, sap_err) and inv.queue in ("MATCHED", "RECONCILE"):
+                target = f["processing"]
+            if target is None:
                 continue
-            # Only posted/parked invoices go to output/ (with rename)
-            if inv.miro_status in ("POSTED", "PARKED"):
-                name = final_name(inv, cur)
-                try:
-                    new = move(cur, f["output"], name)
-                    if new:
-                        job.folder_path = str(new)
-                        moved += 1
-                except OSError:
-                    log.info("could not move %s - will retry", cur.name)
+            try:
+                new = move(cur, target, name)
+                if new:
+                    job.folder_path = str(new)
+                    moved += 1
+            except OSError:
+                log.info("could not move %s - will retry", cur.name)
         db.commit()
     return moved
