@@ -63,6 +63,7 @@ export interface InvoiceDetail extends InvoiceRow {
   hsn_match: boolean | null; sap_checked: boolean; grn_in_sap: boolean; po_list: string | null
   red_flag_reason: string | null; issues: Issue[]; page_count: number | null; resolution_note: string | null
   resolved_by: string | null; resolved_at: string | null; confidence: number; company_code: string | null
+  final_status?: { code: string; label: string; reason: string }
   compare: { rows: CompareRow[]; lines: CompareLine[]; grn_rows: Record<string, unknown>[]; po_items: Record<string, unknown>[]; exception_type: string }
   history: { action: string; actor: string | null; at: string; detail: Record<string, unknown> }[]
 }
