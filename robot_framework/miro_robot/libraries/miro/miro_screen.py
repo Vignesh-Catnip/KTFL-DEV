@@ -858,34 +858,50 @@ class MiroScreen:
         return parse_sap_number(str(el.Text or ""), self.cfg.sap_decimal_sep)
 
     def post(self) -> tuple[str, str]:
-        """Ctrl+S. Returns (document_number, status_text). Raises SapError if SAP refused."""
+        """Ctrl+S. Returns (document_number, status_text). Raises SapError if SAP refused.
+        Every popup is logged AND printed (so the console shows what SAP said), its text is searched for the
+        document number, and the status bar is re-read after each popup."""
         self.s.vkey(11)
         popup_doc = ""
-        for _ in range(4):
+        seen: list[str] = []
+        mt, txt = "", ""
+        for _ in range(6):
             if not self.s.popup_open():
                 break
             ptxt = self.s.popup_text()
+            seen.append(ptxt)
             self.note(f"[post] popup: {ptxt}")
+            log.info("[post] SAP popup after Save: %s", ptxt)
             if is_duplicate_message(ptxt) and self.cfg.stop_on_duplicate_warning:
                 self.s.vkey(12, wnd=1)                          # cancel the popup
                 raise MiroDataError(f"SAP duplicate-invoice warning at posting: {ptxt}")
-            self.s.enter(1)
-        mt, txt = self.s.status()
-        doc = extract_document_number(txt)
-        if mt == "S" and doc:
-            return doc, txt
-            # the document number can be shown in this popup - read it before Enter closes it
+            # the document number can be shown in the popup - read it before Enter closes it
             popup_doc = extract_document_number(ptxt, strict=True) or popup_doc
             self.s.enter(1)
+            mt, txt = self.s.status()
+            if mt in ("E", "A") and not popup_doc:
+                raise SapError(f"[post] SAP refused posting: {txt} (popup: {ptxt})")
         mt, txt = self.s.status()
         doc = extract_document_number(txt) or popup_doc
-        if mt in ("S", "I", "") and doc and not (mt in ("E", "A")):
-            if popup_doc:
-                self.note(f"[post] document number {doc}" + (" (from popup)" if not extract_document_number(txt) else ""))
-            return doc, txt or f"Document {doc} posted"
         if mt in ("E", "A"):
             raise SapError(f"[post] SAP refused posting: {txt}")
-        return "", txt
+        if not doc:
+            # SAP sometimes fills the status bar a moment after the last popup closes
+            try:
+                import time
+                time.sleep(1.5)
+                mt, txt = self.s.status()
+                doc = extract_document_number(txt)
+            except Exception:
+                pass
+        if doc:
+            if popup_doc and not extract_document_number(txt):
+                self.note(f"[post] document number {doc} (from popup)")
+            return doc, txt or f"Document {doc} posted"
+        detail = f"status[{mt}]='{txt}'" + (f"; popups={seen}" if seen else "; no popup")
+        self.note(f"[post] no document number found: {detail}")
+        log.warning("[post] no document number found after Save: %s", detail)
+        return "", detail
 
     def park(self) -> tuple[str, str]:
         self.s.select_menu(*[p.strip() for p in self.cfg.park_menu.split(">")])
