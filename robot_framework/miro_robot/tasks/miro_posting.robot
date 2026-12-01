@@ -28,7 +28,7 @@ Suite Teardown      Stop Robot
 *** Variables ***
 ${REQUEUE_INVOICE_ID}    ${NONE}    # set via CLI: -v REQUEUE_INVOICE_ID:123
 ${SAP_STEP_TIMEOUT}      60         # seconds to wait for a SAP step before closing and retrying
-${IDLE_WAIT_SECONDS}     60         # seconds to wait when no MATCHED invoices found before re-check
+${IDLE_WAIT_SECONDS}     0          # 0 = exit at once when nothing is waiting (the dashboard starts the robot when invoices arrive)
 
 
 *** Tasks ***
@@ -75,8 +75,10 @@ Run Invoice Loop
     ...    When none found: close SAP, wait, check again, reopen only if MATCHED found.
     ${invoices}=    Get Invoices Ready For MIRO
     IF    not ${invoices}
-        Log    No MATCHED invoices at startup - waiting ${IDLE_WAIT_SECONDS}s before exit.    console=True
-        Wait And Check For Invoices
+        Log    No MATCHED / re-queued invoices - nothing to do, robot exits (SAP is not opened).    console=True
+        IF    ${IDLE_WAIT_SECONDS} > 0
+            Wait And Check For Invoices
+        END
         RETURN
     END
     Connect To SAP
