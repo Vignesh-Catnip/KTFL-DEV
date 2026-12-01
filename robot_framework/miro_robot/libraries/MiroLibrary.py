@@ -23,7 +23,8 @@ from miro.config import load_config                # noqa: E402
 from miro.db import MiroDb                         # noqa: E402
 from miro.matching import MiroDataError, plan_hsn, plan_selection   # noqa: E402
 from miro.miro_screen import MiroScreen, connect_sap       # noqa: E402
-from miro.sapgui import SapError, SapTimeoutError, dismiss_crash_dialogs   # noqa: E402
+from miro.sapgui import (SapError, SapTimeoutError, SapWatchdog, dismiss_crash_dialogs, kill_sap,   # noqa: E402
+                         sap_not_responding)
 
 
 def _track(fn):
@@ -144,7 +145,21 @@ class MiroLibrary:
         self.sap = connect_sap(self.cfg)
         self.sap.say = self._say
         self.miro = MiroScreen(self.sap, self.cfg)
+        self._start_watchdog()
         logger.info(f"SAP session ready ({self.sap.screen_info()})", also_console=True)
+
+    def _start_watchdog(self):
+        """SAP Logon 'Not Responding' for sap_kill_seconds -> ended, so a robot call stuck in the frozen SAP fails at once."""
+        if not getattr(self.cfg, "sap_hard_restart", False) or self.cfg.sap_backend != "gui":
+            return
+        wd = getattr(self, "_watchdog", None)
+        if wd is not None and wd.is_alive():
+            return
+        def killed():
+            self._sap_timeout = True
+            logger.warn("SAP Logon was 'Not Responding' - SAP was ended by the watchdog; recovery follows")
+        self._watchdog = SapWatchdog(limit=self.cfg.sap_kill_seconds, on_kill=killed)
+        self._watchdog.start()
 
     # ================================================================ per invoice
     @keyword("Claim Invoice")
@@ -261,6 +276,13 @@ class MiroLibrary:
             logger.info(f"Unpl. Del. Csts {unpl:,.2f} entered - balance 0", also_console=True)
         else:
             logger.info("Balance OK (0.00)", also_console=True)
+            # balance 0: nothing else on the Details tab, but the Doc. Type of the invoice's plant is always set
+            key = self.miro.fill_details(invoice)
+            logger.info(f"Doc. Type set on Details tab: {key} (plant doc type of the invoice: "
+                        f"{invoice.get('doc_type') or '-'} {invoice.get('doc_type_desc') or ''})".strip()
+                        if key else
+                        "Doc. Type: invoice has no doc_type - SAP default kept (SAP will be asked at Save)",
+                        also_console=True)
 
     @keyword("Simulate Invoice")
     @_track
@@ -412,11 +434,21 @@ class MiroLibrary:
             logger.warn(f"SAP recovery: close failed ({exc}) - continuing with a new session")
         self.sap, self.miro, self._sap_timeout = None, None, False
         time.sleep(3)                                      # let SAP finish closing the window before looking for / opening one
+        hard = getattr(self.cfg, "sap_hard_restart", False) and self.cfg.sap_backend == "gui"
         for attempt in (1, 2):
+            if hard and (attempt == 2 or sap_not_responding()):
+                # closing one connection through a frozen SAP Logon does nothing - close SAP completely (as a person
+                # does by hand) and let get_scripting_application() start it again
+                logger.warn("SAP RECOVERY: ending SAP Logon / SAP GUI completely and starting SAP again")
+                ok = kill_sap()
+                if not ok:
+                    logger.warn("some SAP processes are still running after the kill")
+                time.sleep(3)
             try:
                 self.sap = connect_sap(self.cfg)
                 self.sap.say = self._say
                 self.miro = MiroScreen(self.sap, self.cfg)
+                self._start_watchdog()
                 if self.sap.is_responding():
                     secs = (datetime.now() - started).total_seconds()
                     logger.info(f"SAP RECOVERY ok on attempt {attempt} after {secs:.0f}s ({self.sap.screen_info()})",
@@ -462,6 +494,9 @@ class MiroLibrary:
 
     @keyword("Close Connections")
     def close(self):
+        wd = getattr(self, "_watchdog", None)
+        if wd is not None:
+            wd.stop()
         try:
             from miro.miro_screen import close_sap
             close_sap(self.sap)                   # closes the SAP window only if the robot opened it
