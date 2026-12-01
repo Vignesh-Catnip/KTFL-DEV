@@ -26,6 +26,7 @@ Rules:
 from __future__ import annotations
 
 import logging
+import re
 import shutil
 import time
 from pathlib import Path
@@ -142,6 +143,27 @@ def final_name(inv: Invoice, current: Path) -> str:
     grn = (inv.grn_number or inv.invoice_number or "NOGRN").strip()
     safe = lambda v: "".join(c if c.isalnum() or c in "-." else "-" for c in v)   # noqa: E731
     return f"{safe(grn)}_{safe(doc)}_invoice{current.suffix.lower() or '.pdf'}"
+
+
+_JOURNAL_RE = re.compile(r"journal\s+entry\s+(\d{6,})\s+(\d{4})", re.I)
+
+
+_JN_PREFIX = re.compile(r"^JN_\d+ \d{4}_GRN_[A-Za-z0-9]+_")
+
+
+def duplicate_journal(inv: Invoice) -> tuple[str, str] | None:
+    """SAP said 'Check if invoice already entered under journal entry 2729005026 2027' -> ('2729005026', '2027')."""
+    m = _JOURNAL_RE.search(inv.miro_message or "")
+    return (m.group(1), m.group(2)) if m else None
+
+
+def sap_error_name(inv: Invoice, current: Path) -> str | None:
+    """The invoice is already in SAP: JN_<journal> <year>_GRN_<GRN>_<original name>.<ext>  (None = keep the name)."""
+    jn = duplicate_journal(inv)
+    if not jn or current.name.upper().startswith("JN_"):
+        return None
+    grn = "".join(c for c in (inv.grn_number or "") if c.isalnum()) or "NOGRN"
+    return f"JN_{jn[0]} {jn[1]}_GRN_{grn}_{current.name}"
 
 
 # ------------------------------------------------------------------ placement rules
@@ -294,10 +316,16 @@ def sweep() -> int:
                 if not _inside(cur, f["output"]):
                     target, name = f["output"], final_name(inv, cur)
             elif st in ("FAILED", "REVIEW", "UNKNOWN"):
-                if sap_err is not None and not _inside(cur, sap_err):
-                    target = sap_err
+                if sap_err is not None:
+                    new_name = sap_error_name(inv, cur)               # already posted in SAP -> JN_<journal>_GRN_<grn>_<name>
+                    if not _inside(cur, sap_err):
+                        target, name = sap_err, new_name
+                    elif new_name:                                    # already in sap_error under its old name -> rename there
+                        target, name = cur.parent, new_name
             elif st == "" and _inside(cur, sap_err) and inv.queue in ("MATCHED", "RECONCILE"):
                 target = f["processing"]
+                clean = _JN_PREFIX.sub("", cur.name)                  # back in the queue under its original name
+                name = clean if clean != cur.name else None
             if target is None:
                 continue
             try:
