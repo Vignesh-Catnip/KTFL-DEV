@@ -23,7 +23,7 @@ from miro.config import load_config                # noqa: E402
 from miro.db import MiroDb                         # noqa: E402
 from miro.matching import MiroDataError, plan_hsn, plan_selection   # noqa: E402
 from miro.miro_screen import MiroScreen, connect_sap       # noqa: E402
-from miro.sapgui import SapError, SapTimeoutError   # noqa: E402
+from miro.sapgui import SapError, SapTimeoutError, dismiss_crash_dialogs   # noqa: E402
 
 
 def _track(fn):
@@ -40,10 +40,25 @@ def _track(fn):
             if isinstance(exc, SapTimeoutError):
                 self._sap_timeout = True                 # the session is not usable any more -> recover before anything else
             raise
-        except Exception:
+        except Exception as exc:
             if self._error_kind != "SAVE":
                 self._error_kind = "TECH"
             logger.debug(traceback.format_exc())
+            # a raw COM error ("(613, 'SAP Frontend Server', 'The method got an invalid argument.')") says nothing about
+            # WHERE it happened: name the step and the last things the robot did, so the error in the dashboard is usable
+            if type(exc).__name__ == "com_error":
+                last = []
+                try:
+                    last = list(self.miro.log[-4:]) if self.miro else []
+                except Exception:
+                    pass
+                where = fn.__name__.replace("_", " ")
+                msg = (f"Step '{where}': SAP rejected a call (COM error {getattr(exc, 'hresult', '')} / "
+                       f"{(exc.args[2][2] if len(exc.args) > 2 and exc.args[2] else exc)}). "
+                       f"Last actions: {' | '.join(str(x) for x in last) or 'n/a'}")
+                if self._error_kind != "SAVE":
+                    self._error_kind = "SAP"
+                raise SapError(msg) from exc
             raise
     return wrapper
 
@@ -387,6 +402,9 @@ class MiroLibrary:
         SAP answers (within the response timeout). Two attempts. Returns True when SAP works again."""
         started = datetime.now()
         logger.warn(f"SAP RECOVERY started ({reason or 'no reason given'})")
+        n = dismiss_crash_dialogs()
+        if n:
+            logger.warn(f"SAP GUI crash dialog closed ({n}) - SAP GUI had crashed")
         try:
             from miro.miro_screen import close_sap
             close_sap(self.sap)
@@ -420,6 +438,8 @@ class MiroLibrary:
         usable, False when it cannot be recovered (the run must stop; the failed invoice is already FAILED ->
         exception/sap_error and the waiting invoices stay untouched)."""
         text = str(error).lower()
+        if dismiss_crash_dialogs():
+            self._sap_timeout = True                       # a crash dialog = the session is dead even if no timeout was seen
         hung = self._sap_timeout or self.sap is None or any(k in text for k in ("timeout", "not responding", "hang"))
         if not hung and self.sap is not None and self.sap.is_responding():
             return True
