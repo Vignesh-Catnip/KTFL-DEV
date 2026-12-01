@@ -1,0 +1,80 @@
+========================================================================================================================
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                         
+========================================================================================================================
+MIRO mode: POST | company code 2000 | source status MATCHED | SAP backend gui
+Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | step delay: 1.5s
+[ WARN ] MIRO_MODE=POST - invoices WILL be posted in SAP
+Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_INVOICE_ID is set: process only that one in... 3 invoice(s) with status MATCHED waiting for MIRO
+SAP session ready (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+=== Invoice RPS/26-27/07542 | PO 6100021137 | GRN 5000346213 | total 308695.46 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Press Enter (popup)
+  > Type INVFO-BLDAT = 07.08.2026
+  > Type INVFO-XBLNR = RPS/26-27/07542
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100021137
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+RPS/26-27/07542: first try failed (DATA: SAP duplicate-invoice: Check if invoice already entered under journal entry 2728004533 2027) -> no retry for this kind of error
+[ WARN ] RPS/26-27/07542: REVIEW - SAP duplicate-invoice: Check if invoice already entered under journal entry 2728004533 2027
+  > Command field: /n
+  > Press Enter
+RPS/26-27/07542 -> REVIEW
+=== Invoice AT-26-27-0832 | PO 6100014717 | GRN 5000345215 | total 3292.0 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 01.08.2026
+  > Type INVFO-XBLNR = AT-26-27-0832
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100014717
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+AT-26-27-0832: first try failed (DATA: SAP duplicate-invoice: Check if invoice already entered under journal entry 2728005639 2027) -> no retry for this kind of error
+[ WARN ] AT-26-27-0832: REVIEW - SAP duplicate-invoice: Check if invoice already entered under journal entry 2728005639 2027
+  > Command field: /n
+  > Press Enter
+AT-26-27-0832 -> REVIEW
+=== Invoice AT-26-27-0817 | PO 6100014717 | GRN 5000346220 | total 1041.0 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 28.07.2026
+  > Type INVFO-XBLNR = AT-26-27-0817
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100014717
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+AT-26-27-0817: first try failed (DATA: SAP duplicate-invoice: Check if invoice already entered under journal entry 2728005640 2027) -> no retry for this kind of error
+[ WARN ] AT-26-27-0817: REVIEW - SAP duplicate-invoice: Check if invoice already entered under journal entry 2728005640 2027
+  > Command field: /n
+  > Press Enter
+AT-26-27-0817 -> REVIEW
+| PASS |
+------------------------------------------------------------------------------------------------------------------------
+  > Command field: /n
+  > Press Enter
+MIRO run finished: CHECKED 0 | PARKED 0 | POSTED 0 | REVIEW 3 | FAILED 0 | UNKNOWN 0 | SKIPPED 0
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                 | PASS |
+1 task, 1 passed, 0 failed
+========================================================================================================================
+Output:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_130321\output.xml
+Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_130321\log.html
+Report:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_130321\report.html
