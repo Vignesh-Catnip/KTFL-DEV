@@ -580,7 +580,7 @@ class MiroScreen:
         self.note(f"Unpl. Del. Csts {balance:,.2f} entered, balance now {after:,.2f}")
         return balance
 
-    def set_doc_type(self, inv: dict) -> None:
+    def set_doc_type(self, inv: dict) -> str:
         """Details tab: Doc. Type from MIRO_DOC_TYPE_BY_PLANT; else an entry whose text contains
         the plant code; else leave SAP's default."""
         """Details tab: Doc. Type. The SAP drop-down shows DESCRIPTIONS ("Invoice - R'gaon R1"), so the entry is
@@ -608,7 +608,7 @@ class MiroScreen:
                                f"Available: {[v for _, v in entries][:40]}")
             self.s.set_field("INVFO-BLART", key)
             self.note(f"Doc. Type {key} '{want_desc or want_key}' for plant {plant} (from the invoice)")
-            return
+            return key
         key = self.cfg.doc_type_for_plant(plant)
         if not key and plant:
             hits = [k for k, v in entries if plant in v or plant == k]
@@ -617,18 +617,20 @@ class MiroScreen:
             self.note(f"Doc. Type: invoice has no doc_type and no mapping for plant {plant} - kept '{combo.Value}'. "
                       f"Available: {entries}")
             self.s._show(combo, f"Doc. Type kept '{combo.Value}' (no mapping for plant {plant})")
-            return
+            return ""
         if entries and key not in [k for k, _ in entries]:
             raise SapError(f"Doc. Type '{key}' (plant {plant}) is not in the list: {entries}")
         self.s.set_field("INVFO-BLART", key)
         self.note(f"Doc. Type {key} for plant {plant}")
+        return key
 
-    def fill_details(self, inv: dict) -> None:
+    def fill_details(self, inv: dict) -> str:
         """Details tab, always: Doc. Type of the invoice's plant (before the balance is settled / saved).
         Then back to Basic data."""
         self.select_tab("HEADER_FI")
-        self.set_doc_type(inv)
+        key = self.set_doc_type(inv)
         self.select_tab("HEADER_TOTAL")
+        return key
 
     # ------------------------------------------------------------ simulate
     def simulate(self) -> str:
