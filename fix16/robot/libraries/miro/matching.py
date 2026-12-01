@@ -232,6 +232,15 @@ def extract_document_number(status_text: str, strict: bool = False) -> str:
     return m.group(1) if m else ""
 
 
+_JOURNAL_NO_RE = re.compile(r"journal\s*(?:entry)?\s*(?:no\.?|number|nr\.?)?\s*[:#]?\s*(\d{6,12})", re.I)
+
+
+def extract_journal_number(text: str) -> str:
+    """'Invoice document 5100205724 was posted (Journal Entry: 2728005645)' -> '2728005645' ('' when none)."""
+    m = _JOURNAL_NO_RE.search(text or "")
+    return m.group(1) if m else ""
+
+
 DUPLICATE_HINTS = ("already entered", "already been entered", "duplicate", "bereits erfasst")
 
 

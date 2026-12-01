@@ -134,12 +134,24 @@ def copy_into(src: Path | str, dest_dir: Path, name: str) -> Path:
     return target
 
 
+_JOURNAL_NO_RE = re.compile(r"journal\s*(?:entry)?\s*(?:no\.?|number|nr\.?)?\s*[:#]?\s*(\d{6,12})", re.I)
+
+
+def journal_number(inv: Invoice) -> str:
+    """The SAP journal entry number (invoice posted); falls back to the message text, then the MIRO document number."""
+    jn = (getattr(inv, "miro_journal_number", None) or "").strip()
+    if not jn:
+        m = _JOURNAL_NO_RE.search(inv.miro_message or "")
+        jn = m.group(1) if m else ""
+    return jn or (inv.miro_doc_number or "").strip()
+
+
 def final_name(inv: Invoice, current: Path) -> str:
-    """Name for a posted invoice: <GRN>_<MIRO Journal no>_invoice.pdf
+    """Name for a posted invoice: <GRN>_<SAP journal entry no>_invoice.pdf (MIRO document no only when no journal entry was captured)
     Used ONLY when moving to output/ after a successful SAP post."""
-    doc = (inv.miro_doc_number or "").strip()
-    if not doc:
+    if not (inv.miro_doc_number or "").strip():
         return current.name
+    doc = journal_number(inv)
     grn = (inv.grn_number or inv.invoice_number or "NOGRN").strip()
     safe = lambda v: "".join(c if c.isalnum() or c in "-." else "-" for c in v)   # noqa: E731
     return f"{safe(grn)}_{safe(doc)}_invoice{current.suffix.lower() or '.pdf'}"

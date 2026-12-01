@@ -21,7 +21,7 @@ from robot.api.deco import keyword, library        # noqa: E402
 
 from miro.config import load_config                # noqa: E402
 from miro.db import MiroDb                         # noqa: E402
-from miro.matching import MiroDataError, plan_hsn, plan_selection   # noqa: E402
+from miro.matching import MiroDataError, extract_journal_number, plan_hsn, plan_selection   # noqa: E402
 from miro.miro_screen import MiroScreen, connect_sap       # noqa: E402
 from miro.sapgui import (SapError, SapTimeoutError, SapWatchdog, dismiss_crash_dialogs, kill_sap,   # noqa: E402
                          sap_not_responding)
@@ -326,8 +326,8 @@ class MiroLibrary:
             self._error_kind = "SAVE"
             raise SapError(f"No document number after {self.cfg.mode}: '{txt}'")
         self._error_kind = ""
-        self._finish(inv_id, status, txt, doc, sel, detail)
-        logger.info(f"{status}: SAP document {doc}", also_console=True)
+        self._finish(inv_id, status, txt, doc, sel, detail, journal=extract_journal_number(txt))
+        logger.info(f"{status}: SAP document {doc}" + (f" | Journal Entry {extract_journal_number(txt)}" if extract_journal_number(txt) else ""), also_console=True)
 
         # POSTED → move PDF from processing/ to output/ with rename <GRN>_<Journal>_invoice.pdf
         if status == "POSTED":
@@ -512,10 +512,10 @@ class MiroLibrary:
         if self.cfg.step_delay > 0:
             logger.console(msg)
 
-    def _finish(self, inv_id, status, message, doc, sel, detail):
+    def _finish(self, inv_id, status, message, doc, sel, detail, journal=""):
         prefix = "[CHECK] " if self.cfg.mode == "CHECK" else ""
         self.db.finish(inv_id, status, prefix + message, doc, sel, detail,
-                       write_invoice=self.cfg.mode != "CHECK")
+                       write_invoice=self.cfg.mode != "CHECK", journal_number=journal)
         self._run_stats[status] = self._run_stats.get(status, 0) + 1
 
     def _screenshot(self, invoice, tag):

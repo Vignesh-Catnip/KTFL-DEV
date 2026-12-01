@@ -17,7 +17,7 @@ import re
 import time
 
 from .config import Config
-from .matching import (MiroDataError, MiroRow, extract_document_number, wrong_doc_type, format_sap_amount,
+from .matching import (MiroDataError, MiroRow, extract_document_number, extract_journal_number, wrong_doc_type, format_sap_amount,
                        format_sap_date, is_duplicate_message, parse_sap_number)
 from .sapgui import SapError, SapLogonError, SapSession, dismiss_crash_dialogs, get_scripting_application
 
@@ -906,7 +906,12 @@ class MiroScreen:
         if doc:
             if popup_doc and not extract_document_number(txt):
                 self.note(f"[post] document number {doc} (from popup)")
-            return doc, txt or f"Document {doc} posted"
+            txt = txt or f"Document {doc} posted"
+            if not extract_journal_number(txt):                  # the journal entry may be in the popup text only
+                jn = extract_journal_number(" ".join(seen))
+                if jn:
+                    txt = f"{txt} (Journal Entry: {jn})"
+            return doc, txt
         detail = f"status[{mt}]='{txt}'" + (f"; popups={seen}" if seen else "; no popup")
         self.note(f"[post] no document number found: {detail}")
         log.warning("[post] no document number found after Save: %s", detail)

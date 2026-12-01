@@ -111,6 +111,7 @@ class Invoice(Base):
     # ---- written by the MIRO robot (see robot db.py) ---------------------------------------------
     miro_status: Mapped[str | None] = mapped_column(String(20), index=True)
     miro_doc_number: Mapped[str | None] = mapped_column(String(20))
+    miro_journal_number: Mapped[str | None] = mapped_column(String(20))
     miro_message: Mapped[str | None] = mapped_column(Text)
     miro_attempts: Mapped[int | None] = mapped_column(Integer, default=0)
     miro_selected_rows: Mapped[str | None] = mapped_column(Text)

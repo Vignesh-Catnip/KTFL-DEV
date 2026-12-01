@@ -81,3 +81,12 @@ def test_balance_zero_still_sets_doc_type():
     from libraries.MiroLibrary import MiroLibrary
     src = inspect.getsource(MiroLibrary.amount_and_balance)
     assert "fill_details" in src
+
+
+def test_journal_entry_number_captured():
+    from libraries.miro.matching import extract_journal_number as j
+    assert j("Invoice document 5100205724 was posted (Journal Entry: 2728005645)") == "2728005645"
+    assert j("Document 5100205724 posted") == ""
+    m = make(["Invoice document 5100205724 was posted (Journal Entry: 2728005645)"], ("", ""))
+    doc, txt = m.post()
+    assert doc == "5100205724" and j(txt) == "2728005645"

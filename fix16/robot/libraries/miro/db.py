@@ -25,6 +25,7 @@ from psycopg.rows import dict_row
 MIGRATIONS = [
     "ALTER TABLE invoices ADD COLUMN IF NOT EXISTS miro_status VARCHAR(20)",
     "ALTER TABLE invoices ADD COLUMN IF NOT EXISTS miro_doc_number VARCHAR(20)",
+    "ALTER TABLE invoices ADD COLUMN IF NOT EXISTS miro_journal_number VARCHAR(20)",
     "ALTER TABLE invoices ADD COLUMN IF NOT EXISTS miro_message TEXT",
     "ALTER TABLE invoices ADD COLUMN IF NOT EXISTS miro_attempts INTEGER DEFAULT 0",
     "ALTER TABLE invoices ADD COLUMN IF NOT EXISTS miro_selected_rows TEXT",
@@ -187,7 +188,7 @@ class MiroDb:
 
     def finish(self, invoice_id: int, status: str, message: str = "", doc_number: str = "",
                selected_rows: str = "", detail: dict[str, Any] | None = None,
-               write_invoice: bool = True) -> None:
+               write_invoice: bool = True, journal_number: str = "") -> None:
         """Store the result. write_invoice=False (CHECK mode): invoices table untouched,
         only a history row in audit_logs."""
         if status not in FINAL_STATUSES:
@@ -198,14 +199,15 @@ class MiroDb:
                     UPDATE invoices
                        SET miro_status = %s, miro_message = %s,
                            miro_doc_number = COALESCE(NULLIF(%s, ''), miro_doc_number),
+                           miro_journal_number = COALESCE(NULLIF(%s, ''), miro_journal_number),
                            miro_selected_rows = COALESCE(NULLIF(%s, ''), miro_selected_rows),
                            miro_updated_at = NOW()
-                     WHERE id = %s""", (status, message[:4000], doc_number, selected_rows, invoice_id))
+                     WHERE id = %s""", (status, message[:4000], doc_number, journal_number, selected_rows, invoice_id))
             cur.execute("""INSERT INTO audit_logs (invoice_id, action, detail, created_at)
                            VALUES (%s, %s, %s, NOW())""",
                         (invoice_id, (f"MIRO_{status}" if write_invoice else
                                       "MIRO_CHECK_" + ("OK" if status == "CHECKED" else status)),
-                         json.dumps({"message": message, "doc_number": doc_number,
+                         json.dumps({"message": message, "doc_number": doc_number, "journal_number": journal_number,
                                      "selected_rows": selected_rows, **(detail or {})}, default=str)))
         self.conn.commit()
 

@@ -28,7 +28,7 @@ def invoice_row(i: Invoice) -> dict:
         "issue_count": len(open_), "top_issue": open_[0]["message"] if open_ else "",
         "variance_amount": i.variance_amount, "completeness": i.completeness, "multi_po_flag": bool(i.multi_po_flag),
         "resolution": i.resolution, "approved_variance": bool(i.approved_variance),
-        "miro_status": i.miro_status, "miro_doc_number": i.miro_doc_number, "miro_message": i.miro_message,
+        "miro_status": i.miro_status, "miro_doc_number": i.miro_doc_number, "miro_journal_number": getattr(i, "miro_journal_number", None), "miro_message": i.miro_message,
         "miro_attempts": i.miro_attempts, "miro_updated_at": iso(i.miro_updated_at),
         "created_at": iso(i.created_at), "pushed_at": iso(i.pushed_at), "pushed_by": i.pushed_by,
     }
