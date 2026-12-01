@@ -100,7 +100,7 @@ class MiroDb:
                 cur.execute(sql, {"st": source_status, "lim": limit, "inv_id": invoice_id})
                 rows = cur.fetchall()
             self.conn.commit()
-            return [self._clean(r) for r in rows]
+            return self._with_doc_type([self._clean(r) for r in rows])
 
         redo: list[str] = []                 # FAILED is NOT picked again by itself: its PDF is in exception/sap_error and only the
                                              # dashboard "Re-queue" (which clears the status) sends it back. CHECKED is re-picked in PARK/POST.
@@ -121,7 +121,33 @@ class MiroDb:
                               "mode": mode, "lim": limit, "inv_id": invoice_id})
             rows = cur.fetchall()
         self.conn.commit()
-        return [self._clean(r) for r in rows]
+        return self._with_doc_type([self._clean(r) for r in rows])
+
+    def _with_doc_type(self, rows: list[dict]) -> list[dict]:
+        """An invoice without doc_type gets the Doc. Type of its plant from the dashboard's doc_type_master
+        when that plant has exactly one (the same rule the dashboard uses)."""
+        for r in rows:
+            if str(r.get("doc_type") or "").strip():
+                continue
+            plant = str(r.get("business_place") or r.get("plant_code") or "").strip()
+            if not plant:
+                continue
+            try:
+                with self._cur() as cur:
+                    cur.execute("SELECT doc_type, description FROM doc_type_master WHERE plant_code = %s "
+                                "ORDER BY doc_type", (plant,))
+                    found = cur.fetchall()
+                self.conn.commit()
+            except Exception:
+                try:
+                    self.conn.rollback()
+                except Exception:
+                    pass
+                continue
+            if len(found) == 1:
+                r["doc_type"] = str(found[0]["doc_type"] or "").strip()
+                r["doc_type_desc"] = str(found[0]["description"] or "").strip()
+        return rows
 
     def invoice_lines(self, invoice_id: int) -> list[dict]:
         with self._cur() as cur:
