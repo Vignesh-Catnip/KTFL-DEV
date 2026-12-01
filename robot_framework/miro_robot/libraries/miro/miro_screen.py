@@ -19,7 +19,7 @@ import time
 from .config import Config
 from .matching import (MiroDataError, MiroRow, extract_document_number, format_sap_amount,
                        format_sap_date, is_duplicate_message, parse_sap_number)
-from .sapgui import SapError, SapLogonError, SapSession, get_scripting_application
+from .sapgui import SapError, SapLogonError, SapSession, dismiss_crash_dialogs, get_scripting_application
 
 log = logging.getLogger("miro.screen")
 
@@ -40,6 +40,9 @@ class _Retry(Exception):
 
 
 def connect_sap(cfg: Config) -> SapSession:
+    if dismiss_crash_dialogs():                     # a "Sapfewdbg Exception" window of an earlier SAP GUI crash blocks everything
+        log.warning("closed a SAP GUI crash dialog before connecting")
+        time.sleep(2)
     app = get_scripting_application(cfg)
 
     # 1) reuse an already logged-on session of the right client (never open another window if one exists)
@@ -261,16 +264,20 @@ class MiroScreen:
                     return                                     # company-code popup handled elsewhere
                 self.note(f"[{stage}] popup: {ptxt}")
                 if self.cfg.stop_on_duplicate_warning and is_duplicate_message(ptxt):
-                    raise MiroDataError(f"SAP duplicate-invoice warning: {ptxt}")
+                    raise MiroDataError(f"SAP duplicate-invoice: {ptxt}")
                 self.s.enter(1)
                 continue
             mt, txt = self.s.status()
             if mt in ("E", "A"):
+                if is_duplicate_message(txt):
+                    # "Check if invoice already entered under journal entry 2729005026 2027": the invoice IS in SAP.
+                    # Not a SAP malfunction -> no retry; the dashboard names the PDF after that journal entry.
+                    raise MiroDataError(f"SAP duplicate-invoice: {txt}")
                 raise SapError(f"[{stage}] SAP error: {txt}")
             if mt == "W":
                 self.note(f"[{stage}] warning: {txt}")
                 if self.cfg.stop_on_duplicate_warning and is_duplicate_message(txt):
-                    raise MiroDataError(f"SAP duplicate-invoice warning: {txt}")
+                    raise MiroDataError(f"SAP duplicate-invoice: {txt}")
                 self.s.enter()                                  # confirm warning
                 continue
             if txt:
