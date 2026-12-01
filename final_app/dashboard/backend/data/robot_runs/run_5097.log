@@ -1,0 +1,67 @@
+========================================================================================================================
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                         
+========================================================================================================================
+MIRO mode: POST | company code 2000 | source status MATCHED | SAP backend gui
+Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | step delay: 1.5s
+[ WARN ] MIRO_MODE=POST - invoices WILL be posted in SAP
+Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_INVOICE_ID is set: process only that one in... 1 invoice(s) with status MATCHED waiting for MIRO
+SAP session ready (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+=== Invoice BM/26-27/1453 | PO 5100002351 | GRN 5000365809 | total 122045.0 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Press Enter (popup)
+  > Type INVFO-BLDAT = 01.09.2026
+  > Type INVFO-XBLNR = BM/26-27/1453
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Press Enter (popup)
+  > Type RM08M-EBELN = 5100002351
+  > Press Enter
+  > Press Enter (popup)
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2002
+BM/26-27/1453: first try failed (SAP: Step 'enter tax and plant': SAP rejected a call (COM error -2147352567 / The method got an invalid argument.). Last actions: [purchase order] popup: Information | Allowed posting periods: | 08 2027 / 07 2027 / 12 2026 | MIRO item table: 3 rows, GRNs: ['5000365809'] | Item text taken from MIRO row 1 (GRN 5000365809) | Tax code field is read-only - pressing Enter so SAP enables it) -> retrying once
+  > Command field: /n
+  > Press Enter
+=== RETRY 1/1: invoice BM/26-27/1453 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 01.09.2026
+  > Type INVFO-XBLNR = BM/26-27/1453
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Press Enter (popup)
+  > Type RM08M-EBELN = 5100002351
+  > Press Enter
+  > Press Enter (popup)
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2002
+[ WARN ] BM/26-27/1453: FAILED - Step 'enter tax and plant': SAP rejected a call (COM error -2147352567 / The method got an invalid argument.). Last actions: [purchase order] popup: Information | Allowed posting periods: | 08 2027 / 07 2027 / 12 2026 | MIRO item table: 3 rows, GRNs: ['5000365809'] | Item text taken from MIRO row 1 (GRN 5000365809) | Tax code field is read-only - pressing Enter so SAP enables it
+  > Command field: /n
+  > Press Enter
+BM/26-27/1453 -> FAILED (after retry)
+| PASS |
+------------------------------------------------------------------------------------------------------------------------
+  > Command field: /n
+  > Press Enter
+MIRO run finished: CHECKED 0 | PARKED 0 | POSTED 0 | REVIEW 0 | FAILED 1 | UNKNOWN 0 | SKIPPED 0
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                 | PASS |
+1 task, 1 passed, 0 failed
+========================================================================================================================
+Output:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_105759\output.xml
+Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_105759\log.html
+Report:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_105759\report.html

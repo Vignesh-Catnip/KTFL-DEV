@@ -1,1 +1,395 @@
-[tax code] SAP error: Check if invoice already entered under journal entry 2729005026 2027 [failed again after 1 retry]
+========================================================================================================================
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                         
+========================================================================================================================
+MIRO mode: POST | company code 2000 | source status MATCHED | SAP backend gui
+Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | step delay: 1.5s
+[ WARN ] MIRO_MODE=POST - invoices WILL be posted in SAP
+Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_INVOICE_ID is set: process only that one in... 10 invoice(s) with status MATCHED waiting for MIRO
+SAP session ready (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+=== Invoice BM/26-27/0640 | PO 5100002047 | GRN 5000298627 | total 266078.0 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Press Enter (popup)
+  > Type INVFO-BLDAT = 10.06.2026
+  > Type INVFO-XBLNR = BM/26-27/0640
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 5100002047
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2002
+  > Type INVFO-SECCO = 2002
+  > Type INVFO-SGTXT = DIN 1.2714 - 320 X 90 X 60
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Press button DESELECT_ALL
+  > Tick item row 1
+  > Tick item row 2
+  > Tick item row 3
+  > Tick item row 4
+  > Tick item row 5
+  > Tick item row 6
+  > Tick item row 7
+  > Tick item row 8
+  > Tick item row 9
+  > Tick item row 10
+  > Tick item row 11
+  > Tick item row 12
+  > Press Enter
+  > Press button REFRESH
+  > Reading MIRO item table (all rows, Reference Document column)
+Refresh: rows [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] kept, other rows removed -> now rows [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+Selected 12 row(s) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] for GRN 5000298627 = 225,084.00 (invoice taxable 225,490.00)
+  > Reading MIRO item table (all rows, Reference Document column)
+HSN row 1: 72284000 OK (only HSN on invoice)
+HSN row 2: 72284000 OK (only HSN on invoice)
+HSN row 3: 72284000 OK (only HSN on invoice)
+HSN row 4: 72284000 OK (only HSN on invoice)
+HSN row 5: 72284000 OK (only HSN on invoice)
+HSN row 6: 72284000 OK (only HSN on invoice)
+HSN row 7: 72284000 OK (only HSN on invoice)
+HSN row 8: 72284000 OK (only HSN on invoice)
+HSN row 9: 72284000 OK (only HSN on invoice)
+HSN row 10: 72284000 OK (only HSN on invoice)
+HSN row 11: 72284000 OK (only HSN on invoice)
+HSN row 12: 72284000 OK (only HSN on invoice)
+  > Press button RM08M-HEADER_COLLAPSE
+  > Open tab Basic data
+  > Type INVFO-WRBTR = 266078.00
+  > Press Enter
+  > Open tab Basic data
+Balance after amount: 478.86
+  > Balance 478.86 not zero -> Details tab, Unpl. Del. Csts
+  > Open tab Details
+  > Type INVFO-BLART = X1
+  > Type INVFO-BEZNK = 478.86
+  > Press Enter
+Doc. Type set: X1 Invoice - R'gaon R1
+Unpl. Del. Csts 478.86 entered - balance 0
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+Withholding tax tab open
+Withholding tax lines: [0] 194Q- TDS on Purchase of Goods = 'J0', [1] ? = '', [2] ? = '', [3] ? = '', [4] ? = '', [5] ? = ''
+  > Press Simulate
+  > Press Cancel (F12) (popup)
+Simulate OK - Simulate Document in INR (Document currency) | Debit | 266,078.00 | Credit | 266,078.00 | Bal. | 0.00
+  > Press Save (Ctrl+S)
+POSTED: SAP document 5100205708
+BM/26-27/0640 -> POSTED
+=== Invoice 4679/26-27 | PO 6100020918 | GRN 5000340789 | total 6761.0 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 31.07.2026
+  > Type INVFO-XBLNR = 4679/26-27
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100020918
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+4679/26-27: first try failed (DATA: SAP duplicate-invoice: Check if invoice already entered under journal entry 2725004612 2027) -> no retry for this kind of error
+[ WARN ] 4679/26-27: REVIEW - SAP duplicate-invoice: Check if invoice already entered under journal entry 2725004612 2027
+  > Command field: /n
+  > Press Enter
+4679/26-27 -> REVIEW
+=== Invoice 1702/2026-2027 | PO 6100015411 | GRN 5000340793 | total 97190.7 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 31.07.2026
+  > Type INVFO-XBLNR = 1702/2026-2027
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100015411
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2001
+  > Type INVFO-SECCO = 2001
+  > Type INVFO-SGTXT = PLYWOOD BOX WITH PARTITION D#735
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Press button DESELECT_ALL
+  > Tick item row 41
+  > Press Enter
+  > Press button REFRESH
+  > Reading MIRO item table (all rows, Reference Document column)
+Refresh: rows [41] kept, other rows removed -> now rows [1]
+Selected 1 row(s) [1] for GRN 5000340793 = 82,365.00 (invoice taxable 82,365.00); other GRNs left unselected: ['5000249106', '5000251910', '5000254091', '5000255957', '5000258586', '5000261104', '5000264275', '5000267243', '5000268728', '5000274169', '5000276241', '5000277825', '5000280389', '5000281681', '5000286752', '5000289904', '5000296424', '5000299447', '5000303294', '5000306426', '5000309934', '5000311166', '5000315367', '5000317955', '5000323277', '5000329392', '5000333178', '5000336067', '5000342426', '5000360361', '5000362020']
+  > Reading MIRO item table (all rows, Reference Document column)
+HSN row 1: 44129990 OK (only HSN on invoice)
+  > Press button RM08M-HEADER_COLLAPSE
+  > Open tab Basic data
+  > Type INVFO-WRBTR = 97190.70
+  > Press Enter
+  > Open tab Basic data
+Balance after amount: 0.00
+  > Balance 0.00 = OK, invoice total matches
+Balance OK (0.00)
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+Withholding tax tab open
+Withholding tax lines: [0] 194C- Payment to contractor/sub-contract = 'D3', [1] 194Q- TDS on Purchase of Goods = 'J0', [2] ? = '', [3] ? = '', [4] ? = '', [5] ? = ''
+Withholding tax: cleared ['194C- Payment to contractor/sub-contract']
+  > Press Simulate
+  > Press Cancel (F12) (popup)
+Simulate OK - Simulate Document in INR (Document currency) | Debit | 97,190.70 | Credit | 97,190.70 | Bal. | 0.00
+  > Press Save (Ctrl+S)
+  > Press Enter (popup)
+1702/2026-2027: first try failed (SAVE: No document number after POST: '') -> no retry for this kind of error
+[ WARN ] 1702/2026-2027: UNKNOWN - No document number after POST: ''
+1702/2026-2027 -> UNKNOWN
+=== Invoice 9043043595 | PO 5100002050 | GRN 5000341287 | total 3451785.18 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 26.07.2026
+  > Type INVFO-XBLNR = 9043043595
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 5100002050
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+9043043595: first try failed (DATA: SAP duplicate-invoice: Check if invoice already entered under journal entry 2725004737 2027) -> no retry for this kind of error
+[ WARN ] 9043043595: REVIEW - SAP duplicate-invoice: Check if invoice already entered under journal entry 2725004737 2027
+  > Command field: /n
+  > Press Enter
+9043043595 -> REVIEW
+=== Invoice 2026-100TR | PO 6100021995 | GRN 5000360088 | total 3068.0 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 26.08.2026
+  > Type INVFO-XBLNR = 2026-100TR
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100021995
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+2026-100TR: first try failed (DATA: SAP duplicate-invoice: Check if invoice already entered under journal entry 2729004538 2027) -> no retry for this kind of error
+[ WARN ] 2026-100TR: REVIEW - SAP duplicate-invoice: Check if invoice already entered under journal entry 2729004538 2027
+  > Command field: /n
+  > Press Enter
+2026-100TR -> REVIEW
+=== Invoice BM/26-27/1453 | PO 5100002351 | GRN 5000365809 | total 122045.0 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 01.09.2026
+  > Type INVFO-XBLNR = BM/26-27/1453
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 5100002351
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2002
+  > Type INVFO-SECCO = 2002
+  > Type INVFO-SGTXT = H13 -DIA 225 X 495
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+  > Reading MIRO item table (all rows, Reference Document column)
+BM/26-27/1453: first try failed (DATA: GRN 5000365809 rows total 101,439.00 but invoice taxable value is 103,428.00 (diff -1,989.00, tolerance 1001.0)) -> no retry for this kind of error
+[ WARN ] BM/26-27/1453: REVIEW - GRN 5000365809 rows total 101,439.00 but invoice taxable value is 103,428.00 (diff -1,989.00, tolerance 1001.0)
+  > Command field: /n
+  > Press Enter
+BM/26-27/1453 -> REVIEW
+=== Invoice KT-70/2026-27 | PO 6100022556 | GRN 5000370742 | total 14910.48 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 08.09.2026
+  > Type INVFO-XBLNR = KT-70/2026-27
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100022556
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2002
+  > Type INVFO-SECCO = 2002
+  > Type INVFO-SGTXT = PAINT MARKER
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Press button DESELECT_ALL
+  > Tick item row 1
+  > Tick item row 2
+  > Tick item row 3
+  > Tick item row 4
+  > Tick item row 5
+  > Tick item row 6
+  > Tick item row 7
+  > Press Enter
+  > Press button REFRESH
+  > Reading MIRO item table (all rows, Reference Document column)
+Refresh: rows [1, 2, 3, 4, 5, 6, 7] kept, other rows removed -> now rows [1, 2, 3, 4, 5, 6, 7]
+Selected 7 row(s) [1, 2, 3, 4, 5, 6, 7] for GRN 5000370742 = 12,636.00 (invoice taxable 12,636.00)
+  > Reading MIRO item table (all rows, Reference Document column)
+HSN row 1: 83052000 OK (amount 9,900.00)
+HSN row 2: 48025690 OK (amount 470.00)
+HSN row 3: 48201010 OK (amount 76.00)
+HSN row 4: 4802 OK (amount 400.00)
+HSN row 5: 4821 OK (amount 800.00)
+HSN row 6: 96082000 OK (amount 750.00)
+HSN row 7: 48161000 OK (amount 240.00)
+  > Press button RM08M-HEADER_COLLAPSE
+  > Open tab Basic data
+  > Type INVFO-WRBTR = 14910.48
+  > Press Enter
+  > Open tab Basic data
+Balance after amount: 0.00
+  > Balance 0.00 = OK, invoice total matches
+Balance OK (0.00)
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+Withholding tax tab open
+Withholding tax lines: [0] 194Q- TDS on Purchase of Goods = 'J0', [1] ? = '', [2] ? = '', [3] ? = '', [4] ? = '', [5] ? = ''
+  > Press Simulate
+  > Press Cancel (F12) (popup)
+Simulate OK - Simulate Document in INR (Document currency) | Debit | 14,910.48 | Credit | 14,910.48 | Bal. | 0.00
+  > Press Save (Ctrl+S)
+  > Press Enter (popup)
+KT-70/2026-27: first try failed (SAVE: No document number after POST: '') -> no retry for this kind of error
+[ WARN ] KT-70/2026-27: UNKNOWN - No document number after POST: ''
+KT-70/2026-27 -> UNKNOWN
+=== Invoice RPS/26-27/07542 | PO 6100021137 | GRN 5000346213 | total 308695.46 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 07.08.2026
+  > Type INVFO-XBLNR = RPS/26-27/07542
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100021137
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+RPS/26-27/07542: first try failed (DATA: SAP duplicate-invoice: Check if invoice already entered under journal entry 2728004533 2027) -> no retry for this kind of error
+[ WARN ] RPS/26-27/07542: REVIEW - SAP duplicate-invoice: Check if invoice already entered under journal entry 2728004533 2027
+  > Command field: /n
+  > Press Enter
+RPS/26-27/07542 -> REVIEW
+=== Invoice 244/26-27 | PO 6100021136 | GRN 5000346227 | total 39846.24 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 07.08.2026
+  > Type INVFO-XBLNR = 244/26-27
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100021136
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+244/26-27: first try failed (DATA: SAP duplicate-invoice: Check if invoice already entered under journal entry 2728004530 2027) -> no retry for this kind of error
+[ WARN ] 244/26-27: REVIEW - SAP duplicate-invoice: Check if invoice already entered under journal entry 2728004530 2027
+  > Command field: /n
+  > Press Enter
+244/26-27 -> REVIEW
+=== Invoice 27407507 | PO 5100002049 | GRN 5000346407 | total 56965.68 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 08.08.2026
+  > Type INVFO-XBLNR = 27407507
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 5100002049
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2021
+  > Type INVFO-SECCO = 2021
+  > Type INVFO-SGTXT = FLOW SPLITER 1767095-00-B
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Press button DESELECT_ALL
+  > Tick item row 7
+  > Press Enter
+  > Press button REFRESH
+  > Reading MIRO item table (all rows, Reference Document column)
+Refresh: rows [7] kept, other rows removed -> now rows [1]
+Selected 1 row(s) [1] for GRN 5000346407 = 48,276.00 (invoice taxable 48,276.00); other GRNs left unselected: ['5000310140', '5000316701', '5000317880', '5000330939', '5000331804', '5000336427', '5000356012', '5000360073']
+  > Reading MIRO item table (all rows, Reference Document column)
+HSN row 1: 73269099 OK (amount 48,276.00)
+  > Press button RM08M-HEADER_COLLAPSE
+  > Open tab Basic data
+  > Type INVFO-WRBTR = 56965.68
+  > Press Enter
+  > Open tab Basic data
+Balance after amount: 0.00
+  > Balance 0.00 = OK, invoice total matches
+Balance OK (0.00)
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+Withholding tax tab open
+Withholding tax lines: [0] 194Q- TDS on Purchase of Goods = 'J0', [1] ? = '', [2] ? = '', [3] ? = '', [4] ? = '', [5] ? = ''
+  > Press Simulate
+  > Press Cancel (F12) (popup)
+Simulate OK - Simulate Document in INR (Document currency) | Debit | 56,965.68 | Credit | 56,965.68 | Bal. | 0.00
+  > Press Save (Ctrl+S)
+  > Press Enter (popup)
+27407507: first try failed (SAVE: No document number after POST: '') -> no retry for this kind of error
+[ WARN ] 27407507: UNKNOWN - No document number after POST: ''
+27407507 -> UNKNOWN
+| PASS |
+------------------------------------------------------------------------------------------------------------------------
+  > Command field: /n
+  > Press Enter
+MIRO run finished: CHECKED 0 | PARKED 0 | POSTED 1 | REVIEW 6 | FAILED 0 | UNKNOWN 3 | SKIPPED 0
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                 | PASS |
+1 task, 1 passed, 0 failed
+========================================================================================================================
+Output:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_113212\output.xml
+Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_113212\log.html
+Report:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_113212\report.html
