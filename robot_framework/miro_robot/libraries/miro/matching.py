@@ -238,3 +238,12 @@ DUPLICATE_HINTS = ("already entered", "already been entered", "duplicate", "bere
 def is_duplicate_message(text: str) -> bool:
     t = (text or "").lower()
     return any(h in t for h in DUPLICATE_HINTS)
+
+
+_DOC_TYPE_RE = re.compile(r"doc(?:ument)?\.?\s*type\s+is\s+incorrect.*?maintain\s+as\s+([A-Za-z0-9]{1,4})", re.I | re.S)
+
+
+def wrong_doc_type(text: str) -> str:
+    """'Cancel | Doc Type Is Incorrect Please Maintain as X0' -> 'X0' ('' when it is another message)."""
+    m = _DOC_TYPE_RE.search(text or "")
+    return m.group(1).upper() if m else ""
