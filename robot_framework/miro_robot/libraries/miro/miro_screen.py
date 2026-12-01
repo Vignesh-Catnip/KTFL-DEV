@@ -17,7 +17,7 @@ import re
 import time
 
 from .config import Config
-from .matching import (MiroDataError, MiroRow, extract_document_number, format_sap_amount,
+from .matching import (MiroDataError, MiroRow, extract_document_number, wrong_doc_type, format_sap_amount,
                        format_sap_date, is_duplicate_message, parse_sap_number)
 from .sapgui import SapError, SapLogonError, SapSession, dismiss_crash_dialogs, get_scripting_application
 
@@ -857,7 +857,7 @@ class MiroScreen:
             return None
         return parse_sap_number(str(el.Text or ""), self.cfg.sap_decimal_sep)
 
-    def post(self) -> tuple[str, str]:
+    def post(self, _retry_doc_type: bool = False) -> tuple[str, str]:
         """Ctrl+S. Returns (document_number, status_text). Raises SapError if SAP refused.
         Every popup is logged AND printed (so the console shows what SAP said), its text is searched for the
         document number, and the status bar is re-read after each popup."""
@@ -875,6 +875,13 @@ class MiroScreen:
             if is_duplicate_message(ptxt) and self.cfg.stop_on_duplicate_warning:
                 self.s.vkey(12, wnd=1)                          # cancel the popup
                 raise MiroDataError(f"SAP duplicate-invoice warning at posting: {ptxt}")
+            want = wrong_doc_type(ptxt)
+            if want:                                            # SAP: "Doc Type Is Incorrect Please Maintain as X0"
+                self.s.vkey(12, wnd=1)                          # Cancel - nothing is saved
+                if _retry_doc_type:
+                    raise MiroDataError(f"SAP Doc. Type still incorrect after setting {want}. SAP said: {ptxt}")
+                self._apply_sap_doc_type(want, ptxt)
+                return self.post(_retry_doc_type=True)
             # the document number can be shown in the popup - read it before Enter closes it
             popup_doc = extract_document_number(ptxt, strict=True) or popup_doc
             self.s.enter(1)
@@ -902,6 +909,26 @@ class MiroScreen:
         self.note(f"[post] no document number found: {detail}")
         log.warning("[post] no document number found after Save: %s", detail)
         return "", detail
+
+    def _apply_sap_doc_type(self, key: str, ptxt: str) -> None:
+        """SAP named the Doc. Type it wants -> set exactly that on the Details tab (once), then post again."""
+        self.select_tab("HEADER_FI")
+        combo = self.s.find_name("INVFO-BLART", types=("GuiComboBox",), required=False)
+        if combo is None:
+            raise SapError("Doc. Type (INVFO-BLART) not found on Details tab")
+        keys = []
+        try:
+            keys = [str(combo.Entries.ElementAt(i).Key).strip().upper() for i in range(combo.Entries.Count)]
+        except Exception:
+            pass
+        if keys and key.upper() not in keys:
+            raise MiroDataError(f"SAP Doc. Type incorrect: SAP requires {key} but it is not in the drop-down "
+                                f"{keys[:40]}. SAP said: {ptxt}")
+        old = str(getattr(combo, "Key", "") or "")
+        self.s.set_field("INVFO-BLART", key)
+        self.note(f"[post] SAP said Doc. Type must be {key} (was {old or '?'}) - changed, posting again")
+        log.warning("[post] Doc. Type changed %s -> %s as SAP required", old, key)
+        self.select_tab("HEADER_TOTAL")
 
     def park(self) -> tuple[str, str]:
         self.s.select_menu(*[p.strip() for p in self.cfg.park_menu.split(">")])
