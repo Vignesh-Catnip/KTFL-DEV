@@ -265,3 +265,34 @@ class SapSession:
             node = hit
         node.Select()
         self.wait_ready()
+
+
+def dismiss_crash_dialogs() -> int:
+    """SAP GUI crashed: Windows shows 'Sapfewdbg Exception ... Press OK to prepare an email' and the GUI stays frozen until
+    it is closed. Close that dialog (WM_CLOSE - NOT OK, which would open an e-mail). Only these crash windows are touched.
+    Returns how many were closed (always 0 outside Windows)."""
+    import os
+    if os.name != "nt":
+        return 0
+    try:
+        import ctypes
+        from ctypes import wintypes
+        user32 = ctypes.windll.user32
+        found: list = []
+
+        @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        def _cb(hwnd, _lparam):
+            if user32.IsWindowVisible(hwnd):
+                n = user32.GetWindowTextLengthW(hwnd)
+                buf = ctypes.create_unicode_buffer(n + 1)
+                user32.GetWindowTextW(hwnd, buf, n + 1)
+                if buf.value.lower().startswith("sapfewdbg"):
+                    found.append(hwnd)
+            return True
+
+        user32.EnumWindows(_cb, 0)
+        for h in found:
+            user32.PostMessageW(h, 0x0010, 0, 0)          # WM_CLOSE
+        return len(found)
+    except Exception:
+        return 0
