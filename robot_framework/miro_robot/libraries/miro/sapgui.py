@@ -13,7 +13,9 @@ Prerequisites on the robot PC / SAP server:
 """
 from __future__ import annotations
 
+import os
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -37,6 +39,16 @@ FIELD_TYPES = ("GuiCTextField", "GuiTextField", "GuiComboBox", "GuiPasswordField
                "GuiRadioButton", "GuiButton", "GuiTableControl", "GuiLabel")
 
 
+def _find_logon_exe(cfg: Config):
+    """SAP_LOGON_EXE, or the same file under 'Program Files (x86)' (32-bit SAP GUI)."""
+    cands = [cfg.sap_logon_exe, cfg.sap_logon_exe.replace("Program Files\\", "Program Files (x86)\\", 1),
+             r"C:\Program Files (x86)\SAP\FrontEnd\SAPgui\saplogon.exe", r"C:\Program Files\SAP\FrontEnd\SAPgui\saplogon.exe"]
+    for c in cands:
+        if c and Path(c).exists():
+            return c
+    return None
+
+
 def get_scripting_application(cfg: Config):
     """Return the SAP GUI scripting engine (starts SAP Logon if needed)."""
     if cfg.sap_backend == "fake":
@@ -52,9 +64,10 @@ def get_scripting_application(cfg: Config):
     try:
         return _engine()
     except Exception:
-        if not Path(cfg.sap_logon_exe).exists():
-            raise SapError(f"SAP Logon not running and not found at {cfg.sap_logon_exe}")
-        subprocess.Popen([cfg.sap_logon_exe])
+        exe = _find_logon_exe(cfg)
+        if exe is None:
+            raise SapError(f"SAP Logon not running and not found at {cfg.sap_logon_exe} (set SAP_LOGON_EXE)")
+        subprocess.Popen([exe])
         deadline = time.time() + 60
         while time.time() < deadline:
             time.sleep(2)
@@ -296,3 +309,75 @@ def dismiss_crash_dialogs() -> int:
         return len(found)
     except Exception:
         return 0
+
+
+# ----------------------------------------------------------------------------- "SAP Logon (Not Responding)"
+SAP_PROCESSES = ("saplogon.exe", "sapgui.exe", "saplgpad.exe")
+
+
+def sap_not_responding() -> bool:
+    """True when Windows shows SAP Logon / SAP GUI as 'Not Responding' (the window title says so too).
+    Closing a connection through the frozen SAP Logon does not help - only ending the processes does."""
+    if os.name != "nt":
+        return False
+    try:
+        out = subprocess.run(["tasklist", "/FI", "STATUS eq NOT RESPONDING", "/FO", "CSV", "/NH"],
+                             capture_output=True, text=True, timeout=20).stdout.lower()
+        return any(p in out for p in ("saplogon.exe", "sapgui.exe"))
+    except Exception:
+        return False
+
+
+def kill_sap(wait: float = 20.0) -> bool:
+    """End SAP Logon and every SAP GUI window (what a person does by hand: close SAP completely).
+    Returns True when no SAP process is left. Windows only."""
+    if os.name != "nt":
+        return True
+    dismiss_crash_dialogs()
+    for p in SAP_PROCESSES:
+        try:
+            subprocess.run(["taskkill", "/F", "/T", "/IM", p], capture_output=True, timeout=30)
+        except Exception:
+            pass
+    deadline = time.time() + wait
+    while time.time() < deadline:
+        try:
+            out = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=20).stdout.lower()
+        except Exception:
+            return True
+        if not any(p in out for p in SAP_PROCESSES):
+            return True
+        time.sleep(1)
+    return False
+
+
+class SapWatchdog(threading.Thread):
+    """Runs next to the robot. When SAP Logon / SAP GUI stays 'Not Responding' for `limit` seconds it is ended.
+    A robot call stuck inside the frozen SAP then fails at once (instead of hanging for ever) and the normal recovery
+    (start SAP again, log on, check, continue) takes over. Uses only tasklist/taskkill - no SAP COM calls."""
+
+    def __init__(self, limit: float = 30.0, poll: float = 3.0, on_kill=None):
+        super().__init__(daemon=True, name="sap-watchdog")
+        self.limit, self.poll, self.on_kill = limit, poll, on_kill
+        self.kills = 0
+        self._stop_evt = threading.Event()
+
+    def stop(self) -> None:
+        self._stop_evt.set()
+
+    def run(self) -> None:
+        since = None
+        while not self._stop_evt.wait(self.poll):
+            if sap_not_responding():
+                since = since or time.time()
+                if time.time() - since >= self.limit:
+                    self.kills += 1
+                    kill_sap()
+                    if self.on_kill:
+                        try:
+                            self.on_kill()
+                        except Exception:
+                            pass
+                    since = None
+            else:
+                since = None
