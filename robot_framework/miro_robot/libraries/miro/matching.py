@@ -240,7 +240,7 @@ def is_duplicate_message(text: str) -> bool:
     return any(h in t for h in DUPLICATE_HINTS)
 
 
-_DOC_TYPE_RE = re.compile(r"doc(?:ument)?\.?\s*type\s+is\s+incorrect.*?maintain\s+as\s+([A-Za-z0-9]{1,4})", re.I | re.S)
+_DOC_TYPE_RE = re.compile(r"doc(?:ument)?\.?\s*typ[e]?\s+(?:is\s+)?incorrect.*?maintain\s+as\s+([A-Za-z0-9]{1,4})", re.I | re.S)
 
 
 def wrong_doc_type(text: str) -> str:
