@@ -2552,3 +2552,184 @@
 2026-12-01 12:49:15,842 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
 2026-12-01 12:50:08,852 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
 2026-12-01 12:50:17,235 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:50:40,995 INFO clearmatch: GST master loaded: 61 codes
+2026-12-01 12:50:41,011 INFO clearmatch: Document type master: 0 rows added
+2026-12-01 12:50:41,021 INFO clearmatch.worker: PDF folders: {'input': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\Input-pdf', 'processing': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\processing', 'output': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\output', 'exception': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\exception'}
+2026-12-01 12:50:41,055 INFO clearmatch.robot: Robot ready (mode POST, folder C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot)
+2026-12-01 12:50:47,137 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:51:02,661 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:51:17,824 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:51:32,820 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:51:47,854 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:52:02,846 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:53:15,863 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:53:37,823 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:53:42,115 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:53:43,843 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:53:45,212 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:53:46,747 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:53:48,453 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:53:49,864 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:54:05,838 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:54:20,805 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:54:21,268 INFO clearmatch.worker: extraction started: job 2048  20261102143242690.pdf  (WATCH)
+2026-12-01 12:54:28,608 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:54:39,050 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:54:42,596 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:54:42,601 INFO clearmatch.sap: HSN / NCM columns used for the SAP check: EKPO.J_1BNBM
+2026-12-01 12:54:43,583 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:54:43,594 INFO clearmatch.worker: extraction finished: job 2048  20261102143242690.pdf  -> CREATED / RECONCILE  invoice_id=1746
+2026-12-01 12:54:43,606 INFO clearmatch.worker: extraction started: job 2049  5000298627.pdf  (WATCH)
+2026-12-01 12:54:58,583 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:55:10,449 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:55:25,216 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:55:27,002 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:55:31,468 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:55:40,007 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:55:40,994 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:55:41,479 INFO clearmatch.robot: Periodic check: 1 matched invoice(s) waiting — starting robot
+2026-12-01 12:55:49,205 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:55:50,632 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:55:50,633 INFO clearmatch.pipeline: 5000298627.pdf: amounts re-read from the totals box ((225490.0, 266078.0) -> (225490.0, 266078.0))
+2026-12-01 12:55:51,957 INFO clearmatch.worker: extraction finished: job 2049  5000298627.pdf  -> CREATED / RECONCILE  invoice_id=1747
+2026-12-01 12:55:51,967 INFO clearmatch.worker: extraction started: job 2050  5000340789 (1).pdf  (WATCH)
+2026-12-01 12:56:04,166 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:56:12,063 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:56:15,956 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:56:17,202 INFO clearmatch.worker: extraction finished: job 2050  5000340789 (1).pdf  -> CREATED / RECONCILE  invoice_id=1748
+2026-12-01 12:56:17,214 INFO clearmatch.worker: extraction started: job 2051  5000340790.pdf  (WATCH)
+2026-12-01 12:56:19,170 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:56:21,304 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:56:36,078 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:56:46,250 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:56:50,567 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:56:50,814 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:56:51,848 INFO clearmatch.worker: extraction finished: job 2051  5000340790.pdf  -> CREATED / MATCHED  invoice_id=1749
+2026-12-01 12:56:51,858 INFO clearmatch.worker: extraction started: job 2052  5000340791.pdf  (WATCH)
+2026-12-01 12:57:05,813 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:57:09,152 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:57:13,181 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:57:14,533 INFO clearmatch.worker: extraction finished: job 2052  5000340791.pdf  -> CREATED / RECONCILE  invoice_id=1750
+2026-12-01 12:57:14,639 INFO clearmatch.worker: extraction started: job 2053  5000340793.pdf  (WATCH)
+2026-12-01 12:57:17,958 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:57:20,793 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:57:32,986 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:57:35,680 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:57:37,046 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:57:38,235 INFO clearmatch.worker: extraction finished: job 2053  5000340793.pdf  -> CREATED / MATCHED  invoice_id=1751
+2026-12-01 12:57:38,246 INFO clearmatch.worker: extraction started: job 2054  5000341287.pdf  (WATCH)
+2026-12-01 12:57:50,692 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:58:02,966 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:58:05,690 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:58:07,873 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:58:10,551 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:58:11,763 INFO clearmatch.worker: extraction finished: job 2054  5000341287.pdf  -> CREATED / RECONCILE  invoice_id=1752
+2026-12-01 12:58:11,771 INFO clearmatch.worker: extraction started: job 2055  5000360088 material.pdf  (WATCH)
+2026-12-01 12:58:13,924 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:58:20,871 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:58:26,729 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:58:30,528 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:58:30,537 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:58:34,711 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:58:36,037 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:58:37,232 INFO clearmatch.worker: extraction finished: job 2055  5000360088 material.pdf  -> CREATED / RECONCILE  invoice_id=1753
+2026-12-01 12:58:37,244 INFO clearmatch.worker: extraction started: job 2056  5000360144 material.pdf  (WATCH)
+2026-12-01 12:58:39,460 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:58:45,410 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:58:59,813 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:59:00,751 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:59:03,812 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:59:03,813 INFO clearmatch.pipeline: 5000360144 material.pdf: filename GRN 5000360144 overrides VLM GRN 5000360149
+2026-12-01 12:59:06,404 INFO clearmatch.worker: extraction finished: job 2056  5000360144 material.pdf  -> CREATED / MATCHED  invoice_id=1754
+2026-12-01 12:59:06,416 INFO clearmatch.worker: extraction started: job 2057  5000365809.pdf  (WATCH)
+2026-12-01 12:59:15,413 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:59:16,384 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:59:18,442 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:59:33,278 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:59:33,494 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:59:38,949 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 12:59:41,514 INFO clearmatch.worker: extraction finished: job 2057  5000365809.pdf  -> CREATED / RECONCILE  invoice_id=1755
+2026-12-01 12:59:41,524 INFO clearmatch.worker: extraction started: job 2058  5000370742.pdf  (WATCH)
+2026-12-01 12:59:46,088 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 12:59:49,337 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:00:04,216 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:00:14,399 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:00:18,839 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:00:19,258 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:00:20,250 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:00:20,251 INFO clearmatch.pipeline: 5000370742.pdf: filename GRN 5000370742 overrides VLM GRN 5000387425
+2026-12-01 13:00:21,599 INFO clearmatch.worker: extraction finished: job 2058  5000370742.pdf  -> CREATED / RECONCILE  invoice_id=1756
+2026-12-01 13:00:21,608 INFO clearmatch.worker: extraction started: job 2059  IMG_20261030_145045.jpg  (WATCH)
+2026-12-01 13:00:34,214 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:00:44,748 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:00:52,705 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:00:58,358 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:01:05,540 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:01:06,710 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:01:07,738 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:01:16,961 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:01:18,909 INFO clearmatch.worker: extraction finished: job 2059  IMG_20261030_145045.jpg  -> CREATED / RECONCILE  invoice_id=1757
+2026-12-01 13:01:18,917 INFO clearmatch.worker: extraction started: job 2060  IMG_20261030_145052.jpg  (WATCH)
+2026-12-01 13:01:22,733 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:01:23,409 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:01:25,115 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:01:38,939 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:01:40,074 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:01:45,789 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:01:46,969 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:01:50,289 INFO clearmatch.worker: extraction finished: job 2060  IMG_20261030_145052.jpg  -> CREATED / MATCHED  invoice_id=1758
+2026-12-01 13:01:50,300 INFO clearmatch.worker: extraction started: job 2061  IMG_20261030_145059.jpg  (WATCH)
+2026-12-01 13:01:55,069 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:02:09,196 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:02:10,196 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:02:16,067 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:02:17,378 INFO clearmatch.worker: extraction finished: job 2061  IMG_20261030_145059.jpg  -> CREATED / MATCHED  invoice_id=1759
+2026-12-01 13:02:17,405 INFO clearmatch.worker: extraction started: job 2062  IMG_20261030_145105.jpg  (WATCH)
+2026-12-01 13:02:25,092 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:02:36,919 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:02:40,087 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:02:43,680 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:02:52,363 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:02:53,846 INFO clearmatch.worker: extraction finished: job 2062  IMG_20261030_145105.jpg  -> CREATED / RECONCILE  invoice_id=1760
+2026-12-01 13:02:53,855 INFO clearmatch.worker: extraction started: job 2063  IMG_20261030_145114.jpg  (WATCH)
+2026-12-01 13:02:55,244 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:03:05,260 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:03:07,361 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:03:11,486 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:03:18,505 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:03:19,750 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-01 13:03:21,735 INFO clearmatch.worker: extraction finished: job 2063  IMG_20261030_145114.jpg  -> CREATED / RECONCILE  invoice_id=1761
+2026-12-01 13:03:22,441 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:03:37,303 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:03:48,216 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:03:50,157 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:04:05,214 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:04:20,365 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:04:35,179 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:04:39,708 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:04:42,247 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:04:56,870 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:05:00,530 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:05:02,410 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:05:17,463 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:05:32,251 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:05:39,804 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:05:54,770 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:06:09,774 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:06:24,796 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:06:39,796 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:06:54,808 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:07:09,877 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:07:24,845 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:07:39,928 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:07:54,802 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:08:09,846 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:08:24,944 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:08:39,880 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:08:54,868 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:09:09,869 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:09:24,901 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:09:39,891 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:09:54,901 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:10:09,963 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-01 13:10:24,870 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
