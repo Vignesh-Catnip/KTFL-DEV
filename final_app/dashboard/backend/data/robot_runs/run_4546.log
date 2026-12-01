@@ -1,0 +1,149 @@
+========================================================================================================================
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                         
+========================================================================================================================
+MIRO mode: POST | company code 2000 | source status MATCHED | SAP backend gui
+Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | step delay: 1.5s
+[ WARN ] MIRO_MODE=POST - invoices WILL be posted in SAP
+Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_INVOICE_ID is set: process only that one in... 3 invoice(s) with status MATCHED waiting for MIRO
+SAP session ready (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+=== Invoice 9043043595 | PO 5100002050 | GRN 5000341287 | total 3451785.18 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Press Enter (popup)
+  > Type INVFO-BLDAT = 26.07.2026
+  > Type INVFO-XBLNR = 9043043595
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Press Enter (popup)
+  > Type RM08M-EBELN = 5100002050
+  > Press Enter
+  > Press Enter (popup)
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+9043043595: first try failed (SAP: [tax code] SAP error: Check if invoice already entered under journal entry 2725004737 2027) -> retrying once
+  > Command field: /n
+  > Press Enter
+=== RETRY 1/1: invoice 9043043595 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 26.07.2026
+  > Type INVFO-XBLNR = 9043043595
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Press Enter (popup)
+  > Type RM08M-EBELN = 5100002050
+  > Press Enter
+  > Press Enter (popup)
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+[ WARN ] 9043043595: FAILED - [tax code] SAP error: Check if invoice already entered under journal entry 2725004737 2027
+  > Command field: /n
+  > Press Enter
+9043043595 -> FAILED (after retry)
+=== Invoice 2026-100TR | PO 6100021995 | GRN 5000360088 | total 3068.0 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 26.08.2026
+  > Type INVFO-XBLNR = 2026-100TR
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Press Enter (popup)
+  > Type RM08M-EBELN = 6100021995
+  > Press Enter
+  > Press Enter (popup)
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+2026-100TR: first try failed (SAP: [tax code] SAP error: Check if invoice already entered under journal entry 2729004538 2027) -> retrying once
+  > Command field: /n
+  > Press Enter
+=== RETRY 1/1: invoice 2026-100TR ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 26.08.2026
+  > Type INVFO-XBLNR = 2026-100TR
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Press Enter (popup)
+  > Type RM08M-EBELN = 6100021995
+  > Press Enter
+  > Press Enter (popup)
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+[ WARN ] 2026-100TR: FAILED - [tax code] SAP error: Check if invoice already entered under journal entry 2729004538 2027
+  > Command field: /n
+  > Press Enter
+2026-100TR -> FAILED (after retry)
+=== Invoice KT-70/2026-27 | PO 6100022556 | GRN 5000370742 | total 14910.48 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 08.09.2026
+  > Type INVFO-XBLNR = KT-70/2026-27
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Press Enter (popup)
+  > Type RM08M-EBELN = 6100022556
+  > Press Enter
+  > Press Enter (popup)
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2002
+KT-70/2026-27: first try failed (TECH: com_error: (-2147352567, 'Exception occurred.', (613, 'SAP Frontend Server', 'The method got an invalid argument.', None, 0, 0), None)) -> retrying once
+  > Command field: /n
+  > Press Enter
+=== RETRY 1/1: invoice KT-70/2026-27 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 08.09.2026
+  > Type INVFO-XBLNR = KT-70/2026-27
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Press Enter (popup)
+  > Type RM08M-EBELN = 6100022556
+  > Press Enter
+  > Press Enter (popup)
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2002
+[ WARN ] KT-70/2026-27: FAILED - com_error: (-2147352567, 'Exception occurred.', (613, 'SAP Frontend Server', 'The method got an invalid argument.', None, 0, 0), None)
+  > Command field: /n
+  > Press Enter
+KT-70/2026-27 -> FAILED (after retry)
+| PASS |
+------------------------------------------------------------------------------------------------------------------------
+  > Command field: /n
+  > Press Enter
+MIRO run finished: CHECKED 0 | PARKED 0 | POSTED 0 | REVIEW 0 | FAILED 3 | UNKNOWN 0 | SKIPPED 0
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                 | PASS |
+1 task, 1 passed, 0 failed
+========================================================================================================================
+Output:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_005047\output.xml
+Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_005047\log.html
+Report:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261201_005047\report.html

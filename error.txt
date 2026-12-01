@@ -1,1 +1,1 @@
-com_error: (-2147352567, 'Exception occurred.', (613, 'SAP Frontend Server', 'The method got an invalid argument.', None, 0, 0), None) [failed again after 1 retry]
+[tax code] SAP error: Check if invoice already entered under journal entry 2729005026 2027 [failed again after 1 retry]
