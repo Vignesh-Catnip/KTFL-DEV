@@ -99,6 +99,22 @@ def _second_read_totals(vlm, path, h: dict, filename: str) -> None:
         h["field_sources"].update({k: "VISION_TOTALS" for k in ("subtotal", "cgst", "sgst", "igst", "total")})
 
 
+
+def _looks_like_grn_digits(po: str, h: dict) -> bool:
+    """True when a 'handwritten PO' is really the handwritten GRN (50...) read with a different prefix: the digits after
+    the 2-digit prefix share a run of 5+ digits with a 50-number written on the invoice (GRN / handwritten notes)."""
+    cands = [re.sub(r"\D", "", str(x)) for x in (h.get("grn_number"), h.get("handwritten_references"), h.get("scroll_number"))]
+    cands += re.findall(r"50\d{4,8}", re.sub(r"[^\d/ ]", "", str(h.get("handwritten_references") or "")).replace("/", ""))
+    body = po[2:]
+    for c in cands:
+        if not c or not c.startswith("50"):
+            continue
+        for i in range(0, max(0, len(body) - 4)):
+            w = body[i:i + 5]
+            if sum(ch != "0" for ch in w) >= 4 and w in c:        # a run of real digits (not just the zero padding)
+                return True
+    return False
+
 def _veto_service_po_by_model(vlm, images, h: dict, ev: "evmod.Evidence", filename: str) -> None:
     """No Tesseract: before a service PO (81/82/83) sends an invoice away, ask the model what label sits next to that
     number. 'Mo. No.' / 'Ph. No.' / 'DC No' / 'LR No' ... -> it is not a PO: dropped (and the handwritten-PO look-up follows)."""
@@ -254,6 +270,10 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
             hw_po = vlm.read_handwritten_po(images)
         except Exception:
             log.exception("%s: handwritten PO look-up failed", filename)
+        if hw_po and _looks_like_grn_digits(hw_po, h):
+            log.info("%s: handwritten PO %s shares its digits with the handwritten GRN - not a PO, ignored", filename, hw_po)
+            h.setdefault("evidence_notes", []).append(f"handwritten number {hw_po} is the GRN written by hand, not a PO - ignored")
+            hw_po = ""
         if hw_po and hw_po not in ev.phones:
             log.info("%s: handwritten PO %s", filename, hw_po)
             h["po_number"] = hw_po
