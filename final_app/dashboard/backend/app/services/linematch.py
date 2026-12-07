@@ -32,7 +32,7 @@ def _text_score(item: str, sgtxt: str) -> float:
     return hits / min(len(set(a)), len(set(b))) if hits >= 2 else 0.0
 
 
-def compare_lines(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | None = None):
+def _compare(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | None = None):
     """
     Pair every invoice line with ONE goods-receipt row and report what differs.
 
@@ -155,3 +155,97 @@ def compare_lines(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | N
 
     extra = [r for i, r in enumerate(gr_rows) if i not in used and to_float(r["MENGE"]) > 0]
     return mismatches, extra
+
+
+# ------------------------------------------------------------------ subcontract (PO series 83): add up split lines
+import copy as _copy
+import re as _re
+
+_CODE = _re.compile(r"[A-Z]{2,}\d{4,}[A-Z0-9]*")
+
+
+def _item_key(item: str) -> str:
+    """Lines that carry the same item are added together: the item code (e.g. WMSMC05219) when there is one,
+    else the whole item text."""
+    t = str(item or "").upper()
+    m = _CODE.search(t.replace(" ", ""))
+    return m.group(0) if m else norm_text(t)
+
+
+def _group_gr(gr_rows: list[dict]) -> list[dict]:
+    """EKBE / GR rows of the same goods receipt and PO item (several postings of one item) become ONE row:
+    quantity and amount are added."""
+    out: dict[tuple, dict] = {}
+    for r in gr_rows:
+        k = (clean(r.get("MBLNR")), clean(r.get("EBELN")), clean(r.get("EBELP")))
+        if k in out:
+            g = out[k]
+            g["MENGE"] = to_float(g["MENGE"]) + to_float(r.get("MENGE"))
+            g["DMBTR"] = to_float(g["DMBTR"]) + to_float(r.get("DMBTR"))
+            g["_parts"] = g.get("_parts", 1) + 1
+        else:
+            out[k] = dict(r)
+    return list(out.values())
+
+
+def _merge_inv(inv_lines: list[dict]):
+    """Invoice lines of the same item (quantities / amounts shown separately) become ONE line.
+    Returns (merged_lines, members) where members[i] = indexes of the original lines inside merged line i."""
+    order: list[str] = []
+    buckets: dict[str, list[int]] = {}
+    for i, l in enumerate(inv_lines):
+        if not (to_float(l.get("quantity")) or to_float(l.get("amount"))):
+            k = f"__empty{i}"
+        else:
+            k = _item_key(l.get("item")) or f"__line{i}"
+        if k not in buckets:
+            order.append(k)
+        buckets.setdefault(k, []).append(i)
+    merged, members = [], []
+    for k in order:
+        idx = buckets[k]
+        base = _copy.deepcopy(inv_lines[idx[0]])
+        if len(idx) > 1:
+            base["quantity"] = round(sum(to_float(inv_lines[i].get("quantity")) for i in idx), 3)
+            base["amount"] = round(sum(to_float(inv_lines[i].get("amount")) for i in idx), 2)
+            base["rate"] = (base["amount"] / base["quantity"]) if base["quantity"] else base.get("rate")
+        merged.append(base)
+        members.append(idx)
+    return merged, members
+
+
+def compare_lines(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | None = None, merge: bool = False):
+    """Same as before when merge=False (material invoices). merge=True (subcontract, PO series 83):
+    split quantities are added up on BOTH sides before the comparison -
+      * several EKBE / GR rows of one PO item (e.g. 215 + 5 + 203) are added to one row (423), and / or
+      * several invoice lines of the same item (e.g. 20 + 239 + 1904) are added to one line (2163).
+    The plain comparison is used when it already agrees; otherwise the variant with the fewest mismatches wins."""
+    if not merge:
+        return _compare(inv_lines, gr_rows, po_items)
+    grouped = _group_gr(gr_rows)
+    merged, members = _merge_inv(inv_lines)
+    trials = [("plain", inv_lines, gr_rows), ("gr", inv_lines, grouped), ("both", merged, grouped)]
+    best = None
+    for name, il, gr in trials:
+        mm, extra = _compare(_copy.deepcopy(il), _copy.deepcopy(gr), po_items)
+        if best is None or len(mm) < best[0]:
+            best = (len(mm), name)
+        if not mm:
+            break
+    name = best[1]
+    if name == "plain":
+        return _compare(inv_lines, gr_rows, po_items)
+    if name == "gr":
+        return _compare(inv_lines, grouped, po_items)
+    mm, extra = _compare(merged, grouped, po_items)
+    for mi, idx in enumerate(members):                       # copy the merged result back to the original lines
+        m = merged[mi]
+        for i in idx:
+            l = inv_lines[i]
+            for k in ("gr_quantity", "gr_amount", "gr_row", "line_status", "gr_po", "gr_item", "sap_item_hsn"):
+                l[k] = m.get(k)
+            if len(idx) > 1:
+                l["merged_with"] = [j + 1 for j in idx if j != i]
+    for x in mm:
+        x["line_index"] = members[x["line_index"]][0]
+    return mm, extra
