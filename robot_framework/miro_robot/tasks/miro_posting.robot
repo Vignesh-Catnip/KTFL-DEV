@@ -17,6 +17,7 @@ Documentation       KTFL - MIRO invoice entry robot
 ...                 Variables (optional, passed via CLI):
 ...                   -v REQUEUE_INVOICE_ID:123   process only invoice id=123 (dashboard re-queue)
 ...                   -v SAP_STEP_TIMEOUT:60      seconds before a hanging SAP step is aborted
+...                   -v HEAVY_STEP_TIMEOUT:1200  same for the item-table steps (select GRN lines, HSN, amount, simulate)
 
 Library             ../libraries/MiroLibrary.py
 Library             OperatingSystem
@@ -27,7 +28,8 @@ Suite Teardown      Stop Robot
 
 *** Variables ***
 ${REQUEUE_INVOICE_ID}    ${NONE}    # set via CLI: -v REQUEUE_INVOICE_ID:123
-${SAP_STEP_TIMEOUT}      60         # seconds to wait for a SAP step before closing and retrying
+${SAP_STEP_TIMEOUT}      60         # seconds to wait for a SAP step before closing and retrying (header / PO / tax steps)
+${HEAVY_STEP_TIMEOUT}    1200       # seconds for the steps that walk the whole MIRO item table (invoices with hundreds of GRN rows)
 ${IDLE_WAIT_SECONDS}     0          # 0 = exit at once when nothing is waiting (the dashboard starts the robot when invoices arrive)
 
 
@@ -142,11 +144,11 @@ Run Invoice Steps With Timeout
     Run SAP Step With Timeout    Enter Invoice Header             ${invoice}
     Run SAP Step With Timeout    Enter Purchase Order             ${invoice}
     Run SAP Step With Timeout    Enter Tax And Business Place     ${invoice}
-    Run SAP Step With Timeout    Select GRN Lines                 ${invoice}
-    Run SAP Step With Timeout    Check And Fix HSN                ${invoice}
-    Run SAP Step With Timeout    Enter Amount And Settle Balance  ${invoice}
-    Run SAP Step With Timeout    Fix Withholding Tax              ${invoice}
-    Run SAP Step With Timeout    Simulate Invoice                 ${invoice}
+    Run SAP Step With Timeout    Select GRN Lines                 ${invoice}    ${HEAVY_STEP_TIMEOUT}
+    Run SAP Step With Timeout    Check And Fix HSN                ${invoice}    ${HEAVY_STEP_TIMEOUT}
+    Run SAP Step With Timeout    Enter Amount And Settle Balance  ${invoice}    ${HEAVY_STEP_TIMEOUT}
+    Run SAP Step With Timeout    Fix Withholding Tax              ${invoice}    ${HEAVY_STEP_TIMEOUT}
+    Run SAP Step With Timeout    Simulate Invoice                 ${invoice}    ${HEAVY_STEP_TIMEOUT}
     ${result}=    Complete Invoice    ${invoice}
     Log    ${invoice}[invoice_number] -> ${result}    console=True
 
@@ -154,8 +156,8 @@ Run SAP Step With Timeout
     [Documentation]    Run a single SAP keyword. If it does not return within SAP_STEP_TIMEOUT
     ...                seconds, raise SapTimeoutError so the invoice is marked FAILED and SAP
     ...                is closed + reopened for the next one.
-    [Arguments]    ${keyword_name}    ${invoice}
-    [Timeout]    ${SAP_STEP_TIMEOUT}
+    [Arguments]    ${keyword_name}    ${invoice}    ${step_timeout}=${SAP_STEP_TIMEOUT}
+    [Timeout]    ${step_timeout}
     ${status}    ${value}=    Run Keyword And Ignore Error
     ...    Run Keyword    ${keyword_name}    ${invoice}
     IF    '${status}' == 'FAIL'
