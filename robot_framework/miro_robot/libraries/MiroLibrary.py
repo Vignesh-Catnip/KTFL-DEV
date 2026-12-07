@@ -206,7 +206,7 @@ class MiroLibrary:
     def enter_po(self, invoice):
         self.miro.enter_po(invoice["po_number"])
         self._check_abap(invoice, "enter_po")
-        self.miro.raise_if_already_entered("purchase order")      # journal already in SAP -> stop, never touch the item table
+        self.miro.raise_if_already_entered("purchase order", wait=5.0)      # journal already in SAP -> stop, never touch the item table
 
     @keyword("Enter Tax And Business Place")
     @_track
@@ -419,6 +419,13 @@ class MiroLibrary:
         try:
             self.db.rollback()
             raw = str(error)
+            if raw.lower().startswith("keyword timeout") or "did not answer in time" in raw.lower():
+                try:                                        # the step hung - was it on a screen that says 'already entered'?
+                    dup = self.miro.already_entered_message() if self.miro else ""
+                except Exception:
+                    dup = ""
+                if dup:
+                    raw, kind, status = f"SAP duplicate-invoice: {dup}", "DATA", "REVIEW"
             if raw.lower().startswith("keyword timeout"):      # Robot Framework's own step timeout -> say it clearly on the dashboard
                 raw = (f"SAP timeout: a SAP step did not answer in time - posting stopped ({raw.rstrip('.')})")
             msg = raw + (" [failed again after 1 retry]" if str(retried).lower() in ("true", "1", "yes") else "")
