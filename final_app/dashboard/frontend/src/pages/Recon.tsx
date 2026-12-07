@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { api, type CompareRow, type CompareLine, type InvoiceDetail, type LensBox, type LensRect, type LensResult } from '../api'
 import { useAuth } from '../auth'
 import { Icon, ICONS, MiroTag, QueueTag, dt, inr, useToast } from '../ui'
@@ -13,6 +13,7 @@ const EDITABLE: Record<string, string> = {
 
 /** SAC codes starting with 99 = service codes — flag on material invoice */
 const isSacServiceCode = (hsn: string | null) => hsn ? /^99/.test(hsn.trim()) : false
+const isSub = (po?: string | null) => /^83\d{8}$/.test((po ?? '').trim())
 const RESOLUTIONS = [
   ['Invoice corrected to GRN', false], ['Accept variance - approved deviation', true],
   ['Raise query with vendor', false], ['Debit note requested', false],
@@ -240,7 +241,7 @@ function LensPanel({ res, busy, err, writable, onApply, onClose, canDetect, dete
                 <span className="lens-src" title="OCR = printed text read by Tesseract, AI = read by the vision model">{c.sources.join(' + ')}</span>
                 {c.sap.checked
                   ? c.sap.in_sap ? <span className="lens-sap ok">✓ in SAP{c.sap.plant_code ? ` · plant ${c.sap.plant_code}` : ''}</span> : <span className="lens-sap bad">✗ not in SAP</span>
-                  : <span className="lens-sap">SAP not checked</span>}
+                  : <span className="lens-sap" title={c.sap.note}>{c.sap.deferred ? 'SAP is checked when you press Confirm PO' : 'SAP not checked'}</span>}
                 {writable && (target ? (
                   <span className="lens-act"><button className="btn sm primary" onClick={() => onApply(target, c.value)}>Use for {target} field</button></span>
                 ) : (
@@ -478,7 +479,6 @@ function InvoiceDateRow({ editVal, dateRow, invoiceDate, writable, onChange }: {
 export default function Recon() {
   const { id } = useParams()
   const nav = useNavigate()
-  const loc = useLocation()
   const toast = useToast()
   const { can } = useAuth()
   const [d, setD] = useState<InvoiceDetail | null>(null)
@@ -528,7 +528,9 @@ export default function Recon() {
     try {
       const r = await api.post<Record<string, unknown>>(`/api/invoices/${iid}/sap-lookup`, { po_number: po, grn_number: grn })
       setSapResult(r)
-      if (r.grn_in_sap || r.po_in_sap) toast('SAP lookup', `Found in SAP — PO: ${r.po_number || '—'}  GRN: ${r.grn_number || '—'}`)
+      const ek = r.ekbe as { checked?: boolean; ok?: boolean; message?: string } | null | undefined
+      if (r.subcontract && ek && ek.checked && !ek.ok) toast('EKBE check failed', ek.message || 'GRN failed the EKBE check', true)
+      else if (r.grn_in_sap || r.po_in_sap) toast('SAP lookup', `Found in SAP — PO: ${r.po_number || '—'}  GRN: ${r.grn_number || '—'}`)
       else toast('SAP lookup', 'Not found in SAP', true)
     } catch (e) { toast('SAP lookup failed', (e as Error).message, true) } finally { setSapLooking(false) }
   }
@@ -541,15 +543,8 @@ export default function Recon() {
     const q = await save()
     if (!q) return
     if (q !== 'MATCHED') return toast('Cannot push yet', 'Resolve the open issues first - only matched invoices go to SAP', true)
-    try {
-      const r = await api.push(iid)
-      toast('Sent to MIRO robot', r.message)
-      // done with this invoice: drop the edit focus and go back to the list it was opened from (fresh data, next invoice)
-      setEdits({}); setReso(''); setNote('')
-      if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-      const from = (loc.state as { from?: string } | null)?.from ?? '/exceptions'
-      nav(from, { replace: true, state: { refreshed: Date.now() } })
-    } catch (e) { toast('Push failed', (e as Error).message, true) }
+    try { const r = await api.push(iid); toast('Sent to MIRO robot', r.message); load() }
+    catch (e) { toast('Push failed', (e as Error).message, true) }
   }
 
   return (
@@ -665,7 +660,7 @@ export default function Recon() {
             {(writable && (edits.po_number !== undefined || edits.grn_number !== undefined)) ? (
               <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
                 <button className="btn sm" onClick={onSapLookup} disabled={sapLooking}>
-                  {sapLooking ? '…' : '🔍'} Re-check SAP with entered PO/GRN
+                  {sapLooking ? '…' : '🔍'} {isSub(edits.po_number ?? d.po_number) ? 'Confirm PO - check SAP (EKBE)' : 'Re-check SAP with entered PO/GRN'}
                 </button>
                 {sapResult != null ? (
                   <span style={{ fontSize: 12, color: (sapResult.po_in_sap || sapResult.grn_in_sap) ? '#16a34a' : '#dc2626' }}>
@@ -676,6 +671,17 @@ export default function Recon() {
                 ) : null}
               </div>
             ) : null}
+            {(sapResult != null && sapResult.subcontract) ? (() => {
+              const ek = sapResult.ekbe as { checked?: boolean; ok?: boolean; message?: string } | null
+              const bad = !ek || !ek.checked || !ek.ok
+              return (
+                <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 6, fontSize: 12,
+                  background: bad ? '#fef2f2' : '#f0fdf4', border: '1px solid ' + (bad ? '#fecaca' : '#bbf7d0') }}>
+                  <b>Subcontract GRN check (EKBE)</b><br />
+                  {ek && ek.message ? ek.message : 'EKBE could not be read - the invoice will not be posted until it is checked.'}
+                </div>
+              )
+            })() : null}
             {(sapResult != null && (sapResult.po_in_sap || sapResult.grn_in_sap)) ? (
               <div style={{ marginTop: 8, padding: '8px 10px', background: '#f0fdf4', borderRadius: 6, border: '1px solid #bbf7d0', fontSize: 12 }}>
                 <b>SAP matched details</b><br />

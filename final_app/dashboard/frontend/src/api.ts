@@ -71,7 +71,7 @@ export interface LensBox { value: string; kind: string; x: number; y: number; w:
 export interface LensRect { x: number; y: number; w: number; h: number }
 export interface LensCandidate {
   value: string; kind: 'PO' | 'GRN' | 'SERVICE_PO' | 'OTHER'; sources: string[]; corrected_from?: string
-  sap: { checked: boolean; in_sap?: boolean; po_number?: string; grn_number?: string; plant_code?: string; vendor_code?: string }
+  sap: { checked: boolean; deferred?: boolean; note?: string; in_sap?: boolean; po_number?: string; grn_number?: string; plant_code?: string; vendor_code?: string }
 }
 export interface LensResult { target?: string; candidates: LensCandidate[]; ocr: boolean; ai: boolean | null; ai_raw?: string; crop?: string }
 export interface Job { id: number; filename: string; status: string; stage: string | null; source: string; invoice_id: number | null; queue: string | null; error: string | null; by: string | null; created_at: string; finished_at: string | null }
@@ -80,17 +80,6 @@ export interface Stats { trend?: Record<string, number[]>; queues: Record<string
 export interface RobotRun { id: number; status: string; trigger: string; by: string | null; mode: string | null; started_at: string | null; finished_at: string | null; exit_code: number | null; summary: Record<string, number>; error: string | null; has_report: boolean }
 export interface RobotStatus { enabled: boolean; configured: boolean; problem: string; mode: string; running: boolean; running_id: number | null; auto_run: boolean; waiting: number; next_auto_in: number | null; backoff_in?: number | null; last: RobotRun | null }
 export interface ErrorLine { item: string; quantity: number; gr_quantity: number | null; amount: number; gr_amount: number | null; rate: number; status: string; problem: string; fix: string; diff_quantity: number | null; diff_amount: number | null; gr_row: string | null }
-
-export interface SapExceptionRow extends InvoiceRow {
-  kind: 'ALREADY_POSTED' | 'SAP_ERROR' | 'SAVE_UNKNOWN' | 'DATA_REVIEW'; kind_label: string; sap_message: string; reason: string
-  existing_journal: string | null; existing_year: string | null; requeueable: boolean; miro_journal_number?: string | null
-}
-export interface DashboardSummary {
-  period: 'day' | 'week' | 'month' | 'year'; labels: string[]; from: string; powerbi_url: string | null
-  kpi: { processed: number; posted: number; mismatched: number; duplicate: number }
-  series: { processed: number[]; posted: number[]; mismatched: number[]; duplicate: number[] }
-  value_posted: number[]; status_split: { label: string; count: number }[]; reasons: { label: string; count: number }[]
-}
 
 export const api = {
   login: (username: string, password: string) =>
@@ -114,8 +103,6 @@ export const api = {
     request<{ queue: string }>(`/api/invoices/${id}/resolve`, { method: 'POST', ...json(body) }),
   push: (id: number) => request<{ ok: boolean; message: string; robot?: { started: boolean; queued: boolean } }>(`/api/invoices/${id}/push`, { method: 'POST' }),
   exceptions: (category?: string) => request<{ total: number; by_type: Record<string, number>; items: (InvoiceRow & { issues: (Issue & { fix: string })[]; bad_lines: ErrorLine[] })[] }>(`/api/exceptions${category ? `?category=${encodeURIComponent(category)}` : ''}`),
-  sapExceptions: (kind?: string) => request<{ total: number; counts: Record<string, number>; labels: Record<string, string>; items: SapExceptionRow[] }>(`/api/sap-exceptions${kind ? `?kind=${kind}` : ''}`),
-  dashboard: (period: string) => request<DashboardSummary>(`/api/dashboard/summary?period=${period}`),
   posting: (status?: string) => request<{ counts: Record<string, number>; items: InvoiceRow[] }>(`/api/posting${status ? `?status=${status}` : ''}`),
   requeue: (id: number) => request(`/api/posting/${id}/requeue`, { method: 'POST' }),
   audit: (limit = 200) => request<{ id: number; invoice_id: number | null; action: string; actor: string | null; at: string; detail: Record<string, unknown> }[]>(`/api/audit?limit=${limit}`),

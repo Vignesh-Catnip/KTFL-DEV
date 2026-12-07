@@ -1,10 +1,10 @@
 """Subcontract invoices (PO series 83) - the only places where they differ from material invoices (51 / 61):
 
   1. GRN check in the SAP data lake table EKBE (PO history), see check_ekbe():
-       - the GRN must be a material document (EKBE.BELNR) of the PO with history category E (EKBE.BEWTP)
-         and movement type 101 (EKBE.BWART);
-       - EKBE.LFBNR (reference document) is searched for that GRN: once = fine; a further row with movement
-         type 102 (reversal) means the GRN was cancelled -> the invoice is BLOCKED (exception folder, never posted).
+       - the GRN must be a material document (EKBE.BELNR) of the PO with BEWTP = E and BWART = 101;
+       - EKBE.LFBNR (reference document) is searched for that GRN: once = fine; a second row with BWART 102
+         (reversal) means the GRN was cancelled -> the invoice is BLOCKED (exception folder, never posted).
+       - the check runs only when the user confirms the PO (Confirm button / Save), never while scanning or typing.
   2. HSN is always SUBCONTRACT_DEFAULT_HSN (.env, default 998898), whatever the invoice prints.
 
 Everything else (extraction, other validation, the MIRO posting) is the material-invoice logic.
@@ -40,26 +40,41 @@ def apply_default_hsn(h: dict, lines: list[dict]) -> bool:
     return changed
 
 
+def _ref(r: dict) -> str:
+    """Reference document of an EKBE row: LFBNR (SAP name; 'LEBNR' accepted as an alias)."""
+    return clean(r.get("LFBNR") or r.get("LEBNR"))
+
+
 def evaluate_ekbe(rows: list[dict], grn: str) -> dict:
-    """Pure rule check on the EKBE rows of one PO (dicts with BELNR, BEWTP, BWART, LFBNR ...)."""
+    """Pure rule check on the EKBE rows of one PO (dicts with BELNR, BEWTP, BWART, LFBNR ...).
+
+    Rule 1 - pass: a row with BELNR = GRN, BEWTP = 'E', BWART = '101' exists and the GRN appears only once in the
+             reference-document column (LFBNR).
+    Rule 2 - exception: the GRN appears in LFBNR more than once and a second (or later) row has BWART = '102'.
+             A second row with another movement type (e.g. 543 / category O of the subcontract component posting)
+             is not a reversal and does not fail the invoice.
+    """
     grn = clean(grn)
-    e_rows = [r for r in rows if clean(r.get("BEWTP")).upper() == "E"]
-    gr = [r for r in e_rows if clean(r.get("BELNR")) == grn and clean(r.get("BWART")) == "101"]
+    gr = [r for r in rows if clean(r.get("BELNR")) == grn and clean(r.get("BEWTP")).upper() == "E"
+          and clean(r.get("BWART")) == "101"]
     if not gr:
         return {"ok": False, "code": "SUBCON_GRN_NOT_IN_EKBE",
-                "message": f"GRN {grn} is not a goods receipt (history category E, movement type 101) of this PO in "
-                           f"SAP table EKBE (MAT_DOCUMENT). Invoice cannot be posted."}
-    refs = [r for r in e_rows if clean(r.get("LFBNR")) == grn]
+                "message": f"GRN {grn} is not a goods receipt (BEWTP = E, BWART = 101) of this PO in "
+                           f"SAP table EKBE (BELNR). Invoice cannot be posted."}
+    refs = [r for r in rows if _ref(r) == grn]
     if len(refs) <= 1:
         return {"ok": True, "code": "", "message": f"GRN {grn}: EKBE goods receipt 101 found, referenced once - OK"}
-    refs = sorted(refs, key=lambda r: (clean(r.get("GJAHR")), clean(r.get("BELNR")), clean(r.get("BUZEI"))))
-    rev = [r for r in refs[1:] if clean(r.get("BWART")) == "102"]       # the second (and any later) reference row
+    # the goods receipt itself first, then the following references in posting order
+    refs.sort(key=lambda r: (0 if clean(r.get("BELNR")) == grn and clean(r.get("BWART")) == "101" else 1,
+                             clean(r.get("GJAHR")), clean(r.get("BELNR")), clean(r.get("BUZEI"))))
+    rev = [r for r in refs[1:] if clean(r.get("BWART")) == "102"]
     if rev:
         return {"ok": False, "code": "SUBCON_GRN_REVERSED",
-                "message": f"GRN {grn} appears {len(refs)} times in the EKBE reference document column and the "
-                           f"second row has movement type 102 (reversal, material document {clean(rev[0].get('BELNR'))}) - "
+                "message": f"GRN {grn} appears {len(refs)} times in the EKBE reference document column and a "
+                           f"following row has movement type 102 (reversal, material document {clean(rev[0].get('BELNR'))}) - "
                            f"the goods receipt was cancelled. Invoice moved to the exception folder, not posted."}
-    return {"ok": True, "code": "", "message": f"GRN {grn}: referenced {len(refs)} times in EKBE, no reversal (102) - OK"}
+    return {"ok": True, "code": "",
+            "message": f"GRN {grn}: referenced {len(refs)} times in EKBE, no reversal (102) - OK"}
 
 
 def check_ekbe(gw, h: dict) -> list[str]:
@@ -73,7 +88,7 @@ def check_ekbe(gw, h: dict) -> list[str]:
         return []
     try:
         rows = gw.rows("SELECT e.EBELN, e.EBELP, e.BELNR, e.GJAHR, e.BUZEI, e.BEWTP, e.BWART, e.LFBNR, e.LFGJA, e.BUDAT "
-                       "FROM dbo.EKBE e WHERE e.EBELN = :po AND e.BEWTP = 'E'" + gw.mandt("e"), po=h["po_number"])
+                       "FROM dbo.EKBE e WHERE e.EBELN = :po" + gw.mandt("e"), po=h["po_number"])
     except Exception as exc:                                     # table / column missing, connection lost ...
         log.warning("EKBE check failed: %s", exc)
         msg = f"EKBE (SAP) could not be read for PO {h['po_number']}: {type(exc).__name__}"

@@ -22,7 +22,7 @@ from ..services.compare import build_compare
 from ..services.final_status import final_status
 from ..services.persist import audit, find_duplicate, header_from_invoice
 from ..services.pipeline import recheck_invoice
-from ..services.textutil import is_service_po
+from ..services.textutil import is_service_po, is_subcontract_po
 from ..services.gst import resolve_tax_code_input
 from .common import apply_effective, invoice_row, iso
 
@@ -237,7 +237,7 @@ def sap_lookup(invoice_id: int, body: dict, db: Session = Depends(get_db),
     Body: {"po_number": "...", "grn_number": "..."}  (at least one required)
     Returns the SAP data found (po_date, grn_date, grn_amount, vendor_code, plant_code,
     sap_tax_code, company_code, po_in_sap, grn_in_sap) plus any notes.
-    Only EKKO, EKPO, MSEG tables are used (security constraint).
+    Only EKKO, EKPO, MSEG are used (EKBE additionally, for 83-series subcontract POs only).
     """
     inv = _get(db, invoice_id)
     gw = get_sap()
@@ -276,6 +276,8 @@ def sap_lookup(invoice_id: int, body: dict, db: Session = Depends(get_db),
         "sap_hsn": h.get("sap_hsn", ""),
         "notes": notes,
         "field_sources": h.get("field_sources", {}),
+        "subcontract": is_subcontract_po(h.get("po_number")),
+        "ekbe": h.get("ekbe_check") if is_subcontract_po(h.get("po_number")) else None,
     }
     audit(db, "SAP_MANUAL_LOOKUP", inv.id,
           {"po": body.get("po_number"), "grn": body.get("grn_number"), "found": result["po_in_sap"] or result["grn_in_sap"]},
@@ -385,6 +387,10 @@ def lens_scan(invoice_id: int, body: dict, db: Session = Depends(get_db), _: Use
         log.warning("lens: SAP context unavailable: %s", exc)
         gw = h = lines = None
     for c in cands:
+        if is_subcontract_po(c["value"]) and (target or c["kind"]) in ("PO", "SERVICE_PO"):
+            # 83-series PO: no SQL search while scanning - it runs when the user presses Confirm PO
+            c["sap"] = {"checked": False, "deferred": True, "note": "Press Confirm PO to check SAP (EKBE)"}
+            continue
         try:
             c["sap"] = lens.sap_check(gw, h, lines, c["value"], target or c["kind"], sap_enrich) if gw is not None else {"checked": False, "note": "SAP not available"}
         except Exception as exc:

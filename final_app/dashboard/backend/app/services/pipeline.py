@@ -39,7 +39,7 @@ class PipelineResult:
     queue: str | None
     notes: list[str]
     duplicate_of: int | None = None
-    reason: str = ""            # EXCEPTION: reason key (po_series_mismatch / grn_date_cutoff / sac_99 ...)
+    reason: str = ""            # EXCEPTION: reason key (po_series_mismatch / grn_date_cutoff / ...)
     message: str = ""
 
 
@@ -144,7 +144,7 @@ def _regstin_by_model(vlm, path, h: dict, buyer_prefixes: tuple[str, ...], filen
 
 def _exception_reason(h: dict, lines: list[dict], ev: "evmod.Evidence") -> tuple[str, str] | None:
     """Only MATERIAL invoices are processed. Returns (folder, message) for an invoice that must go to the
-    exception folder instead: service PO (81 / 82 / 83) or a service SAC (HSN starting 99).
+    exception folder instead: service PO (81 / 82). An HSN / SAC starting with 99 is allowed.
     The reading must be corroborated by the OCR text (when OCR is available) - a phone number or a mis-read digit
     must never send a material invoice away. An uncorroborated reading is left to the SERVICE_PO_NOT_ALLOWED block."""
     pos = [p for p in ([h.get("po_number") or ""] + list(h.get("po_numbers_printed") or [])
@@ -157,13 +157,6 @@ def _exception_reason(h: dict, lines: list[dict], ev: "evmod.Evidence") -> tuple
     if (po_main and is_valid_po(po_main) and not is_processable_po(po_main)
             and po_main not in ev.phones and evmod.corroborates_po(ev, po_main)):
         return "po_series_mismatch", f"PO {po_main} is not a 51/61/83 series PO - only PO series 51, 61 and 83 are processed"
-    # SAC = the HSN of the main (highest value) row; a stray service row (loading charge 9965...) must not decide it
-    main = str(h.get("hsn_sac") or "").strip()
-    if not main and lines:
-        main = str(max(lines, key=lambda l: float(l.get("amount") or 0)).get("hsn_sac") or "").strip()
-    if (re.match(r"^99\d{2,}", main) and evmod.corroborates_sac(ev, main)
-            and not is_subcontract_po(po_main)):               # subcontract (83) invoices carry a 99xxxx SAC by design
-        return "sac_99", f"SAC {main} (starts with 99 = service) - only material invoices are processed"
     return None
 
 
