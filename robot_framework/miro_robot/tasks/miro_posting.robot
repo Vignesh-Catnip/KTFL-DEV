@@ -16,8 +16,8 @@ Documentation       KTFL - MIRO invoice entry robot
 ...
 ...                 Variables (optional, passed via CLI):
 ...                   -v REQUEUE_INVOICE_ID:123   process only invoice id=123 (dashboard re-queue)
-...                   -v SAP_STEP_TIMEOUT:60      seconds before a hanging SAP step is aborted
-...                   -v HEAVY_STEP_TIMEOUT:1200  same for the item-table steps (select GRN lines, HSN, amount, simulate)
+...                   -v SAP_STEP_TIMEOUT:180     seconds before a hanging SAP step is aborted
+...                   -v HEAVY_STEP_TIMEOUT:180   same for the item-table steps (select GRN lines, HSN, amount, simulate)
 
 Library             ../libraries/MiroLibrary.py
 Library             OperatingSystem
@@ -28,8 +28,8 @@ Suite Teardown      Stop Robot
 
 *** Variables ***
 ${REQUEUE_INVOICE_ID}    ${NONE}    # set via CLI: -v REQUEUE_INVOICE_ID:123
-${SAP_STEP_TIMEOUT}      60         # seconds to wait for a SAP step before closing and retrying (header / PO / tax steps)
-${HEAVY_STEP_TIMEOUT}    1200       # seconds for the steps that walk the whole MIRO item table (invoices with hundreds of GRN rows)
+${SAP_STEP_TIMEOUT}      180        # seconds to wait for a SAP step before closing and retrying (header / PO / tax steps)
+${HEAVY_STEP_TIMEOUT}    180        # seconds for the steps that walk the whole MIRO item table (invoices with hundreds of GRN rows)
 ${IDLE_WAIT_SECONDS}     0          # 0 = exit at once when nothing is waiting (the dashboard starts the robot when invoices arrive)
 
 
@@ -157,7 +157,7 @@ Run SAP Step With Timeout
     ...                seconds, raise SapTimeoutError so the invoice is marked FAILED and SAP
     ...                is closed + reopened for the next one.
     [Arguments]    ${keyword_name}    ${invoice}    ${step_timeout}=${SAP_STEP_TIMEOUT}
-    [Timeout]    ${step_timeout}
+    [Timeout]    ${step_timeout}    SAP timeout: step "${keyword_name}" did not finish within ${step_timeout} seconds (SAP did not answer) - posting stopped.
     ${status}    ${value}=    Run Keyword And Ignore Error
     ...    Run Keyword    ${keyword_name}    ${invoice}
     IF    '${status}' == 'FAIL'

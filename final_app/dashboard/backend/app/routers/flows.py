@@ -319,7 +319,7 @@ def export_excel(
             recon_status,
             err_msgs,
             inv.miro_status or "WAITING",
-            inv.miro_doc_number or "",
+            workflow.journal_number(inv) or (workflow.duplicate_journal(inv) or ("",))[0] or inv.miro_doc_number or "",   # existing journal entry for a duplicate
             inv.plant_code or "",
             inv.company_code or "",
             round(float(inv.confidence or 0), 2),

@@ -423,6 +423,22 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
         else:
             h["po_suggestions"] = sap_pos[:5]
             notes.append(f"PO not read from the invoice and SAP shows several POs ({', '.join(sap_pos[:5])}) - enter it manually")
+    elif is_valid_po(h["po_number"]) and gr_rows and len(sap_pos) == 1 and sap_pos[0] != h["po_number"]:
+        # The PO read from the invoice does not exist in SAP (misread digits / a handwritten GRN taken as PO) while
+        # the goods receipt found for this invoice belongs to exactly one PO: that SAP PO is used - after SAP
+        # (EKKO) confirmed that the invoice's PO really is unknown. Never a made-up number.
+        try:
+            known = gw.rows("SELECT e.EBELN FROM dbo.EKKO e WHERE e.EBELN = :po" + gw.mandt("e"), po=h["po_number"])
+        except Exception:
+            known = [1]                                     # cannot confirm -> keep what is on the invoice
+        if not known:
+            old_po = h["po_number"]
+            h["po_number"] = sap_pos[0]
+            src["po_number"] = "SAP_MSEG"
+            notes.append(f"PO {old_po} (read from the invoice) does not exist in SAP - PO {sap_pos[0]} taken from SAP SQL "
+                         f"(GRN {h['grn_number']} / invoice no / line items). Please verify it.")
+            if is_subcontract_po(sap_pos[0]):               # 83 series: only EKBE is used from here on
+                return notes + enrich_subcontract(gw, h, lines, allow_grn_switch)
     all_pos = sorted(set(sap_pos) | set(h["po_numbers_printed"]) |
                      ({h["po_number"]} if is_valid_po(h["po_number"]) else set()))
     h["po_list"] = ", ".join(all_pos)

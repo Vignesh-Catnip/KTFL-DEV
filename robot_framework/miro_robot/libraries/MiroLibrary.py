@@ -21,7 +21,7 @@ from robot.api.deco import keyword, library        # noqa: E402
 
 from miro.config import load_config                # noqa: E402
 from miro.db import MiroDb                         # noqa: E402
-from miro.matching import (MiroDataError, extract_journal_number, is_subcontract, plan_hsn, plan_selection,   # noqa: E402
+from miro.matching import (MiroDataError, extract_journal_number, is_duplicate_message, is_subcontract, plan_hsn, plan_selection,   # noqa: E402
                            with_default_hsn)   # noqa: E402
 from miro.miro_screen import MiroScreen, connect_sap       # noqa: E402
 from miro.sapgui import (SapError, SapTimeoutError, SapWatchdog, dismiss_crash_dialogs, kill_sap,   # noqa: E402
@@ -411,7 +411,10 @@ class MiroLibrary:
         try:
             self.db.rollback()
             msg = str(error) + (" [failed again after 1 retry]" if str(retried).lower() in ("true", "1", "yes") else "")
-            self._finish(int(invoice["id"]), status, msg, "", "", detail)
+            dup_journal = extract_journal_number(msg) if is_duplicate_message(msg) else ""
+            if dup_journal:                                 # invoice already in SAP: keep that journal entry number
+                detail["existing_journal"] = dup_journal
+            self._finish(int(invoice["id"]), status, msg, "", "", detail, journal=dup_journal)
         except Exception as e:                          # DB down: never hide the SAP error
             logger.error(f"Could not write failure to DB: {e}")
         logger.warn(f"{invoice.get('invoice_number')}: {status} - {error}")

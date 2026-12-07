@@ -17,9 +17,9 @@ import re
 import time
 
 from .config import Config
-from .matching import (MiroDataError, MiroRow, extract_document_number, extract_journal_number, wrong_doc_type, format_sap_amount,
+from .matching import (MiroDataError, MiroRow, extract_document_number, extract_journal_number, is_timeout_message, wrong_doc_type, format_sap_amount,
                        format_sap_date, is_duplicate_message, parse_sap_number)
-from .sapgui import SapError, SapLogonError, SapSession, dismiss_crash_dialogs, get_scripting_application
+from .sapgui import SapError, SapLogonError, SapSession, SapTimeoutError, dismiss_crash_dialogs, get_scripting_application
 
 log = logging.getLogger("miro.screen")
 
@@ -263,11 +263,15 @@ class MiroScreen:
                 if self.s.exists("wnd[1]/usr/ctxtBKPF-BUKRS"):
                     return                                     # company-code popup handled elsewhere
                 self.note(f"[{stage}] popup: {ptxt}")
+                if is_timeout_message(ptxt):
+                    raise SapTimeoutError(f"SAP timeout message at '{stage}': {ptxt}")
                 if self.cfg.stop_on_duplicate_warning and is_duplicate_message(ptxt):
                     raise MiroDataError(f"SAP duplicate-invoice: {ptxt}")
                 self.s.enter(1)
                 continue
             mt, txt = self.s.status()
+            if is_timeout_message(txt):                        # stop at once - no further line-item work
+                raise SapTimeoutError(f"SAP timeout message at '{stage}': {txt}")
             if mt in ("E", "A"):
                 if is_duplicate_message(txt):
                     # "Check if invoice already entered under journal entry 2729005026 2027": the invoice IS in SAP.
@@ -812,10 +816,16 @@ class MiroScreen:
         try:
             if self.s.popup_open():
                 t = self.s.popup_text()
+                if is_timeout_message(t):
+                    raise SapTimeoutError(f"SAP timeout message: {t}")
                 if is_duplicate_message(t):
                     return t
             _, txt = self.s.status()
+            if is_timeout_message(txt):
+                raise SapTimeoutError(f"SAP timeout message: {txt}")
             return txt if is_duplicate_message(txt) else ""
+        except SapTimeoutError:
+            raise
         except Exception:
             return ""
 

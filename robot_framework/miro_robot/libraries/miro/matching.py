@@ -263,6 +263,15 @@ def is_duplicate_message(text: str) -> bool:
     return any(h in t for h in DUPLICATE_HINTS)
 
 
+TIMEOUT_HINTS = ("timeout", "time-out", "time out", "timed out", "time limit exceeded", "zeitlimit", "zeitüberschreitung")
+
+
+def is_timeout_message(text: str) -> bool:
+    """A SAP status / popup text that says the transaction timed out."""
+    t = (text or "").lower()
+    return any(h in t for h in TIMEOUT_HINTS)
+
+
 _DOC_TYPE_RE = re.compile(r"doc(?:ument)?\.?\s*typ[e]?\s+(?:is\s+)?incorrect.*?maintain\s+as\s+([A-Za-z0-9]{1,4})", re.I | re.S)
 
 

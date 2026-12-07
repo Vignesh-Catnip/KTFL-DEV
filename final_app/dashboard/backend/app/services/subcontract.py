@@ -146,18 +146,26 @@ def enrich_subcontract(gw, h: dict, lines: list[dict], allow_grn_switch: bool = 
         h["sap_snapshot"] = snap
         return [msg]
     h["po_in_sap"] = bool(rows)
-    if not grn and rows and allow_grn_switch:                    # GRN not on the invoice -> find it from PO + invoice lines
-        grn, cands = find_grn(rows, h, lines)
-        if grn:
-            h["grn_number"], src["grn_number"] = grn, "SAP_EKBE"
-            snap["grn"] = grn
-            notes.append(f"GRN {grn} was NOT read from the invoice - taken from SAP SQL (EKBE: PO {po} / invoice no / "
+    gr_docs = {clean(r.get("BELNR")) for r in rows
+               if clean(r.get("BEWTP")).upper() == "E" and clean(r.get("BWART")) == "101"}
+    ten = bool(re.fullmatch(r"\d{10}", grn))
+    if rows and allow_grn_switch and (not grn or not ten or grn not in gr_docs):
+        # GRN missing / not exactly 10 digits (a partly read stamp) / not a goods receipt of this PO:
+        # find it in EKBE from PO + invoice no + line items. Used only when it is one clear fit AND has 10 digits.
+        why = ("not read from the invoice" if not grn else
+               f"read as '{grn}' - not a 10-digit number" if not ten else
+               f"'{grn}' is not a goods receipt of PO {po} in EKBE")
+        found, cands = find_grn(rows, h, lines)
+        if found and re.fullmatch(r"\d{10}", found):
+            h["grn_number"], src["grn_number"] = found, "SAP_EKBE"
+            snap["grn"], grn = found, found
+            notes.append(f"GRN {found}: the GRN was {why} - taken from SAP SQL (EKBE: PO {po} / invoice no / "
                          f"line items). Please verify it.")
         elif cands:
             h["grn_ambiguous"] = cands
-            notes.append(f"GRN not on the invoice; several EKBE goods receipts fit: {', '.join(cands)}")
+            notes.append(f"GRN {why}; several EKBE goods receipts fit: {', '.join(cands)}")
         else:
-            notes.append(f"GRN not on the invoice and no EKBE goods receipt of PO {po} fits the invoice lines")
+            notes.append(f"GRN {why} and no EKBE goods receipt of PO {po} fits the invoice lines")
     gr = [r for r in rows if clean(r.get("BELNR")) == grn and clean(r.get("BEWTP")).upper() == "E"
           and clean(r.get("BWART")) == "101"]
     h["grn_in_sap"] = bool(gr)
