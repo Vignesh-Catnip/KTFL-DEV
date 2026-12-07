@@ -178,3 +178,55 @@ SAP RECOVERY ok on attempt 1 after 7s (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
   > Command field: /n
   > Press Enter
   > Command field: /nMIRO
+  > Press Enter
+  > Press Enter (popup)
+  > Type INVFO-BLDAT = 08.08.2026
+  > Type INVFO-XBLNR = TE/26-27/1829
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 8300004028
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2021
+  > Type INVFO-SECCO = 2021
+  > Type INVFO-SGTXT = TESLA_4DU_ROTOR_SHAFT_PRETURNING_1720
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Press button DESELECT_ALL
+  > Tick item row 75
+  > Press Enter
+  > Press button REFRESH
+  > Reading MIRO item table (all rows, Reference Document column)
+Refresh: rows [75] kept, other rows removed -> now rows [1]
+Selected 1 row(s) [1] for GRN 5000346396 = 6,600.00 (invoice taxable 6,600.00); other GRNs left unselected: ['5000121127', '5000137443', '5000139360', '5000140136', '5000142023', '5000142348', '5000142974', '5000144589', '5000145500', '5000145656', '5000146314', '5000148206', '5000148833', '5000150001', '5000152290', '5000152451', '5000153736', '5000155694', '5000164476', '5000165529', '5000165550', '5000166659', '5000167395', '5000168123', '5000169863', '5000169985', '5000170444', '5000171767', '5000172465', '5000174055', '5000175240', '5000176316', '5000176480', '5000179193', '5000181625', '5000182788', '5000184928', '5000186579', '5000201835', '5000203448', '5000204575', '5000205601', '5000209091', '5000209988', '5000210886', '5000221675', '5000252349', '5000302230', '5000337916', '5000341473', '5000343836', '5000344081', '5000344104', '5000358332']
+  > Reading MIRO item table (all rows, Reference Document column)
+Subcontract invoice: HSN must be 998898 (invoice HSN ignored)
+HSN row 1: SAP '73261990' -> DB 998898 (only HSN on invoice) - will change
+  > Row 1: HSN '73261990' -> 998898
+  > Press Enter
+  > Press Enter (popup)
+  > Press Enter (popup)
+  > Press Enter (popup)
+  > Press Enter (popup)
+  > Reading MIRO item table (all rows, Reference Document column)
+TE/26-27/1829: first try failed (SAP: HSN not taken by SAP for rows [1]: {0: '73261990'}) -> retrying once
+  > Command field: /n
+  > Press Enter
+=== RETRY 1/1: invoice TE/26-27/1829 ===
+[ WARN ] TE/26-27/1829: FAILED - SAP element not found: wnd[0]/tbar[0]/okcd
+TE/26-27/1829 -> FAILED (after retry)
+[ WARN ] SAP RECOVERY started (after error: SAP element not found: wnd[0]/tbar[0]/okcd)
+SAP RECOVERY ok on attempt 1 after 9s (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+=== Invoice 26-27/0375 | PO 8300008705 | GRN 5000346410 | total 68169.78 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Press Enter (popup)
+[ WARN ] SAP RECOVERY started (timeout on invoice 26-27/0375: SAP element not found: wnd[1])
