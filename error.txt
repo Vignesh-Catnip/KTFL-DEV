@@ -1,55 +1,33 @@
-"5000298627.pdf"
-"IMG_20261030_144956.jpg"
-"IMG_20261030_144951.jpg"
-"Adobe Scan 02 Nov 2026 (8).pdf"
-
-
-
+[ ERROR ] Error in file 'C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\tasks\miro_posting.robot' on line 22: Importing library 'C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\libraries\MiroLibrary.py' failed: SyntaxError: invalid syntax (MiroLibrary.py, line 209)
+Traceback (most recent call last):
+  None
+PYTHONPATH:
+  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\libraries
+  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot
+  C:\Program Files\Python312\python312.zip
+  C:\Program Files\Python312\DLLs
+  C:\Program Files\Python312\Lib
+  C:\Program Files\Python312
+  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\venv
+  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\venv\Lib\site-packages
+  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\venv\Lib\site-packages\win32
+  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\venv\Lib\site-packages\win32\lib
+  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend\venv\Lib\site-packages\pythonwin
 ========================================================================================================================
 Miro Posting :: KTFL - MIRO invoice entry robot                                                                         
 ========================================================================================================================
-MIRO mode: POST | company code 2000 | source status MATCHED | SAP backend gui
-Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | step delay: 1.0s
-[ WARN ] MIRO_MODE=POST - invoices WILL be posted in SAP
-Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_INVOICE_ID is set: process only that one in... 2 invoice(s) with status MATCHED waiting for MIRO
-SAP session ready (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
-=== Invoice TE/26-27/1829 | PO 8300004028 | GRN 5000346396 | total 7788.0 ===
-  > Command field: /n
-  > Press Enter
-  > Command field: /nMIRO
-  > Press Enter
-  > Press Enter (popup)
-TE/26-27/1829: first try failed (TECH: Setting 'Timeout' accepts only one value, got 2.) -> no retry for this kind of error
-[ WARN ] TE/26-27/1829: FAILED - Setting 'Timeout' accepts only one value, got 2.
-  > Command field: /n
-  > Press Enter
-TE/26-27/1829 -> FAILED
-[ WARN ] SAP RECOVERY started (after error: Setting 'Timeout' accepts only one value, got 2.)
-SAP RECOVERY ok on attempt 1 after 7s (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
-=== Invoice 26-27/0375 | PO 8300008705 | GRN 5000346410 | total 68169.78 ===
-  > Command field: /n
-  > Press Enter
-  > Command field: /nMIRO
-  > Press Enter
-  > Press Enter (popup)
-26-27/0375: first try failed (TECH: Setting 'Timeout' accepts only one value, got 2.) -> no retry for this kind of error
-[ WARN ] 26-27/0375: FAILED - Setting 'Timeout' accepts only one value, got 2.
-  > Command field: /n
-  > Press Enter
-26-27/0375 -> FAILED
-[ WARN ] SAP RECOVERY started (after error: Setting 'Timeout' accepts only one value, got 2.)
-[ WARN ] SAP recovery attempt 1 failed: (-2147023170, 'The remote procedure call failed.', None, None)
-[ WARN ] SAP RECOVERY: ending SAP Logon / SAP GUI completely and starting SAP again
-[ WARN ] some SAP processes are still running after the kill
-SAP RECOVERY ok on attempt 2 after 79s (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
-| PASS |
+Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_INVOICE_ID is set: process only that one in... | FAIL |
+Parent suite setup failed:
+No keyword with name 'Initialize MIRO Robot' found.
 ------------------------------------------------------------------------------------------------------------------------
-  > Command field: /n
-  > Press Enter
-MIRO run finished: CHECKED 0 | PARKED 0 | POSTED 0 | REVIEW 0 | FAILED 2 | UNKNOWN 0 | SKIPPED 0 | SAP_RECOVERED 2
-Miro Posting :: KTFL - MIRO invoice entry robot                                                                 | PASS |
-1 task, 1 passed, 0 failed
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                 | FAIL |
+Suite setup failed:
+No keyword with name 'Initialize MIRO Robot' found.
+
+Also suite teardown failed:
+No keyword with name 'Close Connections' found.
+
+1 task, 0 passed, 1 failed
 ========================================================================================================================
-Output:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_224125\output.xml
-Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_224125\log.html
-Report:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_224125\report.html
+Output:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_235543\output.xml
+Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_235543\log.html
