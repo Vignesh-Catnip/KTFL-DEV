@@ -3,14 +3,14 @@
 APP_ENV=production
 
 # ---- Application database (same PostgreSQL the extractor + MIRO robot use) ----
-DATABASE_URL=
+DATABASE_URL=postgresql+psycopg://appuser:appuser123@10.7.11.22:5432/miro_invoice
 
 # ---- SAP data lake (SQL Server, read-only) ----
 SAP_ENABLED=true
-SAP_SERVER=
-SAP_DATABASE=
+SAP_SERVER=ktfldlsqldb.kalyanicorp.com
+SAP_DATABASE=BRONZE_DB
 SAP_USER=automation_reader
-SAP_PASSWORD=
+SAP_PASSWORD=Qwerty_12345
 # "ODBC Driver 17 for SQL Server" (recommended) or "SQL Server" (legacy Windows driver)
 SAP_DRIVER=SQL Server            # legacy driver is what is installed on the office PC; use "ODBC Driver 17 for SQL Server" if you have it
 SAP_CLIENT=150
@@ -71,18 +71,19 @@ PLANT_NAMES={}
 SAP_HSN_COLUMNS=                     # example: MSEG.J_1BNBM  (NCM code = J_1BNBM)
 
 # ---- MIRO robot (Robot Framework + SAP GUI) started by the dashboard -----------------------------
-ROBOT_ENABLED=True
+ROBOT_ENABLED=true
 ROBOT_DIR=C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot
 ROBOT_PYTHON=                       # python of the robot venv (empty = same python as the dashboard)
 ROBOT_TASK=tasks/miro_posting.robot
-ROBOT_MODE=POST    # CHECK (dry run) / PARK / POST ; empty = MIRO_MODE of the robot's own .env
-ROBOT_AUTO_RUN=true                # matched invoices go to the robot automatically
+ROBOT_MODE=POST         # CHECK (dry run) / PARK / POST ; empty = MIRO_MODE of the robot's own .env
+ROBOT_AUTO_RUN=true                 # matched invoices go to the robot automatically
 ROBOT_AUTO_DELAY_SECONDS=40         # wait this long after the last new matched invoice, then start
 ROBOT_TIMEOUT_MINUTES=120
 ROBOT_LOG_DIR=./data/robot_runs
 
-ROBOT_STALL_MINUTES=5
 GRN_CUTOFF_DATE=2026-09-09
+
+ROBOT_STALL_MINUTES=5
 # ---- Subcontract invoices (PO series 83) ----
 # HSN used for every 83-series invoice, whatever the invoice itself prints
 SUBCONTRACT_DEFAULT_HSN=998898
