@@ -410,7 +410,10 @@ class MiroLibrary:
                   "sap_log": self.miro.log if self.miro else []}
         try:
             self.db.rollback()
-            msg = str(error) + (" [failed again after 1 retry]" if str(retried).lower() in ("true", "1", "yes") else "")
+            raw = str(error)
+            if raw.lower().startswith("keyword timeout"):      # Robot Framework's own step timeout -> say it clearly on the dashboard
+                raw = (f"SAP timeout: a SAP step did not answer in time - posting stopped ({raw.rstrip('.')})")
+            msg = raw + (" [failed again after 1 retry]" if str(retried).lower() in ("true", "1", "yes") else "")
             dup_journal = extract_journal_number(msg) if is_duplicate_message(msg) else ""
             if dup_journal:                                 # invoice already in SAP: keep that journal entry number
                 detail["existing_journal"] = dup_journal
