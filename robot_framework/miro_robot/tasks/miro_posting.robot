@@ -157,7 +157,7 @@ Run SAP Step With Timeout
     ...                seconds, raise SapTimeoutError so the invoice is marked FAILED and SAP
     ...                is closed + reopened for the next one.
     [Arguments]    ${keyword_name}    ${invoice}    ${step_timeout}=${SAP_STEP_TIMEOUT}
-    [Timeout]    ${step_timeout}    SAP timeout: step "${keyword_name}" did not finish within ${step_timeout} seconds (SAP did not answer) - posting stopped.
+    [Timeout]    ${step_timeout}
     ${status}    ${value}=    Run Keyword And Ignore Error
     ...    Run Keyword    ${keyword_name}    ${invoice}
     IF    '${status}' == 'FAIL'
