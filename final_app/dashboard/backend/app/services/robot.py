@@ -357,6 +357,7 @@ def _execute(run_id: int, by: str | None, requeue_invoice_id: int | None = None)
         workflow.sweep()
     except Exception:
         log.exception("folder sweep after the robot run failed")
+    log.info("robot run %s ended: %s exit=%s summary=%s error=%s log=%s", run_id, status_, code, run.summary, error, log_file)
     _note_outcome(status_, run.summary or {}, requeue_invoice_id)
     with _lock:
         again, _rerun, _running_id = _rerun, False, None
@@ -418,7 +419,7 @@ def _loop() -> None:
                         waiting = pending_count(db)
                     if waiting > 0:
                         log.info("Periodic check: %d matched invoice(s) waiting — starting robot", waiting)
-                        trigger("AUTO", "AUTO_PERIODIC")
+                        log.info("periodic robot start: %s", trigger("AUTO", "AUTO_PERIODIC"))
                     else:
                         log.debug("Periodic check: no matched invoices waiting")
                 except Exception:

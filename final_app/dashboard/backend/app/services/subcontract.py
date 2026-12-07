@@ -151,7 +151,8 @@ def enrich_subcontract(gw, h: dict, lines: list[dict], allow_grn_switch: bool = 
         if grn:
             h["grn_number"], src["grn_number"] = grn, "SAP_EKBE"
             snap["grn"] = grn
-            notes.append(f"grn_number <- SAP_EKBE (PO {po} + invoice no / line amounts): {grn}")
+            notes.append(f"GRN {grn} was NOT read from the invoice - taken from SAP SQL (EKBE: PO {po} / invoice no / "
+                         f"line items). Please verify it.")
         elif cands:
             h["grn_ambiguous"] = cands
             notes.append(f"GRN not on the invoice; several EKBE goods receipts fit: {', '.join(cands)}")

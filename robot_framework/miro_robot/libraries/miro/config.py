@@ -79,7 +79,7 @@ class Config:
     source_status: str = "MATCHED"        # invoices.status value that means "ready for MIRO"
     max_attempts: int = 3                 # FAILED invoices are retried up to this many times
     batch_limit: int = 200                # max invoices per run
-    retry_on_failure: int = 1             # an invoice that fails with a SAP / technical error is tried once more at once (0 = off)
+    retry_on_failure: int = 0             # retry only when MIRO_RETRY_ON_FAILURE=1 is set in .env (default: no retry); never after a failed post
 
     # ---- SAP GUI -------------------------------------------------------------------------
     sap_backend: str = "gui"              # "gui" = real SAP GUI scripting, "fake" = simulator (tests)

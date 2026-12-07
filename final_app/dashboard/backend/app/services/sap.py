@@ -371,8 +371,11 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
         new_grn, gr_rows = resolved
         h["grn_in_sap"] = True
         if new_grn != grn:
-            notes.append(f"GRN {grn or '(not read)'} (stamp) -> {new_grn} taken from SAP "
-                         f"(invoice {inv_no} / PO {po_now or '?'})")
+            notes.append(f"GRN {new_grn} was NOT read from the invoice - taken from SAP SQL (PO {po_now or '?'} / "
+                         f"invoice no {inv_no or '?'} / line items). Please verify it."
+                         if not grn else
+                         f"GRN {grn} (stamp) -> {new_grn} taken from SAP SQL (invoice {inv_no} / PO {po_now or '?'}). "
+                         f"Please verify it.")
             h["grn_number"] = new_grn
             src["grn_number"] = "SAP_MSEG"
     else:
@@ -410,9 +413,16 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
     # all POs this invoice touches in SAP -> multiple POs = red flag
     sap_pos = sorted({clean(r["EBELN"]) for r in (gr_rows + inv_rows) if clean(r["EBELN"])})
     if not is_valid_po(h["po_number"]) and sap_pos:
-        h["po_number"] = sap_pos[0]
-        src["po_number"] = "SAP_MSEG"
-        notes.append(f"po_number <- SAP_MSEG: {sap_pos[0]}")
+        if len(sap_pos) == 1:
+            # PO not readable on the invoice: taken from the SQL data lake via GRN / invoice no / line items.
+            # The person is told clearly where it came from (note + source tag) and can still overwrite it.
+            h["po_number"] = sap_pos[0]
+            src["po_number"] = "SAP_MSEG"
+            notes.append(f"PO {sap_pos[0]} was NOT read from the invoice - taken from SAP SQL (GRN / invoice no / "
+                         f"line items). Please verify it.")
+        else:
+            h["po_suggestions"] = sap_pos[:5]
+            notes.append(f"PO not read from the invoice and SAP shows several POs ({', '.join(sap_pos[:5])}) - enter it manually")
     all_pos = sorted(set(sap_pos) | set(h["po_numbers_printed"]) |
                      ({h["po_number"]} if is_valid_po(h["po_number"]) else set()))
     h["po_list"] = ", ".join(all_pos)

@@ -153,7 +153,10 @@ def validate(h: dict, lines: list[dict]) -> dict:
                          "po_number", _po))
     elif not is_valid_po(_po):
         iss.append(issue("MISSING_PO", BLOCK, "MISSING",
-                         "PO number is missing" if not _po
+                         ("PO number could not be read from the invoice (unclear scan?) - type the PO manually and press "
+                          "Confirm PO. It is never filled automatically."
+                          + (f" SAP shows {', '.join(h['po_suggestions'])} for this GRN / invoice no (hint only)."
+                             if h.get("po_suggestions") else "")) if not _po
                          else f"PO '{_po}' is not a valid 10-digit number", "po_number", _po))
     if not h.get("grn_number") and h.get("grn_ambiguous"):
         iss.append(issue("GRN_AMBIGUOUS", RECON, "MISSING",

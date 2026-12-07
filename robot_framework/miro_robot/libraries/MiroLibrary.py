@@ -74,6 +74,7 @@ class MiroLibrary:
         self.sap = None
         self.miro: MiroScreen | None = None
         self._error_kind = ""
+        self._no_retry = False
         self._sap_timeout = False
         self._plan = None
         self._run_stats = {"CHECKED": 0, "PARKED": 0, "POSTED": 0, "REVIEW": 0,
@@ -166,6 +167,7 @@ class MiroLibrary:
     @keyword("Claim Invoice")
     def claim(self, invoice):
         self._error_kind = ""
+        self._no_retry = False
         self._sap_timeout = False
         self._plan = None
         self._unplanned = 0.0
@@ -222,7 +224,10 @@ class MiroLibrary:
     def select_grn_lines(self, invoice):
         """Reads the MIRO item table, keeps only rows whose Reference Document = GRN number,
         checks them against the invoice from the DB, then ticks exactly those rows."""
-        rows = self.miro.read_rows()
+        dup = self.miro.already_entered_message()
+        if dup:                                                 # journal already in SAP -> no line items are read
+            raise MiroDataError(f"SAP duplicate-invoice: {dup}")
+        rows = self.miro.read_rows(grn=str(invoice.get("grn_number") or ""))   # fast: heavy columns only for GRN rows
         # GRN value may differ from the invoice taxable value by freight etc. that is later
         # booked as unplanned delivery costs -> allow that much difference here
         plan = plan_selection(rows, invoice, self.cfg.amount_tolerance + self.cfg.max_unplanned_cost)
@@ -253,7 +258,7 @@ class MiroLibrary:
         sub = is_subcontract(invoice)
         if (not self.cfg.check_hsn and not sub) or not self._plan:
             return
-        rows = {r.index: r for r in self.miro.read_rows()}
+        rows = {r.index: r for r in self.miro.read_rows(only={r.index for r in self._plan.rows})}
         selected = [rows[r.index] for r in self._plan.rows if r.index in rows]
         if sub:                                                    # PO series 83: every row must carry the default HSN
             hsn = self.cfg.subcontract_default_hsn
@@ -329,6 +334,7 @@ class MiroLibrary:
             raise
         except (SapError, MiroDataError):
             self._error_kind = "SAP"                   # SAP explicitly refused -> nothing saved
+            self._no_retry = True                      # a failure while posting / parking is never retried
             raise
         status = "PARKED" if self.cfg.mode == "PARK" else "POSTED"
         if not doc:
@@ -358,7 +364,8 @@ class MiroLibrary:
         Never for a data problem (a second try gives the same answer) and never for an error while saving
         (the document may already exist in SAP - a second try could post it twice)."""
         kind = self._error_kind or "TECH"
-        ok = self.cfg.retry_on_failure > 0 and kind in ("SAP", "TECH")
+        ok = (self.cfg.retry_on_failure > 0 and kind in ("SAP", "TECH")      # retry only when MIRO_RETRY_ON_FAILURE>0 in .env
+              and not getattr(self, "_no_retry", False))                     # ... and never after a failed post / park
         if ok and (self._sap_timeout or self.sap is None or not self.sap.is_responding()):
             # SAP did not answer: close it, open a fresh session, make sure it works - and only retry when the
             # invoice is still ours and nothing was saved (never blindly repeat a posting).

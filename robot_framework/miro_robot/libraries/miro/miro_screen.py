@@ -735,9 +735,14 @@ class MiroScreen:
         except Exception:
             return [self._cell(self._table(), r, col) for r in range(n)]       # old cell-by-cell fallback
 
-    def read_rows(self) -> list[MiroRow]:
+    def read_rows(self, grn: str = "", only: "set[int] | None" = None) -> list[MiroRow]:
+        """Read the MIRO item table.
+        grn  : fast mode for 500+ row tables - the PO / Reference Document columns are read for EVERY row, the
+               heavy columns (amount, qty, text, HSN) only for rows whose Reference Document == grn.
+        only : read just these row indexes (e.g. the selected rows when the HSN is checked) - windows without
+               such a row are not even scrolled to."""
         table, _ = self._scroll_to(0)
-        self.s._show(table, "Reading MIRO item table (all rows, Reference Document column)")
+        self.s._show(table, "Reading MIRO item table (Reference Document column)")
         cols = self._columns(table)
         c = self.cfg
         i_ref = self._col(cols, c.col_ref_doc, "REFERENCE DOC", "REF. DOC", "REF.DOC")
@@ -747,34 +752,50 @@ class MiroScreen:
         i_qty = self._col(cols, c.col_quantity, "QUANTITY", required=False)
         i_txt = self._col(cols, c.col_item_text, "SHORT TEXT", required=False)
         i_hsn = self._col(cols, c.col_hsn, "HSN", required=False)
+        want = str(grn or "").strip().lstrip("0")
 
         total = int(table.RowCount)
         visible = max(1, int(table.VisibleRowCount))
         rows: dict[int, MiroRow] = {}
         start = 0
         while start < total:
+            if only is not None and not any(start <= i < start + visible for i in only):
+                start += visible
+                continue
             table, pos = self._scroll_to(start)
             n = min(visible, total - pos)
             # column by column: a column that is scrolled away horizontally is brought into view ONCE per window
             # (reading cell by cell scrolled for every cell - far too slow for 500 rows)
-            col_vals = {name: self._read_col(table, ci, n) for name, ci in
-                        (("po", i_po), ("po_item", i_item), ("ref_doc", i_ref), ("amount", i_amt),
-                         ("quantity", i_qty), ("text", i_txt), ("hsn", i_hsn))}
+            refs = self._read_col(table, i_ref, n)
+            pos_col = self._read_col(table, i_po, n)
+            if want:
+                hit = [r for r in range(n) if str(refs[r] or "").strip().lstrip("0") == want]
+                blank = [""] * n
+                if hit:
+                    heavy = {name: self._read_col(table, ci, n) for name, ci in
+                             (("po_item", i_item), ("amount", i_amt), ("quantity", i_qty),
+                              ("text", i_txt), ("hsn", i_hsn))}
+                else:
+                    heavy = {k: blank for k in ("po_item", "amount", "quantity", "text", "hsn")}
+            else:
+                heavy = {name: self._read_col(table, ci, n) for name, ci in
+                         (("po_item", i_item), ("amount", i_amt), ("quantity", i_qty),
+                          ("text", i_txt), ("hsn", i_hsn))}
             table = self._table()
             self.s._show(None, f"Reading item rows {min(pos + n, total)}/{total}")      # heartbeat: the dashboard's stall watchdog sees output
             for r in range(n):
                 idx = pos + r
-                if idx in rows:
+                if idx in rows or (only is not None and idx not in only):
                     continue
                 row = MiroRow(
                     index=idx,
-                    po=col_vals["po"][r],
-                    po_item=col_vals["po_item"][r],
-                    ref_doc=col_vals["ref_doc"][r],
-                    amount=parse_sap_number(col_vals["amount"][r], c.sap_decimal_sep),
-                    quantity=parse_sap_number(col_vals["quantity"][r], c.sap_decimal_sep),
-                    text=col_vals["text"][r],
-                    hsn=col_vals["hsn"][r])
+                    po=pos_col[r],
+                    po_item=heavy["po_item"][r],
+                    ref_doc=refs[r],
+                    amount=parse_sap_number(heavy["amount"][r], c.sap_decimal_sep),
+                    quantity=parse_sap_number(heavy["quantity"][r], c.sap_decimal_sep),
+                    text=heavy["text"][r],
+                    hsn=heavy["hsn"][r])
                 if row.po or row.ref_doc or row.amount:
                     rows[idx] = row
             start = pos + visible
@@ -783,6 +804,20 @@ class MiroScreen:
         self.note(f"MIRO item table: {len(out)} rows, GRNs: "
                   f"{sorted({r.ref_doc for r in out if r.ref_doc})}")
         return out
+
+    def already_entered_message(self) -> str:
+        """Text of a 'invoice already entered / duplicate' message that SAP is showing right now (status bar or
+        popup) - '' when there is none. Nothing is pressed. Used to skip the line-item work for an invoice that
+        is already in SAP."""
+        try:
+            if self.s.popup_open():
+                t = self.s.popup_text()
+                if is_duplicate_message(t):
+                    return t
+            _, txt = self.s.status()
+            return txt if is_duplicate_message(txt) else ""
+        except Exception:
+            return ""
 
     def select_rows(self, indexes: list[int]) -> None:
         if not self.s.press_name("DESELECT_ALL", required=False):
