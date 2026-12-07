@@ -25,7 +25,7 @@ from sqlalchemy.engine import URL, Engine
 from ..config import Settings, get_settings
 from .linematch import compare_lines
 from .subcontract import enrich_subcontract
-from .textutil import (clean, fmt_sap_date, is_subcontract_po, is_valid_po, json_safe, norm_hsn, norm_key,
+from .textutil import (clean, fmt_sap_date, is_processable_po, is_subcontract_po, is_valid_po, json_safe, norm_hsn, norm_key,
                        strip_zeros, to_float)
 
 log = logging.getLogger("clearmatch.sap")
@@ -423,7 +423,8 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
         else:
             h["po_suggestions"] = sap_pos[:5]
             notes.append(f"PO not read from the invoice and SAP shows several POs ({', '.join(sap_pos[:5])}) - enter it manually")
-    elif is_valid_po(h["po_number"]) and gr_rows and len(sap_pos) == 1 and sap_pos[0] != h["po_number"]:
+    elif is_valid_po(h["po_number"]) and (gr_rows or inv_rows) and h["po_number"] not in sap_pos \
+            and len([p for p in sap_pos if is_processable_po(p)]) == 1:
         # The PO read from the invoice does not exist in SAP (misread digits / a handwritten GRN taken as PO) while
         # the goods receipt found for this invoice belongs to exactly one PO: that SAP PO is used - after SAP
         # (EKKO) confirmed that the invoice's PO really is unknown. Never a made-up number.
@@ -432,12 +433,12 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
         except Exception:
             known = [1]                                     # cannot confirm -> keep what is on the invoice
         if not known:
-            old_po = h["po_number"]
-            h["po_number"] = sap_pos[0]
+            old_po, new_po = h["po_number"], [p for p in sap_pos if is_processable_po(p)][0]
+            h["po_number"] = new_po
             src["po_number"] = "SAP_MSEG"
-            notes.append(f"PO {old_po} (read from the invoice) does not exist in SAP - PO {sap_pos[0]} taken from SAP SQL "
-                         f"(GRN {h['grn_number']} / invoice no / line items). Please verify it.")
-            if is_subcontract_po(sap_pos[0]):               # 83 series: only EKBE is used from here on
+            notes.append(f"PO {old_po} (read from the invoice) does not exist in SAP - PO {new_po} taken from SAP SQL "
+                         f"(GRN {h['grn_number'] or '-'} / invoice no / line items). Please verify it.")
+            if is_subcontract_po(new_po):               # 83 series: only EKBE is used from here on
                 return notes + enrich_subcontract(gw, h, lines, allow_grn_switch)
     all_pos = sorted(set(sap_pos) | set(h["po_numbers_printed"]) |
                      ({h["po_number"]} if is_valid_po(h["po_number"]) else set()))
