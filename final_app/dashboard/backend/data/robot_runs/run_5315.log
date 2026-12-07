@@ -1,0 +1,162 @@
+========================================================================================================================
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                         
+========================================================================================================================
+MIRO mode: CHECK | company code 2000 | source status MATCHED | SAP backend gui
+Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | step delay: 1.5s
+Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_INVOICE_ID is set: process only that one in... 4 invoice(s) with status MATCHED waiting for MIRO
+SAP session ready (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+=== Invoice BM/26-27/0640 | PO 5100002047 | GRN 5000298627 | total 266078.0 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Press Enter (popup)
+  > Type INVFO-BLDAT = 10.06.2026
+  > Type INVFO-XBLNR = BM/26-27/0640
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 5100002047
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2002
+  > Type INVFO-SECCO = 2002
+  > Type INVFO-SGTXT = DIN 1.2714 - 320 X 90 X 60
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Press button DESELECT_ALL
+  > Tick item row 1
+  > Tick item row 2
+  > Tick item row 3
+  > Tick item row 4
+  > Tick item row 5
+  > Tick item row 6
+  > Tick item row 7
+  > Tick item row 8
+  > Tick item row 9
+  > Tick item row 10
+  > Tick item row 11
+  > Tick item row 12
+  > Press Enter
+  > Press button REFRESH
+  > Reading MIRO item table (all rows, Reference Document column)
+Refresh: rows [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] kept, other rows removed -> now rows [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+Selected 12 row(s) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] for GRN 5000298627 = 225,084.00 (invoice taxable 225,490.00)
+  > Reading MIRO item table (all rows, Reference Document column)
+HSN row 1: 72284000 OK (only HSN on invoice)
+HSN row 2: 72284000 OK (only HSN on invoice)
+HSN row 3: 72284000 OK (only HSN on invoice)
+HSN row 4: 72284000 OK (only HSN on invoice)
+HSN row 5: 72284000 OK (only HSN on invoice)
+HSN row 6: 72284000 OK (only HSN on invoice)
+HSN row 7: 72284000 OK (only HSN on invoice)
+HSN row 8: 72284000 OK (only HSN on invoice)
+HSN row 9: 72284000 OK (only HSN on invoice)
+HSN row 10: 72284000 OK (only HSN on invoice)
+HSN row 11: 72284000 OK (only HSN on invoice)
+HSN row 12: 72284000 OK (only HSN on invoice)
+  > Press button RM08M-HEADER_COLLAPSE
+  > Open tab Basic data
+  > Type INVFO-WRBTR = 266078.00
+  > Press Enter
+  > Open tab Basic data
+Balance after amount: 478.86
+  > Balance 478.86 not zero -> Details tab, Unpl. Del. Csts
+  > Open tab Details
+  > Type INVFO-BLART = X1
+  > Type INVFO-BEZNK = 478.86
+  > Press Enter
+Doc. Type set: X1 Invoice - R'gaon R1
+Unpl. Del. Csts 478.86 entered - balance 0
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+Withholding tax tab open
+Withholding tax lines: [0] 194Q- TDS on Purchase of Goods = 'J0', [1] ? = '', [2] ? = '', [3] ? = '', [4] ? = '', [5] ? = ''
+  > Press Simulate
+  > Press Cancel (F12) (popup)
+Simulate OK - Simulate Document in INR (Document currency) | Debit | 266,078.00 | Credit | 266,078.00 | Bal. | 0.00
+  > Command field: /n
+  > Press Enter
+BM/26-27/0640 -> CHECKED
+=== Invoice 26-27/TX0941 | PO 8300005096 | GRN 5000342189 | total 47861.6 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 03.08.2026
+  > Type INVFO-XBLNR = 26-27/TX0941
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 8300005096
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+26-27/TX0941: first try failed (TECH: Keyword timeout 1 minute exceeded.) -> retrying once
+  > Command field: /n
+  > Press Enter
+=== RETRY 1/1: invoice 26-27/TX0941 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 03.08.2026
+  > Type INVFO-XBLNR = 26-27/TX0941
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 8300005096
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+[ WARN ] _text_from_grn_row: (-2147417851, 'The server threw an exception.', None, None)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+[ WARN ] 26-27/TX0941: FAILED - AttributeError: Property 'FindByName.Selected' can not be set.
+26-27/TX0941 -> FAILED (after retry)
+[ WARN ] SAP RECOVERY started (after error: AttributeError: Property 'FindByName.Selected' can not be set.)
+SAP RECOVERY ok on attempt 1 after 7s (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+=== Invoice TE/26-27/1829 | PO 8300004028 | GRN 5000346396 | total 7788.0 ===
+  > Command field: /n
+  > Press Enter
+[ WARN ] SAP RECOVERY started (timeout on invoice TE/26-27/1829: SAP element not found: wnd[0]/tbar[0]/okcd)
+SAP RECOVERY ok on attempt 1 after 7s (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+[ WARN ] TE/26-27/1829: MIRO status is '' after the SAP timeout - not retrying
+TE/26-27/1829: first try failed (SAP: SAP element not found: wnd[0]/tbar[0]/okcd) -> no retry for this kind of error
+[ WARN ] TE/26-27/1829: FAILED - SAP element not found: wnd[0]/tbar[0]/okcd
+  > Command field: /n
+  > Press Enter
+TE/26-27/1829 -> FAILED
+=== Invoice 26-27/0375 | PO 8300008705 | GRN 5000346410 | total 68169.78 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Press Enter (popup)
+  > Type INVFO-BLDAT = 08.08.2026
+  > Type INVFO-XBLNR = 26-27/0375
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 8300008705
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Press Enter
+26-27/0375: first try failed (DATA: SAP duplicate-invoice: Check if invoice already entered under journal entry 2728005662 2027) -> no retry for this kind of error
+[ WARN ] 26-27/0375: REVIEW - SAP duplicate-invoice: Check if invoice already entered under journal entry 2728005662 2027
+  > Command field: /n
+  > Press Enter
+26-27/0375 -> REVIEW
+| PASS |
+------------------------------------------------------------------------------------------------------------------------
+  > Command field: /n
+  > Press Enter
+MIRO run finished: CHECKED 1 | PARKED 0 | POSTED 0 | REVIEW 1 | FAILED 2 | UNKNOWN 0 | SKIPPED 0 | SAP_RECOVERED 2
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                 | PASS |
+1 task, 1 passed, 0 failed
+========================================================================================================================
+Output:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_173849\output.xml
+Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_173849\log.html
+Report:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_173849\report.html

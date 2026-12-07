@@ -1975,3 +1975,846 @@
 2026-12-07 15:33:41,998 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
 2026-12-07 15:33:56,756 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
 2026-12-07 15:34:11,802 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:34:28,609 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:34:33,308 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:34:41,816 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:34:56,775 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:35:12,117 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:35:16,473 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:35:18,882 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:35:23,307 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:35:33,602 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:35:38,171 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:35:58,947 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:36:08,524 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:36:23,471 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:36:33,858 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:36:38,492 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:37:32,547 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:37:33,881 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:38:32,457 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:38:33,904 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:38:52,245 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:38:53,125 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:39:08,465 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:39:23,486 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:39:33,947 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:39:39,116 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:39:53,494 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:40:08,161 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:40:23,502 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:40:34,180 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:40:45,662 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:40:53,531 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:41:08,530 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:41:32,090 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:41:35,137 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:41:38,163 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:41:53,206 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:42:08,518 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:42:23,271 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:42:35,209 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:42:38,187 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:42:53,217 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:43:08,167 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:43:23,138 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:43:35,234 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:43:38,275 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:43:53,189 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:43:58,394 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:44:05,352 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:44:19,100 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:44:29,068 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:44:29,365 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:44:35,258 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:44:44,017 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:44:59,002 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:45:14,011 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:45:29,001 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:45:35,308 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:45:35,388 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:45:47,805 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:45:55,286 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:46:03,444 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:46:18,367 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:46:33,757 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:46:35,404 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:46:48,430 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:47:03,633 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:47:18,517 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:47:33,567 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:47:35,532 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:47:48,514 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:48:32,621 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:48:35,560 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:49:00,941 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:49:03,538 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:49:18,688 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:49:33,553 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:49:35,747 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:49:48,486 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:50:32,579 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:50:35,771 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:51:32,544 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:51:35,823 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:52:32,548 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:52:35,892 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:53:31,130 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:53:33,394 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:53:35,915 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:53:44,772 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:53:59,654 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:54:05,472 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:54:20,413 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:54:35,487 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:54:35,948 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:54:50,489 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:55:05,600 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:55:20,602 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:55:35,972 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:56:32,515 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:56:35,446 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:56:35,994 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:56:50,415 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:57:05,477 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:57:20,464 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:57:35,436 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:57:36,053 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:57:50,489 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:58:05,540 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:58:20,417 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:58:35,433 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:58:36,076 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:58:50,396 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:59:05,412 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:59:20,470 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:59:35,453 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 15:59:36,098 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 15:59:50,482 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:00:05,430 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:00:20,480 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:00:24,475 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:00:36,148 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:00:39,729 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:00:54,539 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:01:09,459 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:01:24,497 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:01:36,184 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:01:40,080 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:01:54,472 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:02:09,508 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:02:24,486 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:02:36,220 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:02:39,740 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:02:54,479 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:03:09,545 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:03:24,489 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:03:36,246 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:03:39,691 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:03:51,770 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:03:53,772 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:04:08,760 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:04:23,776 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:04:37,306 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:04:38,855 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:04:53,784 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:05:08,745 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:05:23,728 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:05:37,336 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:05:38,739 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:05:53,778 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:06:08,761 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:06:23,730 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:06:37,362 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:06:38,771 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:06:53,753 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:07:08,735 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:07:23,766 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:07:37,402 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:07:38,827 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:07:53,730 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:08:08,784 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:08:23,770 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:08:37,424 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:08:38,793 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:08:53,760 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:09:08,750 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:09:23,764 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:09:37,444 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:09:38,904 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:09:53,761 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:10:08,746 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:10:23,741 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:10:37,478 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:10:38,863 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:10:53,742 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:11:08,758 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:11:23,771 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:11:37,502 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:11:38,774 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:11:53,883 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:12:08,758 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:12:23,830 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:12:37,527 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:12:38,827 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:12:53,782 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:13:08,773 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:13:23,759 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:13:37,551 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:13:38,767 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:13:53,788 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:14:08,750 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:14:23,769 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:14:37,580 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:14:38,788 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:14:53,831 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:15:08,743 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:15:23,756 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:15:37,602 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:15:38,786 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:15:53,747 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:16:08,780 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:16:23,789 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:16:37,624 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:16:38,833 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:16:53,796 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:17:08,795 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:17:23,738 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:17:37,682 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:17:38,820 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:17:53,755 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:18:08,788 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:18:23,757 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:18:37,704 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:18:38,832 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:18:53,770 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:19:08,891 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:19:23,758 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:19:37,727 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:19:38,795 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:19:53,758 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:20:08,809 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:20:23,770 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:20:37,757 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:20:38,825 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:20:53,769 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:21:08,781 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:21:23,749 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:21:37,780 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:21:38,861 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:21:53,795 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:22:08,801 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:22:23,753 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:22:37,808 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:22:38,862 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:22:53,888 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:23:08,840 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:23:23,763 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:23:37,876 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:23:38,920 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:23:53,796 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:24:08,771 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:24:23,758 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:24:37,905 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:24:38,865 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:24:53,777 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:25:08,789 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:25:23,760 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:25:37,935 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:25:38,873 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:25:53,891 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:26:08,878 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:26:23,854 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:26:37,963 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:26:38,824 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:26:53,789 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:27:08,846 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:27:23,793 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:27:37,981 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:27:38,844 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:27:53,851 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:28:08,798 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:28:23,798 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:28:38,007 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:28:38,796 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:28:53,813 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:29:08,800 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:29:23,827 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:29:38,040 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:29:38,853 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:29:53,785 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:30:08,813 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:30:23,811 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:30:38,064 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:30:38,801 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:30:53,816 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:31:08,785 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:31:23,791 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:31:38,109 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:31:38,829 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:31:53,814 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:32:08,776 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:32:23,801 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:32:38,131 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:32:38,817 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:32:53,814 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:33:08,945 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:33:23,838 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:33:38,152 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:33:38,787 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:33:53,796 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:34:08,807 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:34:23,785 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:34:38,176 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:34:38,793 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:34:53,807 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:35:08,836 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:35:23,849 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:35:38,197 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:35:38,842 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:35:53,802 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:36:08,797 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:36:23,818 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:36:38,358 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:36:38,811 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:36:53,828 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:37:08,792 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:37:23,803 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:37:38,379 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:37:38,812 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:37:53,807 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:38:08,805 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:38:23,812 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:38:38,402 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:38:38,829 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:38:53,815 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:39:08,823 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:39:23,818 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:39:38,423 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:39:38,814 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:39:53,794 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:40:08,806 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:40:23,799 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:40:38,448 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:40:38,871 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:40:53,809 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:41:08,800 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:41:23,809 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:41:25,044 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:41:36,599 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:41:38,502 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:41:51,174 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:42:06,089 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:42:21,075 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:42:36,111 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:42:38,525 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:42:51,192 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:43:06,079 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:43:21,099 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:43:38,615 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:43:38,622 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:43:52,182 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:44:06,097 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:44:21,092 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:44:36,084 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:44:39,230 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:44:51,108 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:45:06,137 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:45:21,084 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:45:36,094 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:45:39,263 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:45:51,083 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:46:06,124 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:46:21,110 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:46:36,108 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:46:39,287 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:46:51,075 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:47:06,103 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:47:21,109 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:47:36,114 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:47:39,311 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:47:51,088 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:48:06,111 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:48:21,114 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:48:36,098 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:48:39,333 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:48:51,126 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:49:06,122 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:49:21,094 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:49:36,107 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:49:39,353 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:49:51,087 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:50:06,082 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:50:21,109 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:50:36,086 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:50:39,375 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:50:51,096 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:51:06,107 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:51:21,103 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:51:36,116 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:51:37,620 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:51:39,396 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:51:40,386 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:51:55,042 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:52:10,106 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:52:25,091 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:52:39,420 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:52:40,097 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:52:55,068 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:53:10,072 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:53:25,051 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:53:39,447 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:53:40,092 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:53:55,092 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:54:10,081 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:54:25,059 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:54:39,471 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:54:40,055 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:54:55,089 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:55:10,093 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:55:25,063 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:55:39,497 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:55:40,056 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:55:55,067 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:56:10,068 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:56:25,127 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:56:39,536 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:56:40,088 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:56:55,067 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:57:10,109 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:57:25,609 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:57:39,587 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:57:40,628 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:57:55,626 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:58:10,588 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:58:25,635 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:58:39,611 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 16:58:40,652 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:58:55,602 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:59:32,716 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 16:59:39,637 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 17:00:32,616 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:00:39,660 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 17:01:32,627 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:01:39,680 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 17:02:32,606 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:02:39,703 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 17:03:32,639 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:03:39,727 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 17:04:32,608 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:04:39,750 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 17:05:32,668 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:05:39,772 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 17:06:32,672 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:06:39,792 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 17:06:40,636 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:16:13,913 INFO clearmatch: GST master loaded: 61 codes
+2026-12-07 17:16:13,932 INFO clearmatch: Document type master: 0 rows added
+2026-12-07 17:16:13,942 INFO clearmatch.worker: PDF folders: {'input': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\Input-pdf', 'processing': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\processing', 'output': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\output', 'exception': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\exception'}
+2026-12-07 17:16:25,883 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:16:28,032 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:16:28,327 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:16:30,427 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:16:31,688 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:16:34,042 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:16:38,507 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:16:53,702 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:17:08,657 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:17:26,565 INFO clearmatch: GST master loaded: 61 codes
+2026-12-07 17:17:26,579 INFO clearmatch: Document type master: 0 rows added
+2026-12-07 17:17:26,587 INFO clearmatch.worker: PDF folders: {'input': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\Input-pdf', 'processing': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\processing', 'output': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\output', 'exception': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\exception'}
+2026-12-07 17:17:26,615 INFO clearmatch.robot: Robot ready (mode POST, folder C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot)
+2026-12-07 17:17:38,857 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:17:39,260 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:17:54,663 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:18:09,689 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:18:24,657 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:18:26,758 INFO clearmatch.worker: extraction started: job 2156  Adobe Scan 02 Nov 2026 (8).pdf  (WATCH)
+2026-12-07 17:18:39,660 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:18:53,175 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:18:54,709 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:18:56,917 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:18:58,013 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:19:00,953 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:19:00,954 INFO clearmatch.pipeline: Adobe Scan 02 Nov 2026 (8).pdf: handwritten PO 5100342189
+2026-12-07 17:19:00,962 INFO clearmatch.sap: HSN / NCM columns used for the SAP check: EKPO.J_1BNBM
+2026-12-07 17:19:02,815 INFO clearmatch.worker: extraction finished: job 2156  Adobe Scan 02 Nov 2026 (8).pdf  -> CREATED / RECONCILE  invoice_id=1846
+2026-12-07 17:19:06,787 INFO clearmatch.worker: extraction started: job 2157  IMG_20261030_144951.jpg  (WATCH)
+2026-12-07 17:19:09,639 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:19:24,711 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:19:25,239 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:19:31,325 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:19:38,686 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:19:38,691 INFO clearmatch.pipeline: IMG_20261030_144951.jpg: GSTIN 27AHLNP8560E1Z0 -> 27AHLPN8560E1Z0 (header re-read)
+2026-12-07 17:19:39,187 INFO clearmatch.worker: extraction finished: job 2157  IMG_20261030_144951.jpg  -> CREATED / MATCHED  invoice_id=1847
+2026-12-07 17:19:39,672 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:19:46,851 INFO clearmatch.worker: extraction started: job 2158  IMG_20261030_144956.jpg  (WATCH)
+2026-12-07 17:20:04,795 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:20:08,220 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:20:08,814 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:20:09,204 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:20:13,956 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:20:15,562 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:20:16,767 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:20:17,217 INFO clearmatch.worker: extraction finished: job 2158  IMG_20261030_144956.jpg  -> CREATED / BLOCKED  invoice_id=1848
+2026-12-07 17:20:17,232 INFO clearmatch.worker: extraction started: job 2159  5000298627.pdf  (WATCH)
+2026-12-07 17:20:21,614 INFO clearmatch.robot: auto-start robot (event): {'started': True, 'queued': False, 'run_id': 5310, 'reason': ''}
+2026-12-07 17:20:28,890 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:20:44,085 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:20:56,324 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:21:02,543 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:21:06,996 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:21:08,959 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:21:15,768 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:21:23,700 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:21:26,659 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:21:26,661 INFO clearmatch.pipeline: 5000298627.pdf: amounts re-read from the totals box ((225490.0, 266078.0) -> (225490.0, 266078.0))
+2026-12-07 17:21:27,928 INFO clearmatch.worker: extraction finished: job 2159  5000298627.pdf  -> CREATED / RECONCILE  invoice_id=1849
+2026-12-07 17:21:29,977 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:21:36,869 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:21:51,858 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:22:06,844 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:22:21,892 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:22:30,666 INFO clearmatch.robot: Periodic check: 1 matched invoice(s) waiting — starting robot
+2026-12-07 17:22:36,870 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:22:51,850 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:23:06,815 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:23:10,882 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:23:15,077 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:23:29,991 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:23:30,691 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 17:23:45,691 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:29:04,883 INFO clearmatch: GST master loaded: 61 codes
+2026-12-07 17:29:04,900 INFO clearmatch: Document type master: 0 rows added
+2026-12-07 17:29:04,909 INFO clearmatch.worker: PDF folders: {'input': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\Input-pdf', 'processing': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\processing', 'output': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\output', 'exception': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\exception'}
+2026-12-07 17:29:04,941 INFO clearmatch.robot: Robot ready (mode POST, folder C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot)
+2026-12-07 17:29:04,960 INFO clearmatch.worker: extraction started: job 2160  5000298627.pdf  (WATCH)
+2026-12-07 17:29:16,471 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:29:16,756 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:29:19,803 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:29:26,137 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:29:26,439 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:29:57,167 INFO clearmatch: GST master loaded: 61 codes
+2026-12-07 17:29:57,186 INFO clearmatch: Document type master: 0 rows added
+2026-12-07 17:29:57,203 INFO clearmatch.worker: PDF folders: {'input': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\Input-pdf', 'processing': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\processing', 'output': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\output', 'exception': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\exception'}
+2026-12-07 17:29:57,247 INFO clearmatch.worker: extraction started: job 2160  5000298627.pdf  (WATCH)
+2026-12-07 17:29:57,269 INFO clearmatch.robot: Robot ready (mode CHECK, folder C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot)
+2026-12-07 17:29:59,012 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:30:06,890 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:30:07,168 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:30:21,823 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:30:36,332 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:30:36,987 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:30:39,737 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:30:44,523 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:30:50,409 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:30:50,470 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:30:50,471 INFO clearmatch.pipeline: 5000298627.pdf: amounts re-read from the totals box ((225490.0, 266078.0) -> (225490.0, 266078.0))
+2026-12-07 17:30:50,477 INFO clearmatch.sap: HSN / NCM columns used for the SAP check: EKPO.J_1BNBM
+2026-12-07 17:30:51,908 INFO clearmatch.worker: extraction finished: job 2160  5000298627.pdf  -> CREATED / RECONCILE  invoice_id=1850
+2026-12-07 17:30:51,919 INFO clearmatch.worker: extraction started: job 2161  Adobe Scan 02 Nov 2026 (8).pdf  (WATCH)
+2026-12-07 17:30:52,738 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:30:55,155 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:30:59,183 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:31:08,331 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:31:10,365 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:31:11,661 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:31:14,538 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:31:15,541 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:31:18,437 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:31:18,438 INFO clearmatch.pipeline: Adobe Scan 02 Nov 2026 (8).pdf: handwritten PO 5100342189
+2026-12-07 17:31:20,132 INFO clearmatch.worker: extraction finished: job 2161  Adobe Scan 02 Nov 2026 (8).pdf  -> CREATED / RECONCILE  invoice_id=1851
+2026-12-07 17:31:20,187 INFO clearmatch.worker: extraction started: job 2162  IMG_20261030_144951.jpg  (WATCH)
+2026-12-07 17:31:24,250 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:31:38,969 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:31:39,306 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:31:45,821 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:31:53,634 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:31:53,636 INFO clearmatch.pipeline: IMG_20261030_144951.jpg: GSTIN 27AHLNP8560E1Z0 -> 27AHLPN8560E1Z0 (header re-read)
+2026-12-07 17:31:53,951 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:31:54,075 INFO clearmatch.worker: extraction finished: job 2162  IMG_20261030_144951.jpg  -> CREATED / MATCHED  invoice_id=1852
+2026-12-07 17:31:54,086 INFO clearmatch.worker: extraction started: job 2163  IMG_20261030_144956.jpg  (WATCH)
+2026-12-07 17:31:57,757 INFO clearmatch.robot: Periodic check: 1 matched invoice(s) waiting — starting robot
+2026-12-07 17:32:08,998 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:32:16,410 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:32:23,619 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:32:23,993 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:32:24,828 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 17:32:25,264 INFO clearmatch.worker: extraction finished: job 2163  IMG_20261030_144956.jpg  -> CREATED / BLOCKED  invoice_id=1853
+2026-12-07 17:32:39,271 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:32:41,164 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:32:47,015 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:33:01,965 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:33:16,960 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:33:32,182 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:33:44,768 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:33:59,676 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:34:14,674 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:34:19,732 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:34:34,686 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:34:49,765 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:35:04,659 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:35:19,677 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:35:28,560 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:35:29,528 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:35:44,507 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:35:59,732 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:36:14,708 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:36:29,843 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:36:44,488 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:36:45,376 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:37:00,397 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:37:15,335 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:37:29,697 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:37:35,182 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:37:44,763 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:37:59,654 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:38:14,767 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:38:29,683 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:38:44,693 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:38:59,658 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:39:11,726 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:39:26,719 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:39:41,710 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:39:56,704 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:40:11,722 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:40:26,737 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:40:33,497 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:40:48,465 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:41:03,545 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:41:18,450 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:41:33,532 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:41:48,471 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:42:03,518 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:42:18,580 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:42:33,533 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:42:48,486 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:43:03,746 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:43:18,691 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:43:33,533 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:43:48,528 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:44:03,711 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:44:18,690 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:44:33,685 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:44:48,703 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:45:08,716 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:45:18,488 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:45:33,451 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:45:48,476 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:46:03,479 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:46:13,049 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:46:17,941 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:46:25,072 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:46:40,731 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:46:55,689 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:47:10,688 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:47:25,060 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:47:28,926 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:47:43,933 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:47:58,963 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:48:13,889 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:48:28,920 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:48:43,938 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:48:58,898 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:49:14,595 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:49:29,759 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:49:43,917 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:49:58,955 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:50:13,984 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:50:14,318 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:50:14,630 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:50:17,001 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:50:19,563 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:50:20,960 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:50:30,041 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:50:35,075 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:50:36,557 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:50:38,601 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:50:53,514 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:51:09,143 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:51:24,765 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:51:38,517 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:51:53,733 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:52:05,958 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:52:06,359 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:52:20,970 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:52:35,984 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:52:51,132 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:52:56,491 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 17:53:11,724 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:00:48,167 INFO clearmatch: GST master loaded: 61 codes
+2026-12-07 18:00:48,185 INFO clearmatch: Document type master: 0 rows added
+2026-12-07 18:00:48,194 INFO clearmatch.worker: PDF folders: {'input': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\Input-pdf', 'processing': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\processing', 'output': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\output', 'exception': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\exception'}
+2026-12-07 18:00:48,587 INFO clearmatch.robot: Robot ready (mode POST, folder C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot)
+2026-12-07 18:00:53,408 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:00:53,829 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:00:56,369 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:00:56,639 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:00:57,232 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:00:57,528 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:00:59,280 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:01:14,367 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:01:29,273 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:01:44,290 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:01:59,274 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:02:14,253 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:02:29,252 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:02:44,258 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:02:59,288 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:03:14,251 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:03:29,253 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:03:44,258 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:03:59,726 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:04:14,504 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:04:33,013 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:04:44,735 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:04:59,764 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:05:14,728 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:05:29,776 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:05:44,310 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:05:45,913 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:05:48,142 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:05:48,423 INFO clearmatch.worker: extraction started: job 2164  Adobe Scan 02 Nov 2026 (8).pdf  (WATCH)
+2026-12-07 18:06:03,154 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:06:15,368 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 18:06:18,140 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:06:19,219 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 18:06:20,281 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 18:06:23,237 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 18:06:23,239 INFO clearmatch.pipeline: Adobe Scan 02 Nov 2026 (8).pdf: handwritten PO 5100342189
+2026-12-07 18:06:23,246 INFO clearmatch.sap: HSN / NCM columns used for the SAP check: EKPO.J_1BNBM
+2026-12-07 18:06:24,975 INFO clearmatch.worker: extraction finished: job 2164  Adobe Scan 02 Nov 2026 (8).pdf  -> CREATED / RECONCILE  invoice_id=1854
+2026-12-07 18:06:24,989 INFO clearmatch.worker: extraction started: job 2165  IMG_20261030_144951.jpg  (WATCH)
+2026-12-07 18:06:31,183 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:06:43,017 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 18:06:45,893 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:06:49,490 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 18:06:56,812 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 18:06:56,827 INFO clearmatch.pipeline: IMG_20261030_144951.jpg: GSTIN 27AHLNP8560E1Z0 -> 27AHLPN8560E1Z0 (header re-read)
+2026-12-07 18:06:57,322 INFO clearmatch.worker: extraction finished: job 2165  IMG_20261030_144951.jpg  -> CREATED / MATCHED  invoice_id=1855
+2026-12-07 18:06:57,331 INFO clearmatch.worker: extraction started: job 2166  IMG_20261030_144956.jpg  (WATCH)
+2026-12-07 18:07:00,944 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:07:15,899 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:07:18,628 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 18:07:25,624 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 18:07:26,769 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+2026-12-07 18:07:27,218 INFO clearmatch.worker: extraction finished: job 2166  IMG_20261030_144956.jpg  -> CREATED / BLOCKED  invoice_id=1856
+2026-12-07 18:07:30,898 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:07:37,648 INFO clearmatch.robot: auto-start robot (event): {'started': False, 'queued': True, 'run_id': None, 'reason': 'A robot run from before the dashboard restart is still working - wait until it ends'}
+2026-12-07 18:07:45,895 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:07:49,655 INFO clearmatch.robot: Periodic check: 1 matched invoice(s) waiting — starting robot
+2026-12-07 18:08:00,918 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:08:15,968 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:08:30,921 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:08:45,912 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:08:49,978 INFO clearmatch.robot: Periodic check: 1 matched invoice(s) waiting — starting robot
+2026-12-07 18:09:00,938 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:09:15,912 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:09:30,916 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:09:45,910 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:09:50,327 INFO clearmatch.robot: Periodic check: 1 matched invoice(s) waiting — starting robot
+2026-12-07 18:10:00,947 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:10:15,911 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:10:21,633 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:10:32,240 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:10:47,289 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:10:51,731 INFO clearmatch.robot: Periodic check: 2 matched invoice(s) waiting — starting robot
+2026-12-07 18:11:02,233 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:11:17,182 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:11:32,170 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:11:47,209 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:11:52,172 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:12:02,245 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:12:17,209 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:12:32,198 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:12:47,219 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:12:52,452 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:13:02,217 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:13:17,197 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:13:17,782 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:13:27,850 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:13:38,139 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:13:49,052 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:13:52,745 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:14:01,017 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:14:16,015 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:14:30,979 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:14:45,986 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:14:53,042 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:15:00,981 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:15:16,762 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:15:30,986 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:15:45,984 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:15:50,401 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:15:53,350 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:16:05,405 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:16:20,373 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:16:35,402 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:16:37,862 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:16:52,872 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:16:53,758 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:17:00,641 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:17:15,599 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:17:30,605 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:17:45,628 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:17:54,106 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:18:00,601 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:18:15,581 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:18:30,588 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:18:38,913 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:18:39,830 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:18:54,440 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:18:55,023 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:18:55,402 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:18:59,075 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:19:07,669 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:19:11,774 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:19:29,374 INFO clearmatch: GST master loaded: 61 codes
+2026-12-07 18:19:29,399 INFO clearmatch: Document type master: 0 rows added
+2026-12-07 18:19:29,416 INFO clearmatch.worker: PDF folders: {'input': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\Input-pdf', 'processing': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\processing', 'output': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\output', 'exception': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\exception'}
+2026-12-07 18:19:29,817 INFO clearmatch.robot: Robot ready (mode POST, folder C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot)
+2026-12-07 18:19:29,829 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:19:36,957 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:19:51,695 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:20:06,806 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:20:16,525 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:20:17,628 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:20:30,181 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:20:32,589 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:20:37,442 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:20:52,360 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:20:58,288 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:21:03,730 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:21:18,665 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:21:30,577 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:21:33,949 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:21:48,935 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:22:03,727 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:22:24,432 INFO clearmatch: GST master loaded: 61 codes
+2026-12-07 18:22:24,448 INFO clearmatch: Document type master: 0 rows added
+2026-12-07 18:22:24,458 INFO clearmatch.worker: PDF folders: {'input': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\Input-pdf', 'processing': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\processing', 'output': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\output', 'exception': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\exception'}
+2026-12-07 18:22:24,822 INFO clearmatch.robot: Robot ready (mode POST, folder C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot)
+2026-12-07 18:22:24,834 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:22:33,801 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:22:42,272 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:22:46,093 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:23:01,078 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:23:16,765 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:23:25,257 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:23:31,108 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:23:35,503 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:23:50,792 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:24:05,414 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:24:09,538 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:24:16,918 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:24:25,615 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:24:32,306 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:24:47,857 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:25:02,808 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:25:17,766 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+2026-12-07 18:26:13,319 INFO clearmatch: GST master loaded: 61 codes
+2026-12-07 18:26:13,345 INFO clearmatch: Document type master: 0 rows added
+2026-12-07 18:26:13,362 INFO clearmatch.worker: PDF folders: {'input': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\Input-pdf', 'processing': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\processing', 'output': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\output', 'exception': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\exception'}
+2026-12-07 18:26:14,295 INFO clearmatch.robot: Robot ready (mode POST, folder C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot)
+2026-12-07 18:26:14,379 INFO clearmatch.robot: Periodic check: 3 matched invoice(s) waiting — starting robot
+2026-12-07 18:26:17,919 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"

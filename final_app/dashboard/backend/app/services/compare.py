@@ -21,7 +21,8 @@ def build_compare(inv: Invoice) -> dict:
     grn_plant = next((str(r.get("WERKS")).strip() for r in gr_rows if r.get("WERKS")), "")
     po_plant = next((str(r.get("WERKS")).strip() for r in po_items if r.get("WERKS")), "")
     po_net = round(sum(to_float(r.get("NETWR")) for r in po_items), 2) or None
-    grn_val = inv.grn_amount
+    grn_val = inv.grn_amount or (snap.get("gr_value") if is_subcontract_po(inv.po_number) else None)
+    sap_tax = inv.sap_tax_code or (snap.get("gr_tax_code") if is_subcontract_po(inv.po_number) else "")
     open_codes = {i["code"]: i for i in (inv.issues or []) if i["severity"] in ("BLOCK", "RECON")}
     bad_fields = {i["field"] for i in open_codes.values() if i.get("field")}
 
@@ -67,7 +68,7 @@ def build_compare(inv: Invoice) -> dict:
         _row("subtotal", "Taxable value", f"{inv.subtotal:,.2f}", f"{grn_val:,.2f}" if grn_val else "",
              f"{po_net:,.2f}" if po_net else "", st("subtotal")),
         _row("gst_tax_code", "GST tax code", f"{inv.gst_tax_code or ''} ({inv.gst_percent or 0:g}%)",
-             inv.sap_tax_code, inv.sap_tax_code, st("gst_tax_code")),
+             sap_tax, sap_tax, st("gst_tax_code")),
         _row("hsn_sac", "HSN / SAC / NCM", inv_hsn, grn_hsn, po_hsn or sap_hsn, hsn_state,
              (f"Subcontract invoice (PO 83): default HSN {get_settings().subcontract_default_hsn} is always used - "
               "not compared with SAP") if sub else "HSN is read from the invoice only; SAP values are shown for comparison"),

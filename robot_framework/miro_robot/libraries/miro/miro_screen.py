@@ -718,6 +718,23 @@ class MiroScreen:
             except Exception:
                 return ""
 
+    def _read_col(self, table, col, n: int) -> list[str]:
+        """Text of the first n visible rows of one column. Scrolls horizontally at most once."""
+        if col is None:
+            return [""] * n
+        def grab(t):
+            return [str(t.GetCell(r, col).Text or "").strip() for r in range(n)]
+        try:
+            return grab(table)
+        except Exception:
+            pass
+        try:
+            table.HorizontalScrollbar.Position = col
+            self.s.wait_ready()
+            return grab(self._table())
+        except Exception:
+            return [self._cell(self._table(), r, col) for r in range(n)]       # old cell-by-cell fallback
+
     def read_rows(self) -> list[MiroRow]:
         table, _ = self._scroll_to(0)
         self.s._show(table, "Reading MIRO item table (all rows, Reference Document column)")
@@ -737,19 +754,26 @@ class MiroScreen:
         start = 0
         while start < total:
             table, pos = self._scroll_to(start)
-            for r in range(visible):
+            n = min(visible, total - pos)
+            # column by column: a column that is scrolled away horizontally is brought into view ONCE per window
+            # (reading cell by cell scrolled for every cell - far too slow for 500 rows)
+            col_vals = {name: self._read_col(table, ci, n) for name, ci in
+                        (("po", i_po), ("po_item", i_item), ("ref_doc", i_ref), ("amount", i_amt),
+                         ("quantity", i_qty), ("text", i_txt), ("hsn", i_hsn))}
+            table = self._table()
+            for r in range(n):
                 idx = pos + r
-                if idx >= total or idx in rows:
+                if idx in rows:
                     continue
                 row = MiroRow(
                     index=idx,
-                    po=self._cell(table, r, i_po),
-                    po_item=self._cell(table, r, i_item),
-                    ref_doc=self._cell(table, r, i_ref),
-                    amount=parse_sap_number(self._cell(table, r, i_amt), c.sap_decimal_sep),
-                    quantity=parse_sap_number(self._cell(table, r, i_qty), c.sap_decimal_sep),
-                    text=self._cell(table, r, i_txt),
-                    hsn=self._cell(table, r, i_hsn))
+                    po=col_vals["po"][r],
+                    po_item=col_vals["po_item"][r],
+                    ref_doc=col_vals["ref_doc"][r],
+                    amount=parse_sap_number(col_vals["amount"][r], c.sap_decimal_sep),
+                    quantity=parse_sap_number(col_vals["quantity"][r], c.sap_decimal_sep),
+                    text=col_vals["text"][r],
+                    hsn=col_vals["hsn"][r])
                 if row.po or row.ref_doc or row.amount:
                     rows[idx] = row
             start = pos + visible
