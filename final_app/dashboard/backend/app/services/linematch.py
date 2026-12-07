@@ -168,7 +168,7 @@ def _item_key(item: str) -> str:
     """Lines that carry the same item are added together: the item code (e.g. WMSMC05219) when there is one,
     else the whole item text."""
     t = str(item or "").upper()
-    m = _CODE.search(t.replace(" ", ""))
+    m = _CODE.search(t)                 # on the text WITH spaces: 'WMSMC05219 PINION ...' -> 'WMSMC05219'
     return m.group(0) if m else norm_text(t)
 
 
@@ -225,6 +225,17 @@ def compare_lines(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | N
     grouped = _group_gr(gr_rows)
     merged, members = _merge_inv(inv_lines)
     trials = [("plain", inv_lines, gr_rows), ("gr", inv_lines, grouped), ("both", merged, grouped)]
+    one_all = None
+    live = [i for i, l in enumerate(inv_lines) if to_float(l.get("quantity")) or to_float(l.get("amount"))]
+    if len(grouped) == 1 and len(live) > 1:
+        # SAP shows ONE goods-receipt row for the PO item, the invoice splits it over several lines (the item text may
+        # differ a little): all the invoice lines together are compared with that one row
+        one_all = ([inv_lines[i] for i in live], live)
+        base = _copy.deepcopy(inv_lines[live[0]])
+        base["quantity"] = round(sum(to_float(inv_lines[i].get("quantity")) for i in live), 3)
+        base["amount"] = round(sum(to_float(inv_lines[i].get("amount")) for i in live), 2)
+        base["rate"] = (base["amount"] / base["quantity"]) if base["quantity"] else base.get("rate")
+        trials.append(("all", [base], grouped))
     best = None
     for name, il, gr in trials:
         mm, extra = _compare(_copy.deepcopy(il), _copy.deepcopy(gr), po_items)
@@ -237,6 +248,8 @@ def compare_lines(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | N
         return _compare(inv_lines, gr_rows, po_items)
     if name == "gr":
         return _compare(inv_lines, grouped, po_items)
+    if name == "all":
+        merged, members = [trials[3][1][0]], [one_all[1]]
     mm, extra = _compare(merged, grouped, po_items)
     for mi, idx in enumerate(members):                       # copy the merged result back to the original lines
         m = merged[mi]
