@@ -412,6 +412,7 @@ class MiroScreen:
         the PO default, e.g. I0, when the PO is loaded). Same order as the SAP recording:
         Calculate tax, Tax code, Business Place, Section, Text -> Enter -> tax code verified."""
         c = self.cfg
+        self.raise_if_already_entered("tax / business place", wait=0.0)   # already in SAP -> stop before any table work
         plant = business_place(inv)
         text = ""
         if c.enter_item_text:
@@ -739,12 +740,13 @@ class MiroScreen:
         except Exception:
             return [self._cell(self._table(), r, col) for r in range(n)]       # old cell-by-cell fallback
 
-    def read_rows(self, grn: str = "", only: "set[int] | None" = None) -> list[MiroRow]:
+    def read_rows(self, grn: str = "", only: "set[int] | None" = None, first: bool = False) -> list[MiroRow]:
         """Read the MIRO item table.
         grn  : fast mode for 500+ row tables - the PO / Reference Document columns are read for EVERY row, the
                heavy columns (amount, qty, text, HSN) only for rows whose Reference Document == grn.
         only : read just these row indexes (e.g. the selected rows when the HSN is checked) - windows without
-               such a row are not even scrolled to."""
+               such a row are not even scrolled to.
+        first: with grn - stop scrolling as soon as a row of that GRN has been read (no need to walk 500 rows)."""
         table, _ = self._scroll_to(0)
         self.s._show(table, "Reading MIRO item table (Reference Document column)")
         cols = self._columns(table)
@@ -802,12 +804,29 @@ class MiroScreen:
                     hsn=heavy["hsn"][r])
                 if row.po or row.ref_doc or row.amount:
                     rows[idx] = row
+            if first and want and any(str(r.ref_doc or "").strip().lstrip("0") == want for r in rows.values()):
+                break
             start = pos + visible
         self._scroll_to(0)
         out = [rows[k] for k in sorted(rows)]
         self.note(f"MIRO item table: {len(out)} rows, GRNs: "
                   f"{sorted({r.ref_doc for r in out if r.ref_doc})}")
         return out
+
+    def raise_if_already_entered(self, stage: str, wait: float = 3.0) -> None:
+        """The invoice is already in SAP when MIRO says 'Check if invoice already entered under journal entry N YYYY'.
+        Polls the status bar / popup for a short time (SAP may still be loading the PO items) and stops AT ONCE with a
+        duplicate error - no tax step, no item rows are touched afterwards (that is what crashed SAP)."""
+        import time as _t
+        end = _t.monotonic() + max(0.0, wait)
+        while True:
+            msg = self.already_entered_message()
+            if msg:
+                self.note(f"[{stage}] SAP: {msg} - invoice is already posted in SAP, no line items are checked")
+                raise MiroDataError(f"SAP duplicate-invoice: {msg}")
+            if _t.monotonic() >= end:
+                return
+            _t.sleep(0.5)
 
     def already_entered_message(self) -> str:
         """Text of a 'invoice already entered / duplicate' message that SAP is showing right now (status bar or
@@ -1042,14 +1061,27 @@ class MiroScreen:
         grn = norm_doc(inv.get("grn_number") or "")
         if not grn:
             return ""
+        opened = False
         try:
-            for r in self.read_rows():
+            if self.cfg.collapse_header and not self.collapsed:       # a collapsed header shows many more item rows
+                opened = bool(self.s.press_name("RM08M-HEADER_COLLAPSE", required=False))
+                if opened:
+                    self.collapsed = True
+            for r in self.read_rows(grn=grn, first=True):
                 if norm_doc(r.ref_doc) == grn and str(r.text or "").strip():
                     self.note(f"Item text taken from MIRO row {r.index + 1} (GRN {grn})")
                     return str(r.text).strip()
             self.note(f"No MIRO row with GRN {grn} has a text - using the invoice line text")
+        except (SapTimeoutError, MiroDataError):
+            raise
         except Exception as exc:
             log.warning("_text_from_grn_row: %s", exc)
+        finally:
+            if opened:
+                try:
+                    self.expand_header()                              # the header fields are filled next
+                except Exception as exc:
+                    log.warning("expand header after the text lookup failed: %s", exc)
         return ""
 
     _WT_TAB = "wnd[0]/usr/subHEADER_AND_ITEMS:SAPLMR1M:6005/tabsHEADER/tabpHEADER_WT"
@@ -1166,5 +1198,18 @@ class MiroScreen:
                 else:
                     self.s.vkey(12, wnd=1)
                 time.sleep(self.cfg.poll_interval)
+            # still in MIRO (e.g. an error message blocks /n): go BACK like the user does (F3), answer 'data will be lost'
+            for _ in range(2):
+                if self.s.transaction().upper() != "MIRO":
+                    break
+                self.s.vkey(3)
+                for __ in range(3):
+                    if not self.s.popup_open():
+                        break
+                    if self.s.exists("wnd[1]/usr/btnSPOP-OPTION1"):
+                        self.s.find("wnd[1]/usr/btnSPOP-OPTION1").Press()
+                        self.s.wait_ready()
+                    else:
+                        self.s.vkey(12, wnd=1)
         except Exception:
             pass
