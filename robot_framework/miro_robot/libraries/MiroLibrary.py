@@ -206,11 +206,7 @@ class MiroLibrary:
     def enter_po(self, invoice):
         self.miro.enter_po(invoice["po_number"])
         self._check_abap(invoice, "enter_po")
-<<<<<<< HEAD
         self.miro.raise_if_already_entered("purchase order", wait=5.0)      # journal already in SAP -> stop, never touch the item table
-=======
-        self.miro.raise_if_already_entered("purchase order")      # journal already in SAP -> stop, never touch the item table
->>>>>>> bd405126 (test)
 
     @keyword("Enter Tax And Business Place")
     @_track
