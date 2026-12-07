@@ -200,7 +200,7 @@ def enrich_subcontract(gw, h: dict, lines: list[dict], allow_grn_switch: bool = 
             from .linematch import compare_lines
             grr = [{"MBLNR": clean(r.get("BELNR")), "EBELN": clean(r.get("EBELN")) or po, "EBELP": clean(r.get("EBELP")),
                     "MENGE": r.get("MENGE") or 0, "DMBTR": r.get("DMBTR") or 0, "SGTXT": ""} for r in gr]
-            h["line_mismatches"], _extra = compare_lines(vision, grr, None)
+            h["line_mismatches"], _extra = compare_lines(vision, grr, None, merge=True)
             for m in h["line_mismatches"]:
                 notes.append("MISMATCH " + m["message"])
             if not h["line_mismatches"]:
@@ -224,7 +224,7 @@ def enrich_subcontract(gw, h: dict, lines: list[dict], allow_grn_switch: bool = 
             ekbe_rows = [{"MBLNR": clean(r.get("BELNR")), "EBELN": clean(r.get("EBELN")), "EBELP": clean(r.get("EBELP")),
                           "MENGE": r.get("MENGE"), "DMBTR": r.get("DMBTR"), "SGTXT": "", "WERKS": clean(r.get("WERKS"))}
                          for r in gr]
-            h["line_mismatches"], extra = compare_lines(vision, ekbe_rows, {})
+            h["line_mismatches"], extra = compare_lines(vision, ekbe_rows, {}, merge=True)
             for m in h["line_mismatches"]:
                 notes.append("MISMATCH " + m["message"])
             if not h["line_mismatches"]:
