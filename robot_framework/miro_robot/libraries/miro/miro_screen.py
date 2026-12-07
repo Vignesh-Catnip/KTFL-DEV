@@ -764,10 +764,15 @@ class MiroScreen:
         visible = max(1, int(table.VisibleRowCount))
         rows: dict[int, MiroRow] = {}
         start = 0
+        windows = 0
+        self.raise_if_already_entered("before reading item rows", wait=0.0)
         while start < total:
             if only is not None and not any(start <= i < start + visible for i in only):
                 start += visible
                 continue
+            if windows % 4 == 0:                           # SAP may show 'invoice already entered' only after the items loaded
+                self.raise_if_already_entered("reading item rows", wait=0.0)
+            windows += 1
             table, pos = self._scroll_to(start)
             n = min(visible, total - pos)
             # column by column: a column that is scrolled away horizontally is brought into view ONCE per window
@@ -851,7 +856,9 @@ class MiroScreen:
     def select_rows(self, indexes: list[int]) -> None:
         if not self.s.press_name("DESELECT_ALL", required=False):
             raise SapError("'Deselect all' button not found in MIRO item list")
-        for idx in sorted(indexes):
+        for n_done, idx in enumerate(sorted(indexes)):
+            if n_done % 5 == 0:
+                self.raise_if_already_entered("selecting item rows", wait=0.0)
             table, _ = self._scroll_to(idx)
             self.s._show(None, f"Tick item row {idx + 1}")
             table.GetAbsoluteRow(idx).Selected = True
