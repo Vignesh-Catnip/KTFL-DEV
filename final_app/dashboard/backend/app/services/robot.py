@@ -105,8 +105,8 @@ def pending_count(db, mode: str | None = None) -> int:
     if mode != "CHECK":
         cond = or_(cond, Invoice.miro_status == "CHECKED",
                    (Invoice.miro_status == "FAILED") & (func.coalesce(Invoice.miro_attempts, 0) < 3))
-    # Only PO series 51 / 61 are processed - every other series is an exception, the robot never posts it
-    service_po_filter = or_(Invoice.po_number.like("51%"), Invoice.po_number.like("61%"))
+    # Only PO series 51 / 61 (material) and 83 (subcontract) are processed - every other series is an exception, the robot never posts it
+    service_po_filter = or_(Invoice.po_number.like("51%"), Invoice.po_number.like("61%"), Invoice.po_number.like("83%"))
     q = select(Invoice).where(Invoice.status == "MATCHED", Invoice.queue == "MATCHED", cond, service_po_filter)
     n = 0
     checked: dict[int, datetime] = {}

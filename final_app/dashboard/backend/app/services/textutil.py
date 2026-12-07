@@ -66,20 +66,36 @@ def is_material_po(po: str) -> bool:
 # KTFL PO prefix classification:
 #   Material POs : 51xxxxxxxx, 61xxxxxxxx  -> allowed for extraction and SAP posting
 #   Service POs  : 81xxxxxxxx, 82xxxxxxxx, 83xxxxxxxx -> NOT allowed; block at extraction
-_SERVICE_PO_PREFIXES = ("81", "82", "83")
+_SERVICE_PO_PREFIXES = ("81", "82")                    # 83 = subcontract invoices: processed (see is_subcontract_po)
 _MATERIAL_PO_PREFIXES = ("51", "61")
 
 
 def is_service_po(po: str) -> bool:
-    """Returns True if the PO is a KTFL service PO (81/82/83 prefix). These must NOT be extracted or posted."""
+    """Returns True if the PO is a KTFL service PO (81/82 prefix). These must NOT be extracted or posted.
+    (83 = subcontract PO: it IS processed - see is_subcontract_po.)"""
     po = (po or "").strip()
     if not is_valid_po(po):
         return False
     return po[:2] in _SERVICE_PO_PREFIXES
 
 
+SUBCONTRACT_PO_PREFIXES = ("83",)
+
+
+def is_subcontract_po(po: str) -> bool:
+    """KTFL subcontract PO (83 prefix): processed like a material invoice, plus the EKBE GRN check, the default
+    HSN and 194C only at the robot."""
+    po = (po or "").strip()
+    return is_valid_po(po) and po[:2] in SUBCONTRACT_PO_PREFIXES
+
+
+def is_processable_po(po: str) -> bool:
+    """Material (51/61) or subcontract (83) PO - the only series that are extracted and posted."""
+    return is_material_po(po) or is_subcontract_po(po)
+
+
 def is_material_po(po: str) -> bool:
-    """Returns True if the PO is a KTFL material PO (51/61 prefix). Only these are allowed."""
+    """Returns True if the PO is a KTFL material PO (51/61 prefix)."""
     po = (po or "").strip()
     if not is_valid_po(po):
         return False

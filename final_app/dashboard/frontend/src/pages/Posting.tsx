@@ -88,7 +88,7 @@ export default function Posting() {
           <tbody>
             {d?.items.map(i => (
               <tr key={i.id}>
-                <td className="mono poref click" style={{ cursor: 'pointer' }} onClick={() => nav(`/invoice/${i.id}`)}>{i.invoice_number}</td>
+                <td className="mono poref click" style={{ cursor: 'pointer' }} onClick={() => nav(`/invoice/${i.id}`, { state: { from: '/posting' } })}>{i.invoice_number}</td>
                 <td className="vend"><b>{i.vendor}</b></td>
                 <td className="poref">{i.po_number}<span>{i.grn_number}</span></td>
                 <td className="amt num" style={{ textAlign: 'right' }}>{inr(i.total)}</td>

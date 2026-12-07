@@ -453,3 +453,27 @@ tbody tr.click{cursor:pointer}
 .offline-bar{background:#fff0f0;border-bottom:2px solid #e60000;color:#a30000;font-size:13px;font-weight:600;padding:7px 16px;text-align:center}
 
 .final-status{margin:0 0 12px;padding:8px 12px;border-radius:8px;background:#f1f5f9;border:1px solid #cbd5e1;color:#0f172a;font-size:14px}
+
+/* ---- Dashboard (Power BI + built-in charts) ---- */
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button.on{background:#006CB7;color:#fff}
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+.chart-card.wide{grid-column:1 / -1}
+.chart-card h3{margin:0 0 2px;font-size:14px}
+.chart-card .cap{color:var(--muted);font-size:12px;margin-bottom:8px}
+.chart-svg{width:100%;height:auto;display:block}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.chart-legend.col{flex-direction:column;gap:6px;margin:0}
+.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.chart-legend b{color:var(--ink);margin-left:4px}.chart-legend em{font-style:normal;margin-left:4px}
+.hbars{display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.hbar{display:grid;grid-template-columns:150px 1fr 34px;align-items:center;gap:10px;font-size:12.5px}
+.hbar .hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .ht{background:#ececec;border-radius:5px;height:12px;overflow:hidden}
+.hbar .ht span{display:block;height:100%;background:#006CB7;border-radius:5px}
+.hbar b{text-align:right}
+.pbi-frame{width:100%;height:calc(100vh - 330px);min-height:480px;border:0;display:block}
+@media (max-width:900px){.chart-grid{grid-template-columns:1fr}}
+@media print{.side,.appbar,.no-print{display:none!important}.main{padding:0!important}.chart-card{break-inside:avoid;box-shadow:none}}

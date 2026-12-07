@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from .textutil import clean_grn, clean_po, grn_is_valid, is_material_po, is_service_po, is_valid_po
+from .textutil import clean_grn, clean_po, grn_is_valid, is_material_po, is_service_po, is_subcontract_po, is_valid_po
 
 _RUN = re.compile(r"\d(?:[\d \-/.]{4,}\d)")
 
@@ -16,7 +16,7 @@ _RUN = re.compile(r"\d(?:[\d \-/.]{4,}\d)")
 def classify(v: str) -> str:
     if grn_is_valid(v):
         return "GRN"
-    if is_material_po(v):
+    if is_material_po(v) or is_subcontract_po(v):
         return "PO"
     if is_valid_po(v) and is_service_po(v):
         return "SERVICE_PO"

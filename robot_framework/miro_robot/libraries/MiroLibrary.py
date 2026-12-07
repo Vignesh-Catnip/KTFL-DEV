@@ -21,7 +21,8 @@ from robot.api.deco import keyword, library        # noqa: E402
 
 from miro.config import load_config                # noqa: E402
 from miro.db import MiroDb                         # noqa: E402
-from miro.matching import MiroDataError, extract_journal_number, plan_hsn, plan_selection   # noqa: E402
+from miro.matching import (MiroDataError, extract_journal_number, is_subcontract, plan_hsn, plan_selection,   # noqa: E402
+                           with_default_hsn)   # noqa: E402
 from miro.miro_screen import MiroScreen, connect_sap       # noqa: E402
 from miro.sapgui import (SapError, SapTimeoutError, SapWatchdog, dismiss_crash_dialogs, kill_sap,   # noqa: E402
                          sap_not_responding)
@@ -206,10 +207,11 @@ class MiroLibrary:
     @keyword("Fix Withholding Tax")
     @_track
     def fix_withholding_tax(self, invoice):
-        """Withholding tax tab: keep only the 194Q TDS line (PO series 51 / 61), clear every other WTax code."""
+        """Withholding tax tab: keep only the 194Q TDS line (PO series 51 / 61) - or only 194C for subcontract invoices
+        (PO series 83) - and clear every other WTax code."""
         start = len(self.miro.log)
         try:
-            self.miro.handle_withholding_tax()
+            self.miro.handle_withholding_tax("194C" if is_subcontract(invoice) else "194Q")
             self._check_abap(invoice, "withholding_tax")
         finally:                                        # show what the step saw / did, also when it failed
             for line in self.miro.log[start:]:
@@ -248,11 +250,18 @@ class MiroLibrary:
     def check_hsn(self, invoice):
         """HSN/SAC column of the selected GRN rows must equal the HSN in the database;
         different -> the cell is overwritten with the DB value."""
-        if not self.cfg.check_hsn or not self._plan:
+        sub = is_subcontract(invoice)
+        if (not self.cfg.check_hsn and not sub) or not self._plan:
             return
         rows = {r.index: r for r in self.miro.read_rows()}
         selected = [rows[r.index] for r in self._plan.rows if r.index in rows]
-        changes, notes = plan_hsn(selected, invoice, self.cfg.amount_tolerance)
+        if sub:                                                    # PO series 83: every row must carry the default HSN
+            hsn = self.cfg.subcontract_default_hsn
+            self.miro.note(f"Subcontract invoice (PO {invoice.get('po_number')}): HSN must be {hsn}")
+            logger.info(f"Subcontract invoice: HSN must be {hsn} (invoice HSN ignored)", also_console=True)
+            changes, notes = plan_hsn(selected, with_default_hsn(invoice, hsn), self.cfg.amount_tolerance)
+        else:
+            changes, notes = plan_hsn(selected, invoice, self.cfg.amount_tolerance)
         for n in notes:
             self.miro.note(n)
             logger.info(n, also_console=True)

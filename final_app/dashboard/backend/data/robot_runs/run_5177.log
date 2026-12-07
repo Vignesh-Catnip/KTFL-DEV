@@ -1,0 +1,135 @@
+========================================================================================================================
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                         
+========================================================================================================================
+MIRO mode: POST | company code 2000 | source status MATCHED | SAP backend gui
+Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | step delay: 1.5s
+[ WARN ] MIRO_MODE=POST - invoices WILL be posted in SAP
+Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_INVOICE_ID is set: process only that one in... 2 invoice(s) with status MATCHED waiting for MIRO
+SAP session ready (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+=== Invoice 1702/2026-2027 | PO 6100015411 | GRN 5000340793 | total 97190.7 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Press Enter (popup)
+  > Type INVFO-BLDAT = 31.07.2026
+  > Type INVFO-XBLNR = 1702/2026-2027
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100015411
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2001
+  > Type INVFO-SECCO = 2001
+  > Type INVFO-SGTXT = PLYWOOD BOX WITH PARTITION D#735
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Press button DESELECT_ALL
+  > Tick item row 41
+  > Press Enter
+  > Press button REFRESH
+  > Reading MIRO item table (all rows, Reference Document column)
+Refresh: rows [41] kept, other rows removed -> now rows [1]
+Selected 1 row(s) [1] for GRN 5000340793 = 82,365.00 (invoice taxable 82,365.00); other GRNs left unselected: ['5000249106', '5000251910', '5000254091', '5000255957', '5000258586', '5000261104', '5000264275', '5000267243', '5000268728', '5000274169', '5000276241', '5000277825', '5000280389', '5000281681', '5000286752', '5000289904', '5000296424', '5000299447', '5000303294', '5000306426', '5000309934', '5000311166', '5000315367', '5000317955', '5000323277', '5000329392', '5000333178', '5000336067', '5000342426', '5000360361', '5000362020']
+  > Reading MIRO item table (all rows, Reference Document column)
+HSN row 1: 44129990 OK (only HSN on invoice)
+  > Press button RM08M-HEADER_COLLAPSE
+  > Open tab Basic data
+  > Type INVFO-WRBTR = 97190.70
+  > Press Enter
+  > Open tab Basic data
+Balance after amount: 0.00
+  > Balance 0.00 = OK, invoice total matches
+Balance OK (0.00)
+  > Open tab Details
+  > Type INVFO-BLART = X0
+  > Open tab Basic data
+Doc. Type set on Details tab: X0 (plant doc type of the invoice: X0 Invoice - Mundhwa)
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+Withholding tax tab open
+Withholding tax lines: [0] 194C- Payment to contractor/sub-contract = 'D3', [1] 194Q- TDS on Purchase of Goods = 'J0', [2] ? = '', [3] ? = '', [4] ? = '', [5] ? = ''
+Withholding tax: cleared ['194C- Payment to contractor/sub-contract']
+  > Press Simulate
+  > Press Cancel (F12) (popup)
+Simulate OK - Simulate Document in INR (Document currency) | Debit | 97,190.70 | Credit | 97,190.70 | Bal. | 0.00
+  > Press Save (Ctrl+S)
+POSTED: SAP document 5100205742 | Journal Entry 2725005863
+1702/2026-2027 -> POSTED
+=== Invoice 26-27/001152 | PO 6100020050 | GRN 5000360144 | total 144338.0 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 25.08.2026
+  > Type INVFO-XBLNR = 26-27/001152
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 6100020050
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2022
+  > Type INVFO-SECCO = 2022
+  > Type INVFO-SGTXT = HOBBING FIX. GEAR IDLER 1ST/2ND-MHI M/C
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Press button DESELECT_ALL
+  > Tick item row 7
+  > Tick item row 8
+  > Press Enter
+  > Press button REFRESH
+  > Reading MIRO item table (all rows, Reference Document column)
+Refresh: rows [7, 8] kept, other rows removed -> now rows [1, 2]
+Selected 2 row(s) [1, 2] for GRN 5000360144 = 122,320.00 (invoice taxable 122,320.00); other GRNs left unselected: ['5000358226', '5000358364', '5000360087', '5000360141', '5000360146', '5000360152', '5000370876']
+  > Reading MIRO item table (all rows, Reference Document column)
+HSN row 1: 84663020 OK (only HSN on invoice)
+HSN row 2: 84663020 OK (only HSN on invoice)
+  > Press button RM08M-HEADER_COLLAPSE
+  > Open tab Basic data
+  > Type INVFO-WRBTR = 144338.00
+  > Press Enter
+  > Open tab Basic data
+Balance after amount: 0.40
+  > Balance 0.40 not zero -> Details tab, Unpl. Del. Csts
+  > Open tab Details
+  > Type INVFO-BLART = X4
+  > Type INVFO-BEZNK = 0.40
+  > Press Enter
+Doc. Type set: X4 Invoice - AMBT1
+Unpl. Del. Csts 0.40 entered - balance 0
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+Withholding tax tab open
+Withholding tax lines: [0] 194C- Payment to contractor/sub-contract = 'D3', [1] 194Q- TDS on Purchase of Goods = 'J0', [2] ? = '', [3] ? = '', [4] ? = '', [5] ? = ''
+Withholding tax: cleared ['194C- Payment to contractor/sub-contract']
+  > Press Simulate
+  > Press Cancel (F12) (popup)
+Simulate OK - Simulate Document in INR (Document currency) | Debit | 144,338.00 | Credit | 144,338.00 | Bal. | 0.00
+  > Press Save (Ctrl+S)
+POSTED: SAP document 5100205743 | Journal Entry 2729005033
+26-27/001152 -> POSTED
+| PASS |
+------------------------------------------------------------------------------------------------------------------------
+  > Command field: /n
+  > Press Enter
+MIRO run finished: CHECKED 0 | PARKED 0 | POSTED 2 | REVIEW 0 | FAILED 0 | UNKNOWN 0 | SKIPPED 0
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                 | PASS |
+1 task, 1 passed, 0 failed
+========================================================================================================================
+Output:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261203_165143\output.xml
+Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261203_165143\log.html
+Report:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261203_165143\report.html

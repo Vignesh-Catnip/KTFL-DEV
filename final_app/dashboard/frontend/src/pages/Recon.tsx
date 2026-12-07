@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, type CompareRow, type CompareLine, type InvoiceDetail, type LensBox, type LensRect, type LensResult } from '../api'
 import { useAuth } from '../auth'
 import { Icon, ICONS, MiroTag, QueueTag, dt, inr, useToast } from '../ui'
@@ -478,6 +478,7 @@ function InvoiceDateRow({ editVal, dateRow, invoiceDate, writable, onChange }: {
 export default function Recon() {
   const { id } = useParams()
   const nav = useNavigate()
+  const loc = useLocation()
   const toast = useToast()
   const { can } = useAuth()
   const [d, setD] = useState<InvoiceDetail | null>(null)
@@ -540,8 +541,15 @@ export default function Recon() {
     const q = await save()
     if (!q) return
     if (q !== 'MATCHED') return toast('Cannot push yet', 'Resolve the open issues first - only matched invoices go to SAP', true)
-    try { const r = await api.push(iid); toast('Sent to MIRO robot', r.message); load() }
-    catch (e) { toast('Push failed', (e as Error).message, true) }
+    try {
+      const r = await api.push(iid)
+      toast('Sent to MIRO robot', r.message)
+      // done with this invoice: drop the edit focus and go back to the list it was opened from (fresh data, next invoice)
+      setEdits({}); setReso(''); setNote('')
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+      const from = (loc.state as { from?: string } | null)?.from ?? '/exceptions'
+      nav(from, { replace: true, state: { refreshed: Date.now() } })
+    } catch (e) { toast('Push failed', (e as Error).message, true) }
   }
 
   return (

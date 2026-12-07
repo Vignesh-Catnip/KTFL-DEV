@@ -48,7 +48,7 @@ export default function Dashboard() {
       const m = document.querySelector('.main')
       sessionStorage.setItem(LIST_KEY, JSON.stringify({ queue, plant, q, page, scroll: m ? m.scrollTop : 0 } satisfies ListState))
     } catch { /* storage unavailable: Back still works, just from the top */ }
-    nav(`/invoice/${id}`)
+    nav(`/invoice/${id}`, { state: { from: '/' } })
   }
 
   const s = stats

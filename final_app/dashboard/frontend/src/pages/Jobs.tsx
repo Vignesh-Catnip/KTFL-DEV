@@ -75,7 +75,7 @@ export default function Jobs() {
                 <td>{j.queue && <QueueTag q={j.queue} />}{j.status === 'DUPLICATE' && <span className="muted"> already in system</span>}{j.status === 'EXCEPTION' && <span className="muted" title={j.error || ''}> {j.error || 'moved to exception folder'}</span>}</td>
                 <td className="date">{dt(j.created_at)}</td>
                 <td className="row-actions">
-                  {j.invoice_id && <button className="btn sm" onClick={() => nav(`/invoice/${j.invoice_id}`)}>Open</button>}
+                  {j.invoice_id && <button className="btn sm" onClick={() => nav(`/invoice/${j.invoice_id}`, { state: { from: '/jobs' } })}>Open</button>}
                   {(j.status === 'FAILED' || j.status === 'EXCEPTION') && can('approver') && <button className="btn sm" onClick={() => api.retryJob(j.id).then(load)}>Retry</button>}
                 </td>
               </tr>

@@ -24,7 +24,8 @@ from .normalize import normalize
 from .persist import (apply_state, audit, find_duplicate, header_from_invoice, save_new_invoice,
                       sync_lines)
 from .sap import SapGateway, get_sap, sap_enrich
-from .textutil import (clean_grn, grn_is_valid, is_material_po, is_service_po, is_valid_po, snap_gst_rate)
+from .textutil import (clean_grn, grn_is_valid, is_material_po, is_processable_po, is_service_po, is_subcontract_po,
+                       is_valid_po, snap_gst_rate)
 from .validate import validate
 from .vlm import VlmClient, get_vlm
 
@@ -149,18 +150,19 @@ def _exception_reason(h: dict, lines: list[dict], ev: "evmod.Evidence") -> tuple
     pos = [p for p in ([h.get("po_number") or ""] + list(h.get("po_numbers_printed") or [])
                        + str(h.get("po_numbers_all") or "").split(",")) if p]
     svc = [p for p in pos if is_service_po(p.strip()) and p not in ev.phones and evmod.corroborates_po(ev, p)]
-    if svc and not is_material_po(h.get("po_number") or ""):
-        return "po_series_mismatch", f"PO {svc[0]} is not a 51/61 series PO (service PO 81/82/83) - only PO series 51 and 61 are processed"
+    if svc and not is_processable_po(h.get("po_number") or ""):
+        return "po_series_mismatch", f"PO {svc[0]} is not a 51/61/83 series PO (service PO 81/82) - only PO series 51, 61 and 83 are processed"
     po_main = (h.get("po_number") or "").strip()
     # same safeguard as for service POs: the OCR text must show that number (a phone / mis-read digit never exiles an invoice)
-    if (po_main and is_valid_po(po_main) and not is_material_po(po_main)
+    if (po_main and is_valid_po(po_main) and not is_processable_po(po_main)
             and po_main not in ev.phones and evmod.corroborates_po(ev, po_main)):
-        return "po_series_mismatch", f"PO {po_main} is not a 51/61 series PO - only PO series 51 and 61 are processed"
+        return "po_series_mismatch", f"PO {po_main} is not a 51/61/83 series PO - only PO series 51, 61 and 83 are processed"
     # SAC = the HSN of the main (highest value) row; a stray service row (loading charge 9965...) must not decide it
     main = str(h.get("hsn_sac") or "").strip()
     if not main and lines:
         main = str(max(lines, key=lambda l: float(l.get("amount") or 0)).get("hsn_sac") or "").strip()
-    if re.match(r"^99\d{2,}", main) and evmod.corroborates_sac(ev, main):
+    if (re.match(r"^99\d{2,}", main) and evmod.corroborates_sac(ev, main)
+            and not is_subcontract_po(po_main)):               # subcontract (83) invoices carry a 99xxxx SAC by design
         return "sac_99", f"SAC {main} (starts with 99 = service) - only material invoices are processed"
     return None
 
@@ -252,7 +254,7 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
     _veto_service_po_by_model(vlm, images, h, ev, filename)
 
     # No material PO yet -> many vendors (SLR ...) print none and the PO is handwritten: look for it once, focused.
-    if not is_material_po(h.get("po_number") or "") and hasattr(vlm, "read_handwritten_po"):
+    if not is_processable_po(h.get("po_number") or "") and hasattr(vlm, "read_handwritten_po"):
         step("Looking for a handwritten PO")
         hw_po = ""
         try:
@@ -263,7 +265,7 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
             log.info("%s: handwritten PO %s", filename, hw_po)
             h["po_number"] = hw_po
             h["field_sources"]["po_number"] = "VISION_HANDWRITTEN"
-            h["po_numbers_printed"] = [p for p in h.get("po_numbers_printed", []) if is_material_po(p)]
+            h["po_numbers_printed"] = [p for p in h.get("po_numbers_printed", []) if is_processable_po(p)]
 
     exc = _exception_reason(h, lines, ev)
     if exc:

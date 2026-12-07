@@ -1022,8 +1022,17 @@ class MiroScreen:
     def _wt_is_194q(r: dict) -> bool:
         return "194Q" in r["name"].upper() or (not r["name"] and r["code"] == MiroScreen._WT_KEEP_CODE)
 
-    def handle_withholding_tax(self) -> None:
-        """Withholding tax tab: keep ONLY the 194Q TDS line, clear the WTax code of every other line.
+    @staticmethod
+    def _wt_is_keep(r: dict, keep: str) -> bool:
+        """The line of the withholding tax type to keep. 194Q keeps its old rule (name or code J0); other types
+        (194C for subcontract invoices) are recognised by the type in the line's name."""
+        if keep.upper() == "194Q":
+            return MiroScreen._wt_is_194q(r)
+        return keep.upper() in r["name"].upper()
+
+    def handle_withholding_tax(self, keep: str = "194Q") -> None:
+        """Withholding tax tab: keep ONLY the `keep` TDS line (194Q for material invoices, 194C for subcontract
+        invoices), clear the WTax code of every other line.
         Same SAP calls as the recording: select tab tabpHEADER_WT; for each other row
         ctxtACWT_ITEM-WT_WITHCD[1,<row>] .text = "" / .setFocus / .caretPosition = 0.
         Raises MiroDataError when the 194Q line is not there at the end (nothing may be posted then)."""
@@ -1040,7 +1049,7 @@ class MiroScreen:
         self.note("Withholding tax lines: " + (", ".join(f"[{r['row']}] {r['name'] or '?'} = '{r['code']}'" for r in rows) or "none"))
         removed = []
         for r in rows:
-            if self._wt_is_194q(r) or (not r["name"] and not r["code"]):
+            if self._wt_is_keep(r, keep) or (not r["name"] and not r["code"]):
                 continue
             cell = self.s.find(self._WT_CELL.format(row=r["row"]))
             n = r["row"]
@@ -1062,9 +1071,9 @@ class MiroScreen:
             self._wt_com("handle SAP messages", lambda: self.handle_messages("withholding tax"))
             self.note(f"Withholding tax: cleared {removed}")
         left = self._wt_rows()
-        if not any(self._wt_is_194q(r) for r in left):
-            raise MiroDataError("Withholding tax: the 194Q TDS line is missing - invoice not posted")
-        others = [r for r in left if not self._wt_is_194q(r) and r["code"]]
+        if not any(self._wt_is_keep(r, keep) for r in left):
+            raise MiroDataError(f"Withholding tax: the {keep} TDS line is missing - invoice not posted")
+        others = [r for r in left if not self._wt_is_keep(r, keep) and r["code"]]
         if others:
             raise SapError(f"Withholding tax: other WTax code(s) could not be removed: {others}")
         self._wt_com("back to Basic data tab", lambda: self.select_tab("HEADER_TOTAL"))

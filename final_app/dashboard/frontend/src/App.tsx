@@ -13,6 +13,8 @@ import Posting from './pages/Posting'
 import Audit from './pages/Audit'
 import Jobs from './pages/Jobs'
 import Productivity from './pages/Productivity'
+import Analytics from './pages/Analytics'
+import SapExceptions from './pages/SapExceptions'
 
 function Shell() {
   const { user, logout } = useAuth()
@@ -69,11 +71,17 @@ function Shell() {
         <aside className={'side' + (sideOpen ? '' : ' side-closed')}>
           <div className="side-inner">
             <div className="grp">Workspace</div>
+            <NavLink className={({ isActive }) => 'nav-i' + (isActive ? ' on' : '')} to="/dashboard">
+              <Icon d={ICONS.chart} />Dashboard
+            </NavLink>
             <NavLink className={({ isActive }) => 'nav-i' + (isActive ? ' on' : '')} to="/" end>
               <Icon d={ICONS.grid} />Invoices<span className="cnt">{stats?.total ?? '–'}</span>
             </NavLink>
             <NavLink className={({ isActive }) => 'nav-i' + (isActive ? ' on' : '')} to="/exceptions">
               <Icon d={ICONS.warn} />Error Flow<span className="cnt">{open}</span>
+            </NavLink>
+            <NavLink className={({ isActive }) => 'nav-i' + (isActive ? ' on' : '')} to="/sap-exceptions">
+              <Icon d={ICONS.warn} />SAP Exception
             </NavLink>
             <NavLink className={({ isActive }) => 'nav-i' + (isActive ? ' on' : '')} to="/posting">
               <Icon d={ICONS.chart} />Auto Flow SAP Logs
@@ -104,6 +112,8 @@ function Shell() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/invoice/:id" element={<Recon />} />
+            <Route path="/dashboard" element={<Analytics />} />
+            <Route path="/sap-exceptions" element={<SapExceptions />} />
             <Route path="/exceptions" element={<Exceptions />} />
             <Route path="/posting" element={<Posting />} />
             <Route path="/jobs" element={<Jobs />} />

@@ -84,3 +84,6 @@ ROBOT_LOG_DIR=./data/robot_runs
 GRN_CUTOFF_DATE=2026-09-09
 
 ROBOT_STALL_MINUTES=5
+# ---- Subcontract invoices (PO series 83) ----
+# HSN used for every 83-series invoice, whatever the invoice itself prints
+SUBCONTRACT_DEFAULT_HSN=998898

@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import get_settings
 from .database import ensure_schema, get_engine, session_factory
-from .routers import auth, doctypes, flows, invoices, robot as robot_router
+from .routers import auth, doctypes, flows, invoices, reports, robot as robot_router
 from .security import seed_admin
 from .services import error_flow, robot, worker  # noqa: F401  (error_flow registers its listeners)
 from .services.gst import load_gst_master
@@ -69,7 +69,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="ClearMatch", version="1.0.0", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=cfg.cors_list, allow_credentials=True,
                        allow_methods=["*"], allow_headers=["*"])
-    for r in (auth.router, invoices.router, flows.router, robot_router.router, doctypes.router):
+    for r in (auth.router, invoices.router, flows.router, reports.router, robot_router.router, doctypes.router):
         app.include_router(r)
     dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
     if dist.is_dir():                                # one-process deployment: API + built dashboard

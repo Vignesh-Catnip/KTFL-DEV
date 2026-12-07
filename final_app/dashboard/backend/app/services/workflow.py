@@ -7,7 +7,7 @@
                             - MATCHED (waiting for robot)
                             - RECONCILE (waiting for manual fix)
       3. output/          ONLY successfully posted invoices land here.
-                          File is renamed on arrival: <GRN>_<Journal>_invoice.pdf
+                          File is renamed on arrival (once): <GRN>_<Journal>_<InvoiceNo>.pdf
       4. exception/
             ocr_error/    Any extraction failure (OCR/VLM error, duplicate, service PO, corrupt PDF)
             sap_error/    Any SAP / robot failure (ABAP error, already posted, tax code error, etc.)
@@ -28,6 +28,7 @@ from __future__ import annotations
 import logging
 import re
 import shutil
+import threading
 import time
 from pathlib import Path
 
@@ -135,26 +136,30 @@ def copy_into(src: Path | str, dest_dir: Path, name: str) -> Path:
 
 
 _JOURNAL_NO_RE = re.compile(r"journal\s*(?:entry)?\s*(?:no\.?|number|nr\.?)?\s*[:#]?\s*(\d{6,12})", re.I)
+_sweep_lock = threading.RLock()          # the watcher and the post-run sweep must never rename the same file together
 
 
 def journal_number(inv: Invoice) -> str:
-    """The SAP journal entry number (invoice posted); falls back to the message text, then the MIRO document number."""
+    """The SAP journal entry number of a posted invoice ('' when none was captured).
+    The SAP document number is NEVER used for a file name."""
     jn = (getattr(inv, "miro_journal_number", None) or "").strip()
     if not jn:
         m = _JOURNAL_NO_RE.search(inv.miro_message or "")
         jn = m.group(1) if m else ""
-    return jn or (inv.miro_doc_number or "").strip()
+    return jn
 
 
-def final_name(inv: Invoice, current: Path) -> str:
-    """Name for a posted invoice: <GRN>_<SAP journal entry no>_invoice.pdf (MIRO document no only when no journal entry was captured)
+def final_name(inv: Invoice, current: Path) -> str | None:
+    """Name of a posted invoice: <GRN>_<SAP journal entry no>_<invoice no>.pdf   e.g. 123456_2728005640_INV001.pdf
+    None = no journal entry number known -> the file is NOT renamed (never a document-number name).
     Used ONLY when moving to output/ after a successful SAP post."""
-    if not (inv.miro_doc_number or "").strip():
-        return current.name
-    doc = journal_number(inv)
-    grn = (inv.grn_number or inv.invoice_number or "NOGRN").strip()
-    safe = lambda v: "".join(c if c.isalnum() or c in "-." else "-" for c in v)   # noqa: E731
-    return f"{safe(grn)}_{safe(doc)}_invoice{current.suffix.lower() or '.pdf'}"
+    jn = journal_number(inv)
+    if not jn:
+        return None
+    safe = lambda v: "".join(c if c.isalnum() or c in "-." else "-" for c in v.strip())   # noqa: E731
+    grn = safe(inv.grn_number or "") or "NOGRN"
+    num = safe(inv.invoice_number or "") or safe(current.stem)
+    return f"{grn}_{safe(jn)}_{num}{current.suffix.lower() or '.pdf'}"
 
 
 _JOURNAL_RE = re.compile(r"journal\s+entry\s+(\d{6,})\s+(\d{4})", re.I)
@@ -222,18 +227,31 @@ def place_exception(job: Job, reason: str) -> None:
         job.folder_path = str(new)
 
 
+def _first_rename(job: Job, cur: Path) -> bool:
+    """A posted PDF is renamed ONCE: only while it still carries the name it came in with (job.filename), or the
+    name it had when it was moved into processing. Anything else was renamed already - leave it."""
+    if cur.name == (job.filename or cur.name) or cur.name == Path(job.stored_path or "").name:
+        return True
+    return not re.match(r"^[^_]+_\d{6,12}_", cur.name)            # not already <GRN>_<journal>_<invoice>
+
+
 def place_posted(job: Job, inv: Invoice) -> None:
     """Robot successfully posted invoice in SAP:
-       processing/ → output/ with rename to <GRN>_<Journal>_invoice.pdf"""
+       processing/ → output/ with rename to <GRN>_<Journal>_<InvoiceNo>.pdf"""
     f = folders()
     if f["input"] is None or not job.folder_path:
         return
-    cur = Path(job.folder_path)
-    name = final_name(inv, cur)
-    new = move(cur, f["output"], name)
-    if new:
-        job.folder_path = str(new)
-        log.info("Posted invoice %s moved to output: %s", inv.id, new)
+    with _sweep_lock:
+        cur = Path(job.folder_path)
+        if not cur.is_file() or _inside(cur, f["output"]):
+            return                                                  # already placed (and renamed) once
+        name = final_name(inv, cur) if _first_rename(job, cur) else None
+        new = move(cur, f["output"], name)
+        if new:
+            job.folder_path = str(new)
+            log.info("Posted invoice %s moved to output: %s", inv.id, new)
+        if name is None:
+            log.warning("Posted invoice %s: no SAP journal entry number captured - PDF kept its name", inv.id)
 
 
 def place_posted_by_id(inv) -> None:
@@ -247,14 +265,15 @@ def place_posted_by_id(inv) -> None:
         from ..models import Job as _Job
         job = db.scalar(_select(_Job).where(_Job.invoice_id == inv.id).order_by(_Job.id.desc()).limit(1))
         if job and job.folder_path:
-            cur = Path(job.folder_path)
-            if cur.is_file():
-                name = final_name(inv, cur)
-                new = move(cur, f["output"], name)
-                if new:
-                    job.folder_path = str(new)
-                    db.commit()
-                    log.info("Posted invoice %s → output/%s", inv.id, name)
+            with _sweep_lock:
+                cur = Path(job.folder_path)
+                if cur.is_file() and not _inside(cur, f["output"]):
+                    name = final_name(inv, cur) if _first_rename(job, cur) else None
+                    new = move(cur, f["output"], name)
+                    if new:
+                        job.folder_path = str(new)
+                        db.commit()
+                        log.info("Posted invoice %s → output/%s", inv.id, new.name)
 
 
 def place_sap_error(job: Job) -> None:
@@ -299,8 +318,13 @@ def _inside(p: Path, base: Path | None) -> bool:
 
 
 def sweep() -> int:
+    with _sweep_lock:
+        return _sweep()
+
+
+def _sweep() -> int:
     """Called periodically by the watcher and after every robot run. The folders follow the dashboard / robot result:
-       POSTED / PARKED            -> output/  (renamed <GRN>_<Journal>_invoice.pdf), from wherever the file is
+       POSTED / PARKED            -> output/  (renamed once: <GRN>_<Journal>_<InvoiceNo>.pdf), from wherever the file is
        FAILED / REVIEW / UNKNOWN  -> exception/sap_error/   (the robot hit a SAP / data problem)
        re-queued (no MIRO status) -> back to processing/ when the file is in exception/sap_error/
     Returns the number of files moved."""
@@ -326,7 +350,10 @@ def sweep() -> int:
                     target = sap_err
             elif st in ("POSTED", "PARKED"):
                 if not _inside(cur, f["output"]):
-                    target, name = f["output"], final_name(inv, cur)
+                    target = f["output"]
+                    name = final_name(inv, cur) if _first_rename(job, cur) else None
+                elif cur.name == (job.filename or "") and final_name(inv, cur):
+                    target, name = cur.parent, final_name(inv, cur)   # posted before the journal entry was known: rename it once now
             elif st in ("FAILED", "REVIEW", "UNKNOWN"):
                 if sap_err is not None:
                     new_name = sap_error_name(inv, cur)               # already posted in SAP -> JN_<journal>_GRN_<grn>_<name>

@@ -12,6 +12,7 @@ export default function Exceptions() {
   const [err, setErr] = useState('')
   const load = () => api.exceptions(cat || undefined).then(x => { setD(x); setErr('') }).catch(e => setErr(e.message))
   useEffect(() => { load() }, [cat])
+  useEffect(() => { document.querySelector('.main')?.scrollTo?.(0, 0) }, [])   // back from a pushed invoice: top of the list, ready for the next one
   const c = (k: string) => d?.by_type[k] ?? 0
 
   return (
@@ -41,7 +42,7 @@ export default function Exceptions() {
         {d?.items.map(i => (
           <div key={i.id} className="errcard" style={{ borderTop: '1px solid var(--line, #e3e8ef)', padding: '14px 16px' }}>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-              <b className="mono" style={{ cursor: 'pointer', color: '#006CB7' }} onClick={() => nav(`/invoice/${i.id}`)}>{i.invoice_number || '—'}</b>
+              <b className="mono" style={{ cursor: 'pointer', color: '#006CB7' }} onClick={() => nav(`/invoice/${i.id}`, { state: { from: '/exceptions' } })}>{i.invoice_number || '—'}</b>
               <span>{i.vendor || '—'}</span>
               <span className="muted">PO {i.po_number || '—'} · GRN {i.grn_number || '—'}</span>
               <span className="muted" title="PDF file name" style={{ fontSize: 12 }}>📄 {i.filename}</span>
@@ -49,7 +50,7 @@ export default function Exceptions() {
               <span className="muted">{i.exception_type}</span>
               <span style={{ marginLeft: 'auto' }}>
                 {i.variance_amount ? <span className="varc p">Variance {inr(i.variance_amount)}</span> : null}
-                <button className="btn sm" style={{ marginLeft: 10 }} onClick={() => nav(`/invoice/${i.id}`)}>Open &amp; fix</button>
+                <button className="btn sm" style={{ marginLeft: 10 }} onClick={() => nav(`/invoice/${i.id}`, { state: { from: '/exceptions' } })}>Open &amp; fix</button>
               </span>
             </div>
             {i.issues.length > 0 && (

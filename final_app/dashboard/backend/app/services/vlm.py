@@ -261,7 +261,7 @@ class OllamaVlm:
                 continue
             for k in ("handwritten_po", "po"):
                 po = clean_po(ans.get(k))
-                if is_material_po(po):
+                if is_material_po(po) or is_subcontract_po(po):
                     return po
         return ""
 
@@ -298,12 +298,12 @@ class OllamaVlm:
         zeros: 5000410882 -> 510882) it is told what it answered and how many digits are expected, and sees a contrast-
         enhanced copy of the crop. 'raw' = what the model said (shown in the panel); 'error' = the call itself failed."""
         from .prompts import LENS_PROMPT
-        from .textutil import grn_is_valid, is_material_po, is_service_po, is_valid_po
+        from .textutil import grn_is_valid, is_material_po, is_service_po, is_subcontract_po, is_valid_po
 
         def good(n: str) -> bool:
             if expected_digits:                                   # the person said which field this is: just count the digits
                 return len(n) == expected_digits
-            return grn_is_valid(n) or is_material_po(n) or (is_valid_po(n) and is_service_po(n))
+            return grn_is_valid(n) or is_material_po(n) or is_subcontract_po(n) or (is_valid_po(n) and is_service_po(n))
 
         nums: list[str] = []
         raws: list[str] = []

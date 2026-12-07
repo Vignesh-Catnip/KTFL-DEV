@@ -184,7 +184,11 @@ def jobs(limit: int = 100, db: Session = Depends(get_db), _: User = Depends(curr
     invs = {i.id: i for i in db.scalars(select(Invoice).where(Invoice.id.in_([j.invoice_id for j in rows if j.invoice_id])))} if rows else {}
     return [{"final_status": final_status(j, invs.get(j.invoice_id)),
              "id": j.id, "filename": j.filename, "status": j.status, "stage": j.stage, "source": j.source,
-             "invoice_id": j.invoice_id, "queue": j.queue, "error": j.error, "by": j.created_by,
+             "invoice_id": j.invoice_id,
+             # the invoice's CURRENT queue (an edit + push turns Reconciliation into Matched), not the one at extraction time
+             "queue": (invs[j.invoice_id].queue if j.invoice_id in invs else j.queue),
+             "miro_status": (invs[j.invoice_id].miro_status if j.invoice_id in invs else None),
+             "error": j.error, "by": j.created_by,
              "created_at": iso(j.created_at), "finished_at": iso(j.finished_at)}
             for j in rows]
 

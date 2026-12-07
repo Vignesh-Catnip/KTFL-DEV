@@ -210,7 +210,7 @@ def push(invoice_id: int, db: Session = Depends(get_db), user: User = Depends(re
     if is_service_po(inv.po_number or ""):
         raise HTTPException(409,
             f"Service PO {inv.po_number} (prefix {(inv.po_number or '')[:2]}) cannot be posted through ClearMatch. "
-            f"Only material invoices with PO starting 51 or 61 are allowed. Process this invoice manually in SAP.")
+            f"Only material (51/61) and subcontract (83) invoices are allowed. Process this invoice manually in SAP.")
     if inv.miro_status in ("POSTED", "PARKED"):
         raise HTTPException(409, f"Invoice is already {inv.miro_status} in SAP — duplicate posting prevented. "
                                f"SAP Journal Entry: {getattr(inv, 'miro_journal_number', None) or inv.miro_doc_number or 'see SAP logs'}")

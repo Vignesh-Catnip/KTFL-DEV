@@ -18,7 +18,9 @@ import re
 from ..config import get_settings
 from ..models import (QUEUE_BLOCKED, QUEUE_MATCHED, QUEUE_RECONCILE, STATUS_MANUAL, STATUS_MATCHED,
                       STATUS_REVIEW)
-from .textutil import (GSTIN_RE, GST_STANDARD_RATES, grn_is_valid, gstin_ok, is_service_po, is_valid_po, norm_hsn)
+from .subcontract import apply_default_hsn
+from .textutil import (GSTIN_RE, GST_STANDARD_RATES, grn_is_valid, gstin_ok, is_service_po, is_subcontract_po, is_valid_po,
+                       norm_hsn)
 
 BLOCK, RECON, INFO, WAIVED = "BLOCK", "RECON", "INFO", "WAIVED"
 
@@ -54,11 +56,29 @@ def hsn_agree(a: str, b: str) -> bool:
     return n >= 4 and a[:n] == b[:n]
 
 
+def check_subcontract(h: dict) -> list[dict]:
+    """PO series 83: the EKBE goods-receipt result (see services/subcontract.py). BLOCKED = never posted."""
+    if not is_subcontract_po(h.get("po_number")):
+        return []
+    e = h.get("ekbe_check") or {}
+    if e.get("checked") and not e.get("ok"):
+        return [issue(e.get("code") or "SUBCON_GRN_INVALID", BLOCK, "SAP", e.get("message", "GRN failed the EKBE check"),
+                      "grn_number", h.get("grn_number", ""))]
+    if h.get("grn_number") and not e.get("checked"):
+        return [issue(e.get("code") or "SUBCON_EKBE_NOT_CHECKED", RECON, "SAP",
+                      e.get("message") or "The subcontract GRN could not be checked in SAP table EKBE - "
+                      "check the SAP connection and push again", "grn_number", h.get("grn_number", ""))]
+    return []
+
+
 def check_hsn(h: dict, lines: list[dict]) -> list[dict]:
     """Every invoice line's HSN is compared with the HSN of the PO item that line was matched to in SQL
     (`sap_item_hsn`). Codes that cannot be tied to one item (header HSN of an invoice without line HSN, lines
     not found on the goods receipt) are compared with all HSN codes of the GRN's PO items."""
     out: list[dict] = []
+    if is_subcontract_po(h.get("po_number")):        # 83: the configured default HSN is used, nothing to compare
+        h["hsn_match"] = True
+        return []
     head = norm_hsn(h.get("hsn_sac"))
     pooled: set[str] = set()
     per_line: list[tuple[int, dict, str, list[str]]] = []
@@ -111,6 +131,7 @@ def validate(h: dict, lines: list[dict]) -> dict:
     cfg = get_settings()
     iss: list[dict] = []
     sap_on = bool(h.get("sap_checked"))
+    apply_default_hsn(h, lines)                      # PO series 83: HSN is always SUBCONTRACT_DEFAULT_HSN (no-op otherwise)
 
     # ---------------------------------------------------------------- mandatory data -> BLOCKED
     def need(key: str, label: str, code: str):
@@ -122,13 +143,13 @@ def validate(h: dict, lines: list[dict]) -> dict:
     need("vendor", "Vendor name", "MISSING_VENDOR")
     need("gstin", "Vendor GSTIN", "MISSING_GSTIN")
 
-    # ---- Service PO block (81/82/83): these invoices must NOT be extracted or posted ----
+    # ---- Service PO block (81/82): these invoices must NOT be extracted or posted (83 = subcontract: allowed) ----
     _po = h.get("po_number", "")
     if is_service_po(_po):
         iss.append(issue("SERVICE_PO_NOT_ALLOWED", BLOCK, "MISSING",
-                         f"PO {_po} is a service PO (prefix {_po[:2]}) — only material POs (51/61) "
+                         f"PO {_po} is a service PO (prefix {_po[:2]}) — only material (51/61) and subcontract (83) POs "
                          f"can be extracted and posted through ClearMatch. "
-                         f"Service invoices (81/82/83) must be processed manually.",
+                         f"Service invoices (81/82) must be processed manually.",
                          "po_number", _po))
     elif not is_valid_po(_po):
         iss.append(issue("MISSING_PO", BLOCK, "MISSING",
@@ -225,6 +246,7 @@ def validate(h: dict, lines: list[dict]) -> dict:
                          f"SAP has {h['sap_tax_code']}", "gst_tax_code", h["gst_tax_code"], h["sap_tax_code"]))
 
     iss += check_hsn(h, lines)
+    iss += check_subcontract(h)
 
     # ---------------------------------------------------------------- arithmetic on the invoice
     c, s, g = h.get("cgst", 0.0), h.get("sgst", 0.0), h.get("igst", 0.0)

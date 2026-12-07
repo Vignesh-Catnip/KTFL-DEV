@@ -156,6 +156,20 @@ def norm_hsn(v) -> str:
     return re.sub(r"\D", "", str(v or ""))
 
 
+def is_subcontract(invoice: dict) -> bool:
+    """PO series 83 = subcontract invoice (HSN 998898, withholding tax 194C only). 51 / 61 = material (194Q)."""
+    po = re.sub(r"\D", "", str(invoice.get("po_number") or ""))
+    return len(po) == 10 and po.startswith("83")
+
+
+def with_default_hsn(invoice: dict, hsn: str) -> dict:
+    """Copy of an 83-series invoice whose header and lines all carry the default HSN (the invoice's own HSN is ignored)."""
+    inv = dict(invoice)
+    inv["hsn_sac"] = hsn
+    inv["lines"] = [{**l, "hsn_sac": hsn} for l in (invoice.get("lines") or [])]
+    return inv
+
+
 def plan_hsn(rows: list, invoice: dict, amount_tolerance: float = 1.0) -> tuple[dict, list]:
     """
     Expected HSN for every selected MIRO row, from the database.

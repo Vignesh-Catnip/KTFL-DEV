@@ -24,6 +24,7 @@ from sqlalchemy.engine import URL, Engine
 
 from ..config import Settings, get_settings
 from .linematch import compare_lines
+from .subcontract import check_ekbe
 from .textutil import (clean, fmt_sap_date, is_valid_po, json_safe, norm_hsn, norm_key,
                        strip_zeros, to_float)
 
@@ -540,5 +541,6 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
     #    (with tolerance) in validate()
     # (the taxable value is NEVER taken from SQL - it is only compared with the GRN value in validate())
 
+    notes += check_ekbe(gw, h)                   # PO series 83 only (no-op for material invoices)
     h["sap_snapshot"] = json_safe(snapshot)
     return notes
