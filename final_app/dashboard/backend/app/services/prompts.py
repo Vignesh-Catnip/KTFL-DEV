@@ -137,8 +137,8 @@ FIELDS
   E-way bill (12 digits), IRN / Ack no., LR no., vehicle no., SO / delivery / shipment numbers, CIN, PAN, GSTIN.
   If no printed PO exists return "" - many vendors print none.
 - handwritten_po_raw: a PO WRITTEN BY HAND in pen (blue / black) or pencil anywhere on the page - often in the white
-  space beside "Transporter Details", near the stamps, in a margin or above the item table - e.g. "PO - 5100002448",
-  "po-51/2448", "PO 5100002448". Copy the digits as written. Look for it on EVERY invoice even when a printed PO box exists
+  space beside "Transporter Details", near the stamps, in a margin or above the item table - e.g. "PO - 51xxxxxxxx",
+  "po-51/xxxx". Copy ONLY digits that are really visible; the examples here are placeholders, never output them. Look for it on EVERY invoice even when a printed PO box exists
   but is empty. Do not mix it up with the handwritten GRN (starts 50..., written in the stamp / top margin).
 - vendor_code: the KTFL vendor code ONLY if a value is printed after "Vendor Code" / "Customer Code" / "Supplier Code".
   If the value is blank, "Na", "NA" or "-", return "".
@@ -265,9 +265,9 @@ Rules:
 # Focused look for a handwritten PO (used only when no valid material PO was found by the main read).
 HANDWRITTEN_PO_PROMPT = """This is a page of an Indian tax invoice addressed to Kalyani Technoforge Ltd. The invoice does NOT
 print the buyer's purchase order number, so someone wrote it BY HAND with a pen (blue or black ink) or pencil, usually as
-"PO - 51XXXXXXXX" / "PO 61XXXXXXXX" / "P.O. 5100002448", in white space beside "Transporter Details", near the stamps,
+"PO - 51XXXXXXXX" / "PO 61XXXXXXXX" / "P.O. 51XXXXXXXX" (X = placeholder), in white space beside "Transporter Details", near the stamps,
 in a margin or above the item table.
-Find that handwritten PO number. A KTFL PO has exactly 10 digits and starts with 51 or 61 (for example 5100002448).
+Find that handwritten PO number. A KTFL PO has exactly 10 digits and starts with 51 or 61. Never answer with a number that is not written on THIS page.
 Return JSON only: {"handwritten_po": "<10 digits or empty>", "where": "<short place description>"}
 Do NOT return: printed numbers, phone / mobile numbers, E-way bill numbers, invoice numbers, dates, vehicle numbers,
 or the handwritten GRN (the GRN starts with 50 and is written inside the receiving stamp or the top margin).
