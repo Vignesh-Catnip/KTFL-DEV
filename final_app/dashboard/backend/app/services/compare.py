@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 from ..models import Invoice
-from .textutil import norm_hsn, to_float
+from ..config import get_settings
+from .textutil import is_subcontract_po, norm_hsn, to_float
 from .validate import exception_type, hsn_agree
 
 
@@ -34,7 +35,8 @@ def build_compare(inv: Invoice) -> dict:
     hs = snap.get("hsn") or {}
     grn_hsn = ", ".join(sorted({v for k, vs in hs.items() if k.startswith("MSEG.") for v in vs}))
     po_hsn = ", ".join(sorted({v for k, vs in hs.items() if not k.startswith("MSEG.") for v in vs}))
-    hsn_state = ("MISSING" if not inv_hsn else "MISSING" if not sap_hsn and inv.sap_checked
+    sub = is_subcontract_po(inv.po_number)                       # 83: default HSN, never compared with SAP
+    hsn_state = ("OK" if sub else "MISSING" if not inv_hsn else "MISSING" if not sap_hsn and inv.sap_checked
                  else "MISMATCH" if inv.hsn_match is False else "OK")
     # GRN extraction (from the invoice) vs reconciliation with DATALAKE (SAP MSEG): BOTH / INVOICE_ONLY / DATALAKE_ONLY / NONE
     grn_dl = (snap.get("grn") if inv.grn_in_sap else "") or ""
@@ -67,7 +69,8 @@ def build_compare(inv: Invoice) -> dict:
         _row("gst_tax_code", "GST tax code", f"{inv.gst_tax_code or ''} ({inv.gst_percent or 0:g}%)",
              inv.sap_tax_code, inv.sap_tax_code, st("gst_tax_code")),
         _row("hsn_sac", "HSN / SAC / NCM", inv_hsn, grn_hsn, po_hsn or sap_hsn, hsn_state,
-             "HSN is read from the invoice only; SAP values are shown for comparison"),
+             (f"Subcontract invoice (PO 83): default HSN {get_settings().subcontract_default_hsn} is always used - "
+              "not compared with SAP") if sub else "HSN is read from the invoice only; SAP values are shown for comparison"),
     ]
     lines = [{
         "id": l.id, "item": l.item, "quantity": l.quantity, "uom": l.uom, "rate": l.rate, "amount": l.amount,

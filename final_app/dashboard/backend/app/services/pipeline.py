@@ -299,6 +299,13 @@ def get_vlm_name() -> str:
     return get_settings().model_vlm
 
 
+def _sync_job_queue(db: Session, inv: Invoice) -> None:
+    """Auto Extraction page: the job row shows the invoice's CURRENT queue (Reconciliation -> Matched after a fix)."""
+    from sqlalchemy import update
+    from ..models import Job
+    db.execute(update(Job).where(Job.invoice_id == inv.id).values(queue=inv.queue))
+
+
 def recheck_invoice(db: Session, inv: Invoice, *, actor: str | None = None,
                     manual_fields: set[str] | None = None, gw: SapGateway | None | bool = True,
                     action: str = "RECHECKED") -> dict:
@@ -316,5 +323,6 @@ def recheck_invoice(db: Session, inv: Invoice, *, actor: str | None = None,
                                "edited": sorted(manual_fields or []),
                                "issues": [i["message"] for i in h["issues"] if i["severity"] in ("BLOCK", "RECON")],
                                "sap_notes": notes}, actor, commit=False)
+    _sync_job_queue(db, inv)
     db.commit()
     return h

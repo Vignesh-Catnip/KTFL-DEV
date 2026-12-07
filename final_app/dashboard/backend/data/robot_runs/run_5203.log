@@ -1,0 +1,79 @@
+========================================================================================================================
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                         
+========================================================================================================================
+MIRO mode: POST | company code 2000 | source status MATCHED | SAP backend gui
+Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | step delay: 1.5s
+[ WARN ] MIRO_MODE=POST - invoices WILL be posted in SAP
+Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_INVOICE_ID is set: process only that one in... 1 invoice(s) with status MATCHED waiting for MIRO (invoice_id=1844)
+SAP session ready (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+=== Invoice 26-27/0375 | PO 8300008705 | GRN 5000346410 | total 68169.78 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Press Enter (popup)
+  > Type INVFO-BLDAT = 08.08.2026
+  > Type INVFO-XBLNR = 26-27/0375
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 8300008705
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Open tab Basic data
+  > Type INVFO-XMWST = True
+  > Type INVFO-MWSKZ = I3
+  > Tax code OK: I3
+  > Type INVFO-BUPLA = 2021
+  > Type INVFO-SECCO = 2021
+  > Type INVFO-SGTXT = DANA_FD_GEAR_CNC_01632
+  > Press Enter
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+  > Reading MIRO item table (all rows, Reference Document column)
+  > Press button DESELECT_ALL
+  > Tick item row 15
+  > Press Enter
+  > Press button REFRESH
+  > Reading MIRO item table (all rows, Reference Document column)
+Refresh: rows [15] kept, other rows removed -> now rows [1]
+Selected 1 row(s) [1] for GRN 5000346410 = 57,771.00 (invoice taxable 57,771.00); other GRNs left unselected: ['5000324596', '5000325174', '5000328255', '5000329891', '5000331875', '5000342526', '5000343837', '5000348432', '5000349267', '5000350968', '5000364785']
+  > Reading MIRO item table (all rows, Reference Document column)
+Subcontract invoice: HSN must be 998898 (invoice HSN ignored)
+HSN row 1: SAP '73261990' -> DB 998898 (only HSN on invoice) - will change
+  > Row 1: HSN '73261990' -> 998898
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+HSN corrected on 1 row(s)
+  > Press button RM08M-HEADER_COLLAPSE
+  > Open tab Basic data
+  > Type INVFO-WRBTR = 68169.78
+  > Press Enter
+  > Open tab Basic data
+Balance after amount: 0.00
+  > Balance 0.00 = OK, invoice total matches
+Balance OK (0.00)
+  > Open tab Details
+  > Type INVFO-BLART = X3
+  > Open tab Basic data
+Doc. Type set on Details tab: X3 (plant doc type of the invoice: X3 Invoice - Khed1)
+  > Open tab Basic data
+  > Press button RM08M-HEADER_COLLAPSE
+Withholding tax tab open
+Withholding tax lines: [0] 194C- Payment to contractor/sub-contract = 'D3', [1] ? = '', [2] ? = '', [3] ? = '', [4] ? = '', [5] ? = ''
+  > Press Simulate
+  > Press Cancel (F12) (popup)
+Simulate OK - Simulate Document in INR (Document currency) | Debit | 68,169.78 | Credit | 68,169.78 | Bal. | 0.00
+  > Press Save (Ctrl+S)
+POSTED: SAP document 5100205782 | Journal Entry 2728005662
+26-27/0375 -> POSTED
+| PASS |
+------------------------------------------------------------------------------------------------------------------------
+  > Command field: /n
+  > Press Enter
+MIRO run finished: CHECKED 0 | PARKED 0 | POSTED 1 | REVIEW 0 | FAILED 0 | UNKNOWN 0 | SKIPPED 0
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                 | PASS |
+1 task, 1 passed, 0 failed
+========================================================================================================================
+Output:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_151624\output.xml
+Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_151624\log.html
+Report:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_151624\report.html

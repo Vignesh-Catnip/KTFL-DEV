@@ -24,8 +24,8 @@ from sqlalchemy.engine import URL, Engine
 
 from ..config import Settings, get_settings
 from .linematch import compare_lines
-from .subcontract import check_ekbe
-from .textutil import (clean, fmt_sap_date, is_valid_po, json_safe, norm_hsn, norm_key,
+from .subcontract import enrich_subcontract
+from .textutil import (clean, fmt_sap_date, is_subcontract_po, is_valid_po, json_safe, norm_hsn, norm_key,
                        strip_zeros, to_float)
 
 log = logging.getLogger("clearmatch.sap")
@@ -194,6 +194,8 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
     h["sap_checked"] = False
     if gw is None:
         return ["SAP not connected - invoice could not be cross-checked"]
+    if is_subcontract_po(h.get("po_number")):                # PO series 83: EKBE only - no MSEG / EKKO / EKPO
+        return enrich_subcontract(gw, h, lines, allow_grn_switch)
     h["sap_checked"] = True
     src = h["field_sources"]
     base_amount_tol, round_tol = cfg.amount_tolerance, cfg.round_tolerance
@@ -541,6 +543,5 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
     #    (with tolerance) in validate()
     # (the taxable value is NEVER taken from SQL - it is only compared with the GRN value in validate())
 
-    notes += check_ekbe(gw, h)                   # PO series 83 only (no-op for material invoices)
     h["sap_snapshot"] = json_safe(snapshot)
     return notes

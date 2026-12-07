@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, type CompareRow, type CompareLine, type InvoiceDetail, type LensBox, type LensRect, type LensResult } from '../api'
 import { useAuth } from '../auth'
 import { Icon, ICONS, MiroTag, QueueTag, dt, inr, useToast } from '../ui'
@@ -479,6 +479,7 @@ function InvoiceDateRow({ editVal, dateRow, invoiceDate, writable, onChange }: {
 export default function Recon() {
   const { id } = useParams()
   const nav = useNavigate()
+  const loc = useLocation()
   const toast = useToast()
   const { can } = useAuth()
   const [d, setD] = useState<InvoiceDetail | null>(null)
@@ -543,8 +544,15 @@ export default function Recon() {
     const q = await save()
     if (!q) return
     if (q !== 'MATCHED') return toast('Cannot push yet', 'Resolve the open issues first - only matched invoices go to SAP', true)
-    try { const r = await api.push(iid); toast('Sent to MIRO robot', r.message); load() }
-    catch (e) { toast('Push failed', (e as Error).message, true) }
+    try {
+      const r = await api.push(iid)
+      toast('Sent to MIRO robot', r.message)
+      // done with this invoice: drop the edit focus and go back to the list it was opened from (fresh data, next invoice)
+      setEdits({}); setReso(''); setNote('')
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+      const from = (loc.state as { from?: string } | null)?.from ?? '/exceptions'
+      nav(from, { replace: true, state: { refreshed: Date.now() } })
+    } catch (e) { toast('Push failed', (e as Error).message, true) }
   }
 
   return (
@@ -633,6 +641,11 @@ export default function Recon() {
                 <Stat s={r.status} />
               </div>
               {r.field === 'grn_number' && GRN_MSG[grnState] && <div className={'grn-msg ' + GRN_MSG[grnState][0]}>{GRN_MSG[grnState][1]}</div>}
+              {r.field === 'hsn_sac' && isSub(d.po_number) && (
+                <div className="muted" style={{ fontSize: 11, margin: '-2px 0 6px' }}>
+                  Subcontract invoice (PO 83): default HSN <b className="mono">998898</b> is used - not compared with SAP.
+                </div>
+              )}
               {hsnBad && (
                 <div className="hsn-alert">
                   <b>✕ HSN MISMATCH</b> - Invoice HSN <b className="mono">{r.invoice || '—'}</b> does not match SAP HSN
@@ -654,7 +667,9 @@ export default function Recon() {
               <div className="cellbox po mono">plant {d.plant_code || '—'}</div>
               <Stat s={d.doc_type ? 'OK' : 'MISSING'} />
             </div>
-            <div className="muted" style={{ fontSize: 11.5, marginTop: 8 }}>HSN is read from the invoice only — the right-hand value is SAP's HSN, used just to compare.</div>
+            <div className="muted" style={{ fontSize: 11.5, marginTop: 8 }}>{isSub(d.po_number)
+              ? 'Subcontract invoice (PO 83): HSN is always the default 998898 (set in .env as SUBCONTRACT_DEFAULT_HSN) and is not compared with SAP.'
+              : "HSN is read from the invoice only — the right-hand value is SAP's HSN, used just to compare."}</div>
 
             {/* SAP re-lookup button when PO or GRN is manually edited */}
             {(writable && (edits.po_number !== undefined || edits.grn_number !== undefined)) ? (

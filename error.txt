@@ -1,153 +1,56 @@
-
-(venv) C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend>uvicorn app.main:app --host 0.0.0.0 --port 7000
-←[32mINFO←[0m:     Started server process [←[36m55312←[0m]
-←[32mINFO←[0m:     Waiting for application startup.
-2026-12-07 12:37:59,263 INFO clearmatch: GST master loaded: 61 codes
-2026-12-07 12:37:59,283 INFO clearmatch: Document type master: 0 rows added
-2026-12-07 12:37:59,294 INFO clearmatch.worker: PDF folders: {'input': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\Input-pdf', 'processing': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\processing', 'output': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\output', 'exception': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\exception'}
-2026-12-07 12:37:59,333 INFO clearmatch.robot: Robot ready (mode CHECK, folder C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot)
-←[32mINFO←[0m:     Application startup complete.
-←[32mINFO←[0m:     Uvicorn running on ←[1mhttp://0.0.0.0:7000←[0m (Press CTRL+C to quit)
-←[32mINFO←[0m:     10.7.11.24:56841 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56842 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56843 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56845 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:02,431 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56844 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:03,045 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56848 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56860 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56861 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56862 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56864 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:11,188 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56863 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:11,478 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56866 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56878 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56879 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56880 - "←[1mGET /api/posting HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56883 - "←[1mGET /api/robot/runs HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56890 - "←[1mGET /api/posting HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56892 - "←[1mGET /api/robot/runs HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56884 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56894 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56882 - "←[1mGET /api/robot/status HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56896 - "←[1mGET /api/robot/status HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:24,128 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56885 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:24,427 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56899 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56903 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:26,301 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56904 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56922 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56923 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56924 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:56925 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56927 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:56929 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:35,219 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56926 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:35,493 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56932 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56936 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56939 - "←[1mGET /api/invoices?q=510000&page=1&size=25 HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56941 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:38,055 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56937 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56945 - "←[1mGET /api/exceptions HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56948 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56951 - "←[1mGET /api/exceptions HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:39,148 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56949 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56955 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:40,445 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56956 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56969 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56970 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56971 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56973 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:53,865 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56972 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:54,173 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56976 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56985 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56986 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56987 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:56989 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:55,270 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56988 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:55,573 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:56991 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57001 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57002 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57003 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57004 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57006 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57008 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:59,345 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57005 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:38:59,634 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57011 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57026 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57027 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57028 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57029 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57031 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57033 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:39:10,467 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57030 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:39:10,747 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57036 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57045 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57046 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57047 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57048 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57051 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57052 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57060 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57061 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57062 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57063 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57066 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57067 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57075 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57076 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57079 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57080 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57081 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57082 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:39:11,517 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57049 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:39:11,651 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57065 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:39:11,729 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57078 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:39:12,019 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57087 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57091 - "←[1mPOST /api/auth/login HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57093 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57096 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57100 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57102 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:39:14,636 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57097 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:39:14,909 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57105 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57109 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:39:19,114 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57110 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57156 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57157 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57158 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57159 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57161 - "←[1mGET /api/invoices/1836 HTTP/1.1←[0m" ←[31m404 Not Found←[0m
-←[32mINFO←[0m:     10.7.11.24:57163 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:40:45,908 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57160 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:40:46,195 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57166 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
-←[32mINFO←[0m:     10.7.11.24:57170 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
-2026-12-07 12:40:53,920 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
-←[32mINFO←[0m:     10.7.11.24:57171 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+========================================================================================================================
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                         
+========================================================================================================================
+MIRO mode: POST | company code 2000 | source status MATCHED | SAP backend gui
+Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | step delay: 1.5s
+[ WARN ] MIRO_MODE=POST - invoices WILL be posted in SAP
+Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_INVOICE_ID is set: process only that one in... 1 invoice(s) with status MATCHED waiting for MIRO
+SAP session ready (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+=== Invoice 26-27/TX0941 | PO 8300005096 | GRN 5000342189 | total 47861.6 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Press Enter (popup)
+  > Type INVFO-BLDAT = 03.08.2026
+  > Type INVFO-XBLNR = 26-27/TX0941
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 8300005096
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+26-27/TX0941: first try failed (TECH: Keyword timeout 1 minute exceeded.) -> retrying once
+  > Command field: /n
+  > Press Enter
+=== RETRY 1/1: invoice 26-27/TX0941 ===
+  > Command field: /n
+  > Press Enter
+  > Command field: /nMIRO
+  > Press Enter
+  > Type INVFO-BLDAT = 03.08.2026
+  > Type INVFO-XBLNR = 26-27/TX0941
+  > Type INVFO-WAERS = INR
+  > Press Enter
+  > Type RM08M-EBELN = 8300005096
+  > Press Enter
+  > Reading MIRO item table (all rows, Reference Document column)
+[ WARN ] 26-27/TX0941: FAILED - Keyword timeout 1 minute exceeded.
+  > Command field: /n
+  > Press Enter
+26-27/TX0941 -> FAILED (after retry)
+[ WARN ] SAP RECOVERY started (after error: Keyword timeout 1 minute exceeded.)
+[ WARN ] SAP recovery attempt 1 failed: (-2147023170, 'The remote procedure call failed.', None, None)
+[ WARN ] SAP RECOVERY: ending SAP Logon / SAP GUI completely and starting SAP again
+[ WARN ] some SAP processes are still running after the kill
+SAP RECOVERY ok on attempt 2 after 75s (SESSION_MANAGER/SAPLSMTR_NAVIGATION/100)
+| PASS |
+------------------------------------------------------------------------------------------------------------------------
+  > Command field: /n
+  > Press Enter
+MIRO run finished: CHECKED 0 | PARKED 0 | POSTED 0 | REVIEW 0 | FAILED 1 | UNKNOWN 0 | SKIPPED 0 | SAP_RECOVERED 1
+Miro Posting :: KTFL - MIRO invoice entry robot                                                                 | PASS |
+1 task, 1 passed, 0 failed
+========================================================================================================================
+Output:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_150736\output.xml
+Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_150736\log.html
+Report:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\run_20261207_150736\report.html

@@ -15,8 +15,11 @@ from __future__ import annotations
 
 import logging
 
+import re
+from datetime import datetime, timezone
+
 from ..config import get_settings
-from .textutil import clean, is_subcontract_po
+from .textutil import clean, fmt_sap_date, is_subcontract_po, to_float
 
 log = logging.getLogger("clearmatch.subcontract")
 
@@ -77,7 +80,105 @@ def evaluate_ekbe(rows: list[dict], grn: str) -> dict:
             "message": f"GRN {grn}: referenced {len(refs)} times in EKBE, no reversal (102) - OK"}
 
 
-def check_ekbe(gw, h: dict) -> list[str]:
+_EKBE_SQL = ("SELECT e.EBELN, e.EBELP, e.BELNR, e.GJAHR, e.BUZEI, e.BEWTP, e.BWART, e.LFBNR, e.LFGJA, e.BUDAT, e.WERKS, e.XBLNR, e.MENGE, e.DMBTR, e.WRBTR "
+             "FROM dbo.EKBE e WHERE e.EBELN = :po")
+
+
+def _norm(v) -> str:
+    return re.sub(r"[^A-Z0-9]", "", clean(v).upper())
+
+
+def find_grn(rows: list[dict], h: dict, lines: list[dict]) -> tuple[str, list[str]]:
+    """GRN not printed on the invoice: pick it from the EKBE rows of the PO (BEWTP E, BWART 101, not cancelled)
+    by what the invoice says - vendor invoice no. (EKBE.XBLNR), line amounts (DMBTR), quantities (MENGE).
+    Returns (grn, []) when one document fits best, ('', [candidates]) when several fit equally, ('', []) otherwise."""
+    cfg = get_settings()
+    gr_docs: dict[str, list[dict]] = {}
+    for r in rows:
+        if clean(r.get("BEWTP")).upper() == "E" and clean(r.get("BWART")) == "101":
+            gr_docs.setdefault(clean(r.get("BELNR")), []).append(r)
+    cancelled = {_ref(r) for r in rows if clean(r.get("BWART")) == "102"}
+    gr_docs = {g: rs for g, rs in gr_docs.items() if g and g not in cancelled}
+    if not gr_docs:
+        return "", []
+    inv_no, sub = _norm(h.get("invoice_number")), to_float(h.get("subtotal"))
+    scores: dict[str, float] = {}
+    for g, rs in gr_docs.items():
+        amts, qtys = [to_float(r.get("DMBTR")) for r in rs], [to_float(r.get("MENGE")) for r in rs]
+        sc = 0.0
+        if inv_no and any(_norm(r.get("XBLNR")) == inv_no for r in rs):
+            sc += 3
+        if sub and abs(sum(amts) - sub) <= max(cfg.round_tolerance, sub * cfg.amount_tolerance):
+            sc += 3
+        for l in lines or []:
+            if l.get("amount") and any(abs(l["amount"] - a) <= cfg.round_tolerance for a in amts):
+                sc += 1
+            if l.get("quantity") and any(abs(l["quantity"] - q) < cfg.qty_tolerance for q in qtys):
+                sc += 0.5
+        scores[g] = sc
+    best = max(scores.values())
+    top = sorted(g for g, v in scores.items() if v == best)
+    if best <= 0:
+        return (next(iter(gr_docs)), []) if len(gr_docs) == 1 else ("", [])
+    return (top[0], []) if len(top) == 1 else ("", top)
+
+
+def enrich_subcontract(gw, h: dict, lines: list[dict], allow_grn_switch: bool = True) -> list[str]:
+    """SAP side of an 83-series invoice: ONLY the table EKBE is read (no MSEG / EKKO / EKPO).
+    Fills plant (EKBE.WERKS) and GRN date (EKBE.BUDAT) of the goods-receipt row, sets po_in_sap / grn_in_sap from
+    EKBE and runs the GRN rules (evaluate_ekbe). Nothing else is compared with SAP."""
+    notes: list[str] = []
+    src = h.setdefault("field_sources", {})
+    h["sap_checked"] = True
+    h["sap_mismatches"], h["line_mismatches"], h["grn_ambiguous"] = [], [], []
+    h["po_in_sap"], h["grn_in_sap"] = False, False
+    snap = {"checked_at": datetime.now(timezone.utc).isoformat(), "grn": clean(h.get("grn_number")),
+            "po": {}, "po_items": [], "gr_rows": [], "hsn": {}, "source": "EKBE only (subcontract PO)"}
+    po, grn = clean(h.get("po_number")), clean(h.get("grn_number"))
+    try:
+        rows = gw.rows(_EKBE_SQL + gw.mandt("e"), po=po)
+    except Exception as exc:                                     # table / column missing, connection lost ...
+        log.warning("EKBE read failed: %s", exc)
+        msg = f"EKBE (SAP) could not be read for PO {po}: {type(exc).__name__}"
+        h["ekbe_check"] = {"checked": False, "ok": False, "code": "SUBCON_EKBE_NOT_CHECKED", "message": msg}
+        h["sap_snapshot"] = snap
+        return [msg]
+    h["po_in_sap"] = bool(rows)
+    if not grn and rows and allow_grn_switch:                    # GRN not on the invoice -> find it from PO + invoice lines
+        grn, cands = find_grn(rows, h, lines)
+        if grn:
+            h["grn_number"], src["grn_number"] = grn, "SAP_EKBE"
+            snap["grn"] = grn
+            notes.append(f"grn_number <- SAP_EKBE (PO {po} + invoice no / line amounts): {grn}")
+        elif cands:
+            h["grn_ambiguous"] = cands
+            notes.append(f"GRN not on the invoice; several EKBE goods receipts fit: {', '.join(cands)}")
+        else:
+            notes.append(f"GRN not on the invoice and no EKBE goods receipt of PO {po} fits the invoice lines")
+    gr = [r for r in rows if clean(r.get("BELNR")) == grn and clean(r.get("BEWTP")).upper() == "E"
+          and clean(r.get("BWART")) == "101"]
+    h["grn_in_sap"] = bool(gr)
+    if gr:
+        snap["gr_rows"] = [{k: clean(v) for k, v in r.items()} for r in gr]
+        werks, budat = clean(gr[0].get("WERKS")), fmt_sap_date(gr[0].get("BUDAT"))
+        if werks and not h.get("plant_code"):
+            h["plant_code"], src["plant_code"], h["plant_source"] = werks, "SAP_EKBE", "SAP_EKBE"
+            notes.append(f"plant_code <- SAP_EKBE: {werks}")
+        elif werks and h.get("plant_code") != werks:
+            h["plant_code"], src["plant_code"], h["plant_source"] = werks, "SAP_EKBE", "SAP_EKBE"
+            notes.append(f"plant_code overwritten by SAP_EKBE: {werks}")
+        if budat:
+            h["grn_date"] = budat
+    if lines:
+        for l in lines:
+            if not l.get("plant_code") and h.get("plant_code"):
+                l["plant_code"] = h["plant_code"]
+    notes += check_ekbe(gw, h, rows=rows)
+    h["sap_snapshot"] = snap
+    return notes
+
+
+def check_ekbe(gw, h: dict, rows: list[dict] | None = None) -> list[str]:
     """Runs the EKBE check for an 83-series invoice and stores the result in h['ekbe_check']. Returns audit notes."""
     if not is_subcontract_po(h.get("po_number")):
         h.pop("ekbe_check", None)
@@ -87,8 +188,8 @@ def check_ekbe(gw, h: dict) -> list[str]:
         h["ekbe_check"] = {"checked": False, "ok": False, "code": "", "message": ""}   # the normal MISSING_GRN issue covers it
         return []
     try:
-        rows = gw.rows("SELECT e.EBELN, e.EBELP, e.BELNR, e.GJAHR, e.BUZEI, e.BEWTP, e.BWART, e.LFBNR, e.LFGJA, e.BUDAT "
-                       "FROM dbo.EKBE e WHERE e.EBELN = :po" + gw.mandt("e"), po=h["po_number"])
+        if rows is None:
+            rows = gw.rows(_EKBE_SQL + gw.mandt("e"), po=h["po_number"])
     except Exception as exc:                                     # table / column missing, connection lost ...
         log.warning("EKBE check failed: %s", exc)
         msg = f"EKBE (SAP) could not be read for PO {h['po_number']}: {type(exc).__name__}"
