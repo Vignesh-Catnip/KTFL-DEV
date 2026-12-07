@@ -19,6 +19,7 @@ import re
 from datetime import datetime, timezone
 
 from ..config import get_settings
+from .linematch import compare_lines
 from .textutil import clean, fmt_sap_date, is_subcontract_po, to_float
 
 log = logging.getLogger("clearmatch.subcontract")
@@ -125,7 +126,8 @@ def find_grn(rows: list[dict], h: dict, lines: list[dict]) -> tuple[str, list[st
 
 def enrich_subcontract(gw, h: dict, lines: list[dict], allow_grn_switch: bool = True) -> list[str]:
     """SAP side of an 83-series invoice: ONLY the table EKBE is read (no MSEG / EKKO / EKPO).
-    Fills plant (EKBE.WERKS) and GRN date (EKBE.BUDAT) of the goods-receipt row, sets po_in_sap / grn_in_sap from
+    Plus: invoice lines vs the EKBE GR rows (qty / amount, same matcher as material) and the PO-item tax code
+    (EKPO.MWSKZ - the only other table, EKBE.MWSKZ is empty). Fills plant (EKBE.WERKS) and GRN date (EKBE.BUDAT) of the goods-receipt row, sets po_in_sap / grn_in_sap from
     EKBE and runs the GRN rules (evaluate_ekbe). Nothing else is compared with SAP."""
     notes: list[str] = []
     src = h.setdefault("field_sources", {})
@@ -161,8 +163,39 @@ def enrich_subcontract(gw, h: dict, lines: list[dict], allow_grn_switch: bool = 
     if rows:
         snap["po"] = {"EBELN": po}
     if gr:
-        snap["gr_value"] = round(sum(to_float(r.get("DMBTR")) for r in gr), 2)   # shown on the match screen only
-        snap["gr_tax_code"] = next((clean(r.get("MWSKZ")) for r in gr if clean(r.get("MWSKZ"))), "")
+        grn_value = round(sum(to_float(r.get("DMBTR")) for r in gr), 2)
+        snap["gr_value"] = grn_value
+        if grn_value:
+            h["grn_amount"], src["grn_amount"] = grn_value, "SAP_EKBE"          # taxable value vs GRN value (validate)
+        # header level tax code: EKBE.MWSKZ, and when EKBE has none (NULL) the PO item tax code EKPO.MWSKZ
+        tax = next((clean(r.get("MWSKZ")) for r in gr if clean(r.get("MWSKZ"))), "")
+        if not tax:
+            try:
+                items = {clean(r.get("EBELP")) for r in gr}
+                for p in gw.rows("SELECT p.EBELP, p.MWSKZ FROM dbo.EKPO p WHERE p.EBELN = :po" + gw.mandt("p"), po=po):
+                    if clean(p.get("MWSKZ")) and (not items or clean(p.get("EBELP")) in items):
+                        tax = clean(p.get("MWSKZ"))
+                        src["sap_tax_code"] = "SAP_EKPO"
+                        break
+            except Exception as exc:
+                log.warning("EKPO tax code read failed: %s", exc)
+                notes.append(f"EKPO tax code could not be read: {type(exc).__name__}")
+        else:
+            src["sap_tax_code"] = "SAP_EKBE"
+        if tax:
+            h["sap_tax_code"] = tax
+            snap["gr_tax_code"] = tax
+        # invoice lines vs the EKBE goods-receipt rows (quantity / amount)
+        vision = [l for l in (lines or []) if l.get("source", "VISION") == "VISION"]
+        if vision:
+            from .linematch import compare_lines
+            grr = [{"MBLNR": clean(r.get("BELNR")), "EBELN": clean(r.get("EBELN")) or po, "EBELP": clean(r.get("EBELP")),
+                    "MENGE": r.get("MENGE") or 0, "DMBTR": r.get("DMBTR") or 0, "SGTXT": ""} for r in gr]
+            h["line_mismatches"], _extra = compare_lines(vision, grr, None)
+            for m in h["line_mismatches"]:
+                notes.append("MISMATCH " + m["message"])
+            if not h["line_mismatches"]:
+                notes.append(f"All {len(vision)} invoice lines match the EKBE goods receipt (qty and amount)")
         snap["gr_rows"] = [{k: clean(v) for k, v in r.items()} for r in gr]
         werks, budat = clean(gr[0].get("WERKS")), fmt_sap_date(gr[0].get("BUDAT"))
         if werks and not h.get("plant_code"):
@@ -173,10 +206,37 @@ def enrich_subcontract(gw, h: dict, lines: list[dict], allow_grn_switch: bool = 
             notes.append(f"plant_code overwritten by SAP_EKBE: {werks}")
         if budat:
             h["grn_date"] = budat
-    if lines:
-        for l in lines:
-            if not l.get("plant_code") and h.get("plant_code"):
-                l["plant_code"] = h["plant_code"]
+    # ---- amounts / quantities: invoice lines and taxable value against the EKBE goods-receipt rows ----
+    if gr:
+        h["grn_amount"] = snap["gr_value"]
+        src["grn_amount"] = "SAP_EKBE"
+        vision = [l for l in (lines or []) if l.get("source", "VISION") == "VISION"]
+        if vision:
+            ekbe_rows = [{"MBLNR": clean(r.get("BELNR")), "EBELN": clean(r.get("EBELN")), "EBELP": clean(r.get("EBELP")),
+                          "MENGE": r.get("MENGE"), "DMBTR": r.get("DMBTR"), "SGTXT": "", "WERKS": clean(r.get("WERKS"))}
+                         for r in gr]
+            h["line_mismatches"], extra = compare_lines(vision, ekbe_rows, {})
+            for m in h["line_mismatches"]:
+                notes.append("MISMATCH " + m["message"])
+            if not h["line_mismatches"]:
+                notes.append(f"All {len(vision)} invoice lines match the EKBE goods receipt (qty and amount)")
+    for l in lines or []:
+        if not l.get("plant_code") and h.get("plant_code"):
+            l["plant_code"] = h["plant_code"]
+    # ---- header data that EKBE does not carry: tax code from the PO item (EKPO.MWSKZ - EKBE.MWSKZ is empty) ----
+    try:
+        items = gw.rows("SELECT p.EBELN, p.EBELP, p.MWSKZ FROM dbo.EKPO p WHERE p.EBELN = :po" + gw.mandt("p"), po=po)
+        snap["po_items"] = [{k: clean(v) for k, v in r.items()} for r in items]
+        item_ids = {clean(r.get("EBELP")) for r in gr}
+        pick = [r for r in items if clean(r.get("EBELP")) in item_ids and clean(r.get("MWSKZ"))] or \
+               [r for r in items if clean(r.get("MWSKZ"))]
+        if pick:
+            h["sap_tax_code"], src["sap_tax_code"] = clean(pick[0]["MWSKZ"]), "SAP_EKPO"
+            snap["gr_tax_code"] = h["sap_tax_code"]
+            notes.append(f"sap_tax_code <- SAP_EKPO: {h['sap_tax_code']}")
+    except Exception as exc:
+        log.warning("EKPO tax code read failed: %s", exc)
+        notes.append(f"PO tax code (EKPO) could not be read: {type(exc).__name__}")
     notes += check_ekbe(gw, h, rows=rows)
     h["sap_snapshot"] = snap
     return notes

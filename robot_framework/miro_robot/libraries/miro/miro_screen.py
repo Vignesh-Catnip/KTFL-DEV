@@ -761,6 +761,7 @@ class MiroScreen:
                         (("po", i_po), ("po_item", i_item), ("ref_doc", i_ref), ("amount", i_amt),
                          ("quantity", i_qty), ("text", i_txt), ("hsn", i_hsn))}
             table = self._table()
+            self.s._show(None, f"Reading item rows {min(pos + n, total)}/{total}")      # heartbeat: the dashboard's stall watchdog sees output
             for r in range(n):
                 idx = pos + r
                 if idx in rows:

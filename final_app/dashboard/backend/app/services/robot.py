@@ -135,7 +135,7 @@ def status() -> dict:
         mode = robot_mode()
         return {"enabled": get_settings().robot_enabled, "configured": ok, "problem": why, "mode": mode,
                 "running": _running_id is not None, "running_id": _running_id,
-                "auto_run": get_settings().robot_auto_run, "waiting": pending_count(db, mode) if ok else 0,
+                "auto_run": get_settings().robot_auto_run, "po_series": "51,61,83", "waiting": pending_count(db, mode) if ok else 0,
                 "next_auto_in": max(0, int(_auto_due - time.time())) if _auto_due else None,
                 "backoff_in": max(0, int(_backoff_until - time.time())) if _backoff_until else None,
                 "last": run_dict(last) if last else None}
@@ -429,6 +429,7 @@ def _loop() -> None:
 
 def start() -> None:
     """Called at application start-up."""
+    log.info("robot: processes PO series 51 / 61 / 83 (code version with subcontract support)")
     global _thread, _running_id
     with session_factory()() as db:                              # a restart killed the robot's watcher, not the robot
         for r in db.scalars(select(RobotRun).where(RobotRun.status == "RUNNING")):
