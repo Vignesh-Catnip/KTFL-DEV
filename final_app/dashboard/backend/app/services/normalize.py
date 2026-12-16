@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from ..config import get_settings
+from .rawcharges import apply_raw_charges
 from .textutil import (clean, clean_po, fix_amounts, is_ktfl_po, fix_gstin, repair_gstin, split_double_gstin,
                        format_date, is_valid_po, to_float)
 
@@ -15,6 +16,7 @@ def new_header(filename: str = "") -> dict:
         "po_number": "", "po_numbers_printed": [], "gstin": "", "hsn_sac": "", "vendor_code": "",
         "plant_code": "", "plant_source": "", "company_code": "", "currency": "INR",
         "subtotal": 0.0, "cgst": 0.0, "sgst": 0.0, "igst": 0.0, "total_tax": 0.0, "total": 0.0,
+        "freight_charge": 0.0, "loading_packing_charge": 0.0, "insurance_charge": 0.0, "material_value": 0.0,
         "gst_rate_printed": 0.0, "buyer_gstin": "", "grn_number": "", "handwritten_references": "", "confidence": 0.0,
         "tax_code": "", "po_date": "", "grn_date": "", "grn_amount": None,
         "po_list": "", "multi_po_flag": False, "red_flag_reason": "",
@@ -81,6 +83,9 @@ def normalize(data: dict, filename: str):
         "igst": round(igst, 2), "total_tax": round(tax, 2), "total": round(total, 2),
         "round_off": round(to_float(data.get("round_off")), 2),
         "other_charges": round(to_float(data.get("other_charges")), 2),
+        "freight_charge": to_float(data.get("freight_charge")),
+        "loading_packing_charge": to_float(data.get("loading_packing_charge")),
+        "insurance_charge": to_float(data.get("insurance_charge")),
         "gst_rate_printed": to_float(data.get("gst_rate_percent")),
         "buyer_gstin": clean(data.get("buyer_gstin")).upper().replace(" ", "")[:15],
         "handwritten_references": clean(hw),
@@ -93,4 +98,7 @@ def normalize(data: dict, filename: str):
         if k in ("vendor", "invoice_number", "invoice_date", "po_number", "gstin", "hsn_sac",
                  "vendor_code", "plant_code", "currency", "subtotal", "cgst", "sgst", "igst",
                  "total_tax", "total") and v not in ("", None, 0, 0.0, [], False, {})}
+    charge_notes = apply_raw_charges(h, lines)           # raw material: freight / loading & packing (no-op without charges)
+    if charge_notes:
+        h.setdefault("evidence_notes", []).extend(charge_notes)
     return h, lines

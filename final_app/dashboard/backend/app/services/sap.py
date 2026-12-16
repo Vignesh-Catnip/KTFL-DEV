@@ -253,7 +253,7 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
                 sc += 0.5
             if item and any(len(t) >= 6 and (t in item or item in t) for t in texts):
                 sc += 2
-        sub = h["subtotal"]
+        sub = h.get("material_value") or h["subtotal"]      # raw material: taxable value without freight / packing
         if sub and sum(amts) and abs(sum(amts) - sub) <= max(round_tol, sub * base_amount_tol):
             sc += 5
         if use_po and is_valid_po(po_now) and any(clean(r["EBELN"]) == po_now for r in rows):

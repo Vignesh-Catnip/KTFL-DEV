@@ -53,6 +53,13 @@ class Settings(BaseSettings):
     amount_tolerance: float = 0.02           # 2 % invoice taxable value vs GRN value
     round_tolerance: float = 1.0             # INR slack for rounding
     qty_tolerance: float = 0.001
+
+    # ---- raw material invoices: freight / loading & packing / insurance charged per quantity unit (KG) ----
+    # Verified on the Global Aluminium samples: freight = qty x 3, loading & packing = qty x 1, insurance = qty x 0.2.
+    # 0 switches that single rule check off (the printed amount is still extracted and posted).
+    freight_rate_per_unit: float = 3.0
+    loading_packing_rate_per_unit: float = 1.0
+    insurance_rate_per_unit: float = 0.2
     ktfl_gstin_prefixes: str = "27AABCK0618A"
 
     # ---- files ----

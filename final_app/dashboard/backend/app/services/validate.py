@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 
 from ..config import get_settings
+from .rawcharges import check_raw_charges
 from ..models import (QUEUE_BLOCKED, QUEUE_MATCHED, QUEUE_RECONCILE, STATUS_MANUAL, STATUS_MATCHED,
                       STATUS_REVIEW)
 from .subcontract import apply_default_hsn
@@ -240,12 +241,13 @@ def validate(h: dict, lines: list[dict]) -> dict:
 
     sub, tax, total = h.get("subtotal", 0.0), h.get("total_tax", 0.0), h.get("total", 0.0)
     grn_amt = h.get("grn_amount")
-    if grn_amt and sub and abs(grn_amt - sub) > max(cfg.round_tolerance, sub * cfg.amount_tolerance):
+    msub = h.get("material_value") or sub              # raw material: the goods receipt carries the material only, not freight / packing
+    if grn_amt and msub and abs(grn_amt - msub) > max(cfg.round_tolerance, msub * cfg.amount_tolerance):
         iss.append(issue("GRN_VALUE_MISMATCH", RECON, "PRICE",
-                         f"Invoice taxable value {sub:,.2f} vs SAP goods-receipt value {grn_amt:,.2f}",
-                         "subtotal", f"{sub:,.2f}", f"{grn_amt:,.2f}", round(sub - grn_amt, 2)))
+                         f"Invoice {'material' if msub != sub else 'taxable'} value {msub:,.2f} vs SAP goods-receipt value {grn_amt:,.2f}",
+                         "subtotal", f"{msub:,.2f}", f"{grn_amt:,.2f}", round(msub - grn_amt, 2)))
         if not h.get("line_mismatches"):
-            variance_total = abs(sub - grn_amt)
+            variance_total = abs(msub - grn_amt)
     if h.get("tax_code_match") is False:
         iss.append(issue("TAX_CODE_MISMATCH", RECON, "TAX",
                          f"Invoice GST {h.get('gst_percent')}% maps to tax code {h['gst_tax_code']} but "
@@ -253,6 +255,8 @@ def validate(h: dict, lines: list[dict]) -> dict:
 
     iss += check_hsn(h, lines)
     iss += check_subcontract(h)
+    for m in check_raw_charges(h, lines):                  # raw material freight / loading & packing (no-op without charges)
+        iss.append(issue(m["code"], RECON, "PRICE", m["message"], m["field"], m["invoice_value"], m["expected"]))
 
     # ---------------------------------------------------------------- arithmetic on the invoice
     c, s, g = h.get("cgst", 0.0), h.get("sgst", 0.0), h.get("igst", 0.0)

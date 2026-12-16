@@ -21,7 +21,7 @@ def invoice_row(i: Invoice) -> dict:
     return {
         "id": i.id, "filename": i.filename, "vendor": i.vendor, "vendor_code": i.vendor_code,
         "invoice_number": i.invoice_number, "invoice_date": i.invoice_date, "po_number": i.po_number,
-        "grn_number": i.grn_number, "plant_code": i.plant_code, "doc_type": i.doc_type, "doc_type_desc": i.doc_type_desc, "subtotal": i.subtotal, "total": i.total,
+        "grn_number": i.grn_number, "plant_code": i.plant_code, "doc_type": i.doc_type, "doc_type_desc": i.doc_type_desc, "subtotal": i.subtotal, "total": i.total, "freight_charge": i.freight_charge or 0.0, "loading_packing_charge": i.loading_packing_charge or 0.0, "insurance_charge": i.insurance_charge or 0.0,
         "gst_tax_code": i.gst_tax_code, "gst_percent": i.gst_percent, "hsn_sac": i.hsn_sac, "sap_hsn": i.sap_hsn,
         "queue": i.queue, "status": i.status, "exception_type": exception_type(i.issues or []),
         "error_flow_status": i.error_flow_status,

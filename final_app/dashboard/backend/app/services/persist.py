@@ -8,13 +8,14 @@ from sqlalchemy.orm import Session
 
 from ..models import AuditLog, Invoice, InvoiceLine, InvoiceMaster
 from .normalize import new_header
+from .rawcharges import set_material_value
 from .textutil import norm_key
 
 # header key -> Invoice column (same name unless listed)
 _COLUMN_MAP = {"total_tax": "tax", "plant_code": "plant_code"}
 _DIRECT = (
     "filename", "vendor", "invoice_number", "invoice_date", "po_number", "gstin", "hsn_sac", "vendor_code",
-    "tax_code", "currency", "subtotal", "cgst", "sgst", "igst", "total", "grn_number",
+    "tax_code", "currency", "subtotal", "freight_charge", "loading_packing_charge", "insurance_charge", "cgst", "sgst", "igst", "total", "grn_number",
     "handwritten_references", "plant_code", "plant_source", "doc_type", "doc_type_desc", "po_date", "grn_date", "grn_amount", "po_list",
     "multi_po_flag", "red_flag_reason", "gst_percent", "gst_percent_component", "gst_nature", "gst_tax_code",
     "gst_tax_code_desc", "sap_tax_code", "tax_code_match", "validation_status", "validation_errors",
@@ -127,7 +128,9 @@ def header_from_invoice(inv: Invoice) -> tuple[dict, list[dict]]:
         "hsn_sac": inv.hsn_sac or "", "vendor_code": inv.vendor_code or "",
         "plant_code": inv.plant_code or "", "plant_source": inv.plant_source or "", "doc_type": inv.doc_type or "", "doc_type_desc": inv.doc_type_desc or "",
         "company_code": inv.company_code or "", "currency": inv.currency or "INR",
-        "subtotal": inv.subtotal or 0.0, "cgst": inv.cgst or 0.0, "sgst": inv.sgst or 0.0,
+        "subtotal": inv.subtotal or 0.0,
+        "freight_charge": inv.freight_charge or 0.0, "loading_packing_charge": inv.loading_packing_charge or 0.0,
+        "insurance_charge": inv.insurance_charge or 0.0, "cgst": inv.cgst or 0.0, "sgst": inv.sgst or 0.0,
         "igst": inv.igst or 0.0, "total_tax": inv.tax or 0.0, "total": inv.total or 0.0,
         "grn_number": inv.grn_number or "", "handwritten_references": inv.handwritten_references or "",
         "confidence": round((inv.confidence or 0) * 100, 1), "tax_code": inv.tax_code or "",
@@ -136,6 +139,7 @@ def header_from_invoice(inv: Invoice) -> tuple[dict, list[dict]]:
         "gst_percent": inv.gst_percent, "gst_percent_component": inv.gst_percent_component, "gst_nature": inv.gst_nature or "",
         "gst_tax_code": inv.gst_tax_code or "", "gst_tax_code_desc": inv.gst_tax_code_desc or "",
     })
+    set_material_value(h)                                  # raw material charges: taxable value without freight / packing
     lines = [{
         "item": l.item, "quantity": l.quantity or 0.0, "uom": l.uom or "", "rate": l.rate or 0.0,
         "hsn_sac": l.hsn_sac or "", "amount": l.amount or 0.0, "po_number": l.po_number or "",

@@ -131,7 +131,8 @@ FIELDS
 - invoice_number: the text under "Invoice No." / "Tax Invoice No." / "Bill No." Copy it fully, including prefixes and suffixes.
 - invoice_date: the invoice date exactly as printed.
 - po_number_raw: the KTFL purchase order number(s) PRINTED in a box labelled "PO No", "PO NO & Date", "Customer PO",
-  "Cust. PO No", "P.O. No." or "Buyer's Order No.". A KTFL PO is exactly 10 digits and starts 51, 61, 81, 82 or 83
+  "Cust. PO No", "P.O. No.", "Buyer's Order No." or "Party Ref No." / "Party's Ref. No." (some vendors print the
+  KTFL PO under this label - take it when the value is a 10-digit number starting 51, 61 or 83). A KTFL PO is exactly 10 digits and starts 51, 61, 81, 82 or 83
   (for example 5100001234). If several, separate with commas. NEVER take: phone / mobile numbers ("Mo. No.", "Ph. No.",
   "Tel", "Contact Detail"), the vendor's own order code ("Order No.: PS26Y-01408", "VERBAL ORDER"), "Customer Ref No.",
   E-way bill (12 digits), IRN / Ack no., LR no., vehicle no., SO / delivery / shipment numbers, CIN, PAN, GSTIN.
@@ -168,6 +169,17 @@ TOTALS (from the printed summary at the bottom, not from your own sums)
 - total: the printed final "Grand Total" / "Total Invoice Value" (the rounded payable amount).
 - currency: "INR" unless another currency is printed.
 
+RAW MATERIAL CHARGES (freight / loading and packing / insurance printed on the invoice - 0.0 when not printed or 0.00)
+- freight_charge: the printed Freight amount: the "Freight Charges" line of the totals block, or the "Freight" / "Fabrication/Freight"
+  column of the item table (the amount BELOW or beside the fabrication amount; add up all rows of the invoice).
+- loading_packing_charge: the printed "Loading and Packing Charges" line, or the "Packing" part of a "Packing/Insurance" column
+  (the FIRST amount of that cell; add up all rows).
+- insurance_charge: the printed "Insurance Charges" line, or the SECOND (smaller) amount of a "Packing/Insurance" cell (add up all rows).
+- These charges are normally ALREADY inside the taxable value (GST is charged on them). Do not put them into other_charges.
+- When the item table has a separate "Material Amount" column, the line amount is the MATERIAL AMOUNT, not the final row "Amount"
+  (that one also contains freight / packing / insurance).
+- When a table shows two quantities ("Qty (Aum)" in NO / pieces and "Qty (Um)" in KG), quantity is the KG weight with uom KG.
+
 GROSS WT vs NET WT RULE (applies to ALL invoices, not just HINDALCO):
 - When a table has BOTH a GROSS WT column AND a NET WT column, ALWAYS use the NET WT value as quantity. Never use GROSS WT.
 - When only one weight column exists (either GROSS WT or NET WT), use that value as quantity.
@@ -194,6 +206,9 @@ Return strictly valid JSON with exactly these keys, no markdown:
   "igst": 0.0,
   "round_off": 0.0,
   "other_charges": 0.0,
+  "freight_charge": 0.0,
+  "loading_packing_charge": 0.0,
+  "insurance_charge": 0.0,
   "total": 0.0,
   "lines": [
     {"item": "", "quantity": 0.0, "uom": "", "rate": 0.0, "hsn_sac": "", "amount": 0.0}
@@ -256,7 +271,7 @@ tax lines and grand total). Return JSON only:
 Rules:
 - subtotal = total TAXABLE value before tax (sum of the line amounts / "Taxable Amount" / "Assessable Value"). It is NOT the grand total.
 - cgst, sgst, igst = the tax AMOUNTS in rupees (not the % rates). Only one of (cgst+sgst) or igst is normally non-zero; use 0 for the other.
-- other_charges = freight / packing / insurance / TCS added outside the taxable value (0 if none). round_off = signed rounding (0 if none).
+- other_charges = freight / packing / insurance / TCS added AFTER the taxable value (0 if none; 0 when they are already inside the taxable value). round_off = signed rounding (0 if none).
 - total = final payable amount ("Grand Total" / "Invoice Total" / "Net Amount"), the number in the box that is also written in words.
 - Copy digits exactly, remove thousand separators, keep decimals. Indian grouping 13,25,688.00 -> 1325688.00.
 - If a value is not printed use 0. Do not calculate or guess: read."""

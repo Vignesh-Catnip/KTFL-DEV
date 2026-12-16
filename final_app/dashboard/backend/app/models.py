@@ -49,6 +49,9 @@ class Invoice(Base):
     business_place: Mapped[str | None] = mapped_column(String(100))
     currency: Mapped[str] = mapped_column(String(10), default="INR")
     subtotal: Mapped[float] = mapped_column(Float, default=0)
+    freight_charge: Mapped[float | None] = mapped_column(Float, default=0)             # raw material: Freight Charges (inside the taxable value)
+    loading_packing_charge: Mapped[float | None] = mapped_column(Float, default=0)     # raw material: Loading and Packing Charges
+    insurance_charge: Mapped[float | None] = mapped_column(Float, default=0)           # raw material: Insurance (printed next to packing)
     cgst: Mapped[float] = mapped_column(Float, default=0)
     sgst: Mapped[float] = mapped_column(Float, default=0)
     igst: Mapped[float] = mapped_column(Float, default=0)
