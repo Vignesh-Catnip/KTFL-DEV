@@ -57,6 +57,20 @@ def build_compare(inv: Invoice) -> dict:
         grn_state = "INVOICE_ONLY"
     else:
         grn_state = "NONE"
+    # raw material invoice: Freight / Loading & packing / Insurance (inside the taxable value) - shown with the quantity x rate rule
+    cfg = get_settings()
+    charges = round(sum(max(to_float(getattr(inv, k, 0)), 0) for k in ("freight_charge", "loading_packing_charge", "insurance_charge")), 2)
+    charges = charges if charges > 0 and (inv.subtotal or 0) > charges else 0.0
+    qty = round(sum(to_float(l.quantity) for l in inv.lines if to_float(l.quantity) > 0), 3)
+    charge_rows = []
+    for key, label, rate in (("freight_charge", "Freight charges", cfg.freight_rate_per_unit),
+                             ("loading_packing_charge", "Loading & packing charges", cfg.loading_packing_rate_per_unit),
+                             ("insurance_charge", "Insurance charges", cfg.insurance_rate_per_unit)):
+        val = to_float(getattr(inv, key, 0))
+        if charges and val > 0:
+            rule = f"{qty:g} x {rate:g} = {qty * rate:,.2f}" if rate > 0 and qty > 0 else ""
+            charge_rows.append(_row(key, label, f"{val:,.2f}", rule, "", st(key),
+                                    "Posted in MIRO as unplanned delivery costs; checked against quantity x rate"))
     rows = [
         _row("vendor_code", "Vendor code", inv.vendor_code, str(po_hdr.get("LIFNR", "")).lstrip("0") or None,
              str(po_hdr.get("LIFNR", "")).lstrip("0") or None, "NA",
@@ -65,8 +79,11 @@ def build_compare(inv: Invoice) -> dict:
              st("po_number")),
         _row("grn_number", "GRN number", grn_inv_shown, grn_dl, "", st("grn_number"), "GRN_STATE:" + grn_state),
         _row("plant_code", "Plant", inv.plant_code, grn_plant, po_plant, st("plant_code"), "plant code is taken from SQL (GRN plant, else PO plant)"),
-        _row("subtotal", "Taxable value", f"{inv.subtotal:,.2f}", f"{grn_val:,.2f}" if grn_val else "",
-             f"{po_net:,.2f}" if po_net else "", st("subtotal")),
+        _row("subtotal", "Taxable value" if not charges else "Material value", f"{(inv.subtotal - charges) if charges else inv.subtotal:,.2f}",
+             f"{grn_val:,.2f}" if grn_val else "", f"{po_net:,.2f}" if po_net else "", st("subtotal"),
+             (f"Raw material: printed taxable value {inv.subtotal:,.2f} - freight / loading & packing / insurance {charges:,.2f} "
+              "= material value (compared with the goods receipt)") if charges else ""),
+    ] + charge_rows + [
         _row("gst_tax_code", "GST tax code", f"{inv.gst_tax_code or ''} ({inv.gst_percent or 0:g}%)",
              sap_tax, sap_tax, st("gst_tax_code")),
         _row("hsn_sac", "HSN / SAC / NCM", inv_hsn, grn_hsn, po_hsn or sap_hsn, hsn_state,
