@@ -198,11 +198,11 @@ def validate(h: dict, lines: list[dict]) -> dict:
         if h.get("po_number") and is_valid_po(h["po_number"]) \
                 and not h.get("po_in_sap") and not (_sub and (h.get("ekbe_check") or {}).get("checked") is False):
             iss.append(issue("PO_NOT_IN_SAP", RECON, "MISSING",
-                             f"PO {h['po_number']} not found in SAP (EKBE)" if _sub else f"PO {h['po_number']} not found in SAP (EKKO)",
+                             f"PO {h['po_number']} not found in SAP (EKBE)" if _sub or get_settings().sap_ekbe_only else f"PO {h['po_number']} not found in SAP (EKKO)",
                              "po_number", h["po_number"]))
         if h.get("grn_number") and not _sub and not h.get("grn_in_sap"):
             iss.append(issue("GRN_NOT_IN_SAP", RECON, "MISSING",
-                             f"GRN {h['grn_number']} not found in SAP (MSEG) by stamp, invoice no, PO or lines",
+                             f"GRN {h['grn_number']} not found in SAP ({'EKBE' if get_settings().sap_ekbe_only else 'MSEG'}) by stamp, invoice no, PO or lines",
                              "grn_number", h["grn_number"]))
     if h.get("multi_po_flag"):
         iss.append(issue("MULTI_PO", INFO, "SAP", h.get("red_flag_reason") or "Invoice linked to several POs",
@@ -241,13 +241,12 @@ def validate(h: dict, lines: list[dict]) -> dict:
 
     sub, tax, total = h.get("subtotal", 0.0), h.get("total_tax", 0.0), h.get("total", 0.0)
     grn_amt = h.get("grn_amount")
-    msub = h.get("material_value") or sub              # raw material: the goods receipt carries the material only, not freight / packing
-    if grn_amt and msub and abs(grn_amt - msub) > max(cfg.round_tolerance, msub * cfg.amount_tolerance):
+    if grn_amt and sub and abs(grn_amt - sub) > max(cfg.round_tolerance, sub * cfg.amount_tolerance):
         iss.append(issue("GRN_VALUE_MISMATCH", RECON, "PRICE",
-                         f"Invoice {'material' if msub != sub else 'taxable'} value {msub:,.2f} vs SAP goods-receipt value {grn_amt:,.2f}",
-                         "subtotal", f"{msub:,.2f}", f"{grn_amt:,.2f}", round(msub - grn_amt, 2)))
+                         f"Invoice taxable value {sub:,.2f} vs SAP goods-receipt value {grn_amt:,.2f}",
+                         "subtotal", f"{sub:,.2f}", f"{grn_amt:,.2f}", round(sub - grn_amt, 2)))
         if not h.get("line_mismatches"):
-            variance_total = abs(msub - grn_amt)
+            variance_total = abs(sub - grn_amt)
     if h.get("tax_code_match") is False:
         iss.append(issue("TAX_CODE_MISMATCH", RECON, "TAX",
                          f"Invoice GST {h.get('gst_percent')}% maps to tax code {h['gst_tax_code']} but "

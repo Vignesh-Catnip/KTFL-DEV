@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session
 
 from ..models import AuditLog, Invoice, InvoiceLine, InvoiceMaster
 from .normalize import new_header
-from .rawcharges import set_material_value
 from .textutil import norm_key
 
 # header key -> Invoice column (same name unless listed)
@@ -139,7 +138,6 @@ def header_from_invoice(inv: Invoice) -> tuple[dict, list[dict]]:
         "gst_percent": inv.gst_percent, "gst_percent_component": inv.gst_percent_component, "gst_nature": inv.gst_nature or "",
         "gst_tax_code": inv.gst_tax_code or "", "gst_tax_code_desc": inv.gst_tax_code_desc or "",
     })
-    set_material_value(h)                                  # raw material charges: taxable value without freight / packing
     lines = [{
         "item": l.item, "quantity": l.quantity or 0.0, "uom": l.uom or "", "rate": l.rate or 0.0,
         "hsn_sac": l.hsn_sac or "", "amount": l.amount or 0.0, "po_number": l.po_number or "",

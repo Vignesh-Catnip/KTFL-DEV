@@ -32,7 +32,7 @@ def _text_score(item: str, sgtxt: str) -> float:
     return hits / min(len(set(a)), len(set(b))) if hits >= 2 else 0.0
 
 
-def _compare(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | None = None):
+def _compare(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | None = None, amount_tol_pct: float = 0.0):
     """
     Pair every invoice line with ONE goods-receipt row and report what differs.
 
@@ -44,7 +44,8 @@ def _compare(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | None =
     Zero-value GR rows (job-work) carry no amount - only the quantity is compared for those.
     """
     cfg = get_settings()
-    qtol, atol = cfg.qty_tolerance, cfg.round_tolerance
+    qtol, atol0 = cfg.qty_tolerance, cfg.round_tolerance
+    atol = atol0
     used: set[int] = set()
     mismatches: list[dict] = []
 
@@ -53,6 +54,7 @@ def _compare(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | None =
 
     for idx, l in enumerate(inv_lines):
         q, a = to_float(l.get("quantity")), to_float(l.get("amount"))
+        atol = max(atol0, abs(a) * amount_tol_pct)          # raw material: the vendor's rate rounding (a few rupees)
         l["gr_quantity"], l["gr_amount"], l["gr_row"], l["line_status"] = None, None, None, None
         l["gr_po"], l["gr_item"], l["sap_item_hsn"] = "", "", ""
         if not q and not a:
@@ -214,14 +216,15 @@ def _merge_inv(inv_lines: list[dict]):
     return merged, members
 
 
-def compare_lines(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | None = None, merge: bool = False):
+def compare_lines(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | None = None, merge: bool = False,
+                  amount_tol_pct: float = 0.0):
     """Same as before when merge=False (material invoices). merge=True (subcontract, PO series 83):
     split quantities are added up on BOTH sides before the comparison -
       * several EKBE / GR rows of one PO item (e.g. 215 + 5 + 203) are added to one row (423), and / or
       * several invoice lines of the same item (e.g. 20 + 239 + 1904) are added to one line (2163).
     The plain comparison is used when it already agrees; otherwise the variant with the fewest mismatches wins."""
     if not merge:
-        return _compare(inv_lines, gr_rows, po_items)
+        return _compare(inv_lines, gr_rows, po_items, amount_tol_pct)
     grouped = _group_gr(gr_rows)
     merged, members = _merge_inv(inv_lines)
     trials = [("plain", inv_lines, gr_rows), ("gr", inv_lines, grouped), ("both", merged, grouped)]
@@ -238,19 +241,19 @@ def compare_lines(inv_lines: list[dict], gr_rows: list[dict], po_items: dict | N
         trials.append(("all", [base], grouped))
     best = None
     for name, il, gr in trials:
-        mm, extra = _compare(_copy.deepcopy(il), _copy.deepcopy(gr), po_items)
+        mm, extra = _compare(_copy.deepcopy(il), _copy.deepcopy(gr), po_items, amount_tol_pct)
         if best is None or len(mm) < best[0]:
             best = (len(mm), name)
         if not mm:
             break
     name = best[1]
     if name == "plain":
-        return _compare(inv_lines, gr_rows, po_items)
+        return _compare(inv_lines, gr_rows, po_items, amount_tol_pct)
     if name == "gr":
-        return _compare(inv_lines, grouped, po_items)
+        return _compare(inv_lines, grouped, po_items, amount_tol_pct)
     if name == "all":
         merged, members = [trials[3][1][0]], [one_all[1]]
-    mm, extra = _compare(merged, grouped, po_items)
+    mm, extra = _compare(merged, grouped, po_items, amount_tol_pct)
     for mi, idx in enumerate(members):                       # copy the merged result back to the original lines
         m = merged[mi]
         for i in idx:

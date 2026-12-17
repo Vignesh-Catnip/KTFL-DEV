@@ -176,9 +176,12 @@ RAW MATERIAL CHARGES (freight / loading and packing / insurance printed on the i
   (the FIRST amount of that cell; add up all rows).
 - insurance_charge: the printed "Insurance Charges" line, or the SECOND (smaller) amount of a "Packing/Insurance" cell (add up all rows).
 - These charges are normally ALREADY inside the taxable value (GST is charged on them). Do not put them into other_charges.
-- When the item table has a separate "Material Amount" column, the line amount is the MATERIAL AMOUNT, not the final row "Amount"
-  (that one also contains freight / packing / insurance).
-- When a table shows two quantities ("Qty (Aum)" in NO / pieces and "Qty (Um)" in KG), quantity is the KG weight with uom KG.
+- Wide item tables (Global Aluminium style: Qty (Aum) | Qty (Um) | Rate | Material Amount | Anodizing | Fabrication/Freight |
+  Packing/Insurance | Dia Charge | Amount): the line amount is the LAST column "Amount" of that row (material + freight + packing +
+  insurance); every item is ONE row even when freight / insurance sit on a second printed line. Quantity is the KG weight
+  ("Qty (Um)" e.g. 3677.000 KG - three thousand six hundred seventy seven, NOT 367000), never the "No." / bundles / "Qty (Aum)" count.
+- subtotal for such an invoice is the printed "Total Taxable Value" / "Taxable Amount" of the totals block BELOW the table - never a
+  column total of the item table (e.g. not the total of the Qty or Packing column).
 
 GROSS WT vs NET WT RULE (applies to ALL invoices, not just HINDALCO):
 - When a table has BOTH a GROSS WT column AND a NET WT column, ALWAYS use the NET WT value as quantity. Never use GROSS WT.

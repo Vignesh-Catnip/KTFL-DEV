@@ -2,6 +2,8 @@
 SAP data lake (SQL Server, BRONZE_DB) - READ ONLY lookups used to cross-check every invoice.
 
 Tables: MSEG (goods receipt), EKKO (PO header), EKPO (PO items).
+Exception (agreed): EKBE for subcontract PO 83 (subcontract.py) and for raw material invoices of plant 2002 - EKBE + EKPO
+only, no MSEG / EKKO (rawmaterial.py).
 
 Rules (agreed with the AP team):
   * Vendor code, plant, PO date, GRN date / value, company code come from SAP when the invoice
@@ -24,6 +26,7 @@ from sqlalchemy.engine import URL, Engine
 
 from ..config import Settings, get_settings
 from .linematch import compare_lines
+from .rawmaterial import enrich_raw_material, is_raw_material
 from .subcontract import enrich_subcontract
 from .textutil import (clean, fmt_sap_date, is_processable_po, is_subcontract_po, is_valid_po, json_safe, norm_hsn, norm_key,
                        strip_zeros, to_float)
@@ -196,6 +199,8 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
         return ["SAP not connected - invoice could not be cross-checked"]
     if is_subcontract_po(h.get("po_number")):                # PO series 83: EKBE only - no MSEG / EKKO / EKPO
         return enrich_subcontract(gw, h, lines, allow_grn_switch)
+    if is_raw_material(gw, h):                                # plant 2002 (R1): EKBE + EKPO only
+        return enrich_raw_material(gw, h, lines, allow_grn_switch)
     h["sap_checked"] = True
     src = h["field_sources"]
     base_amount_tol, round_tol = cfg.amount_tolerance, cfg.round_tolerance
@@ -253,7 +258,7 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
                 sc += 0.5
             if item and any(len(t) >= 6 and (t in item or item in t) for t in texts):
                 sc += 2
-        sub = h.get("material_value") or h["subtotal"]      # raw material: taxable value without freight / packing
+        sub = h["subtotal"]
         if sub and sum(amts) and abs(sum(amts) - sub) <= max(round_tol, sub * base_amount_tol):
             sc += 5
         if use_po and is_valid_po(po_now) and any(clean(r["EBELN"]) == po_now for r in rows):

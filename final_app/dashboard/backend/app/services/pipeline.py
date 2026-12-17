@@ -26,6 +26,7 @@ from .persist import (apply_state, audit, find_duplicate, header_from_invoice, s
 from .sap import SapGateway, get_sap, sap_enrich
 from .textutil import (clean_grn, grn_is_valid, is_material_po, is_processable_po, is_service_po, is_subcontract_po,
                        is_valid_po, snap_gst_rate)
+from .textutil import GST_STANDARD_RATES
 from .validate import validate
 from .vlm import VlmClient, get_vlm
 
@@ -76,11 +77,28 @@ def _totals_ok(h: dict) -> bool:
     return abs(calc - tot) <= max(2.0, tot * 0.001)
 
 
-def _second_read_totals(vlm, path, h: dict, filename: str) -> None:
+def _totals_suspicious(h: dict, lines: list[dict]) -> bool:
+    """Consistent on their own (subtotal + tax = total) but implausible: the tax is not a legal GST rate of the taxable value, or
+    the line amounts do not add up to the taxable value (a column total was read as the taxable value)."""
+    sub = float(h.get("subtotal") or 0)
+    if sub <= 0:
+        return False
+    tax = float(h.get("cgst") or 0) + float(h.get("sgst") or 0) + float(h.get("igst") or 0)
+    if tax > 0:
+        rate = tax / sub * 100
+        if abs(snap_gst_rate(rate) - rate) > 0.4 or snap_gst_rate(rate) not in GST_STANDARD_RATES:
+            return True
+    amts = sum(float(l.get("amount") or 0) for l in lines or [])
+    return amts > 0 and abs(amts - sub) > max(2.0, sub * 0.01) and abs(amts - sub) > float(h.get("freight_charge") or 0) + \
+        float(h.get("loading_packing_charge") or 0) + float(h.get("insurance_charge") or 0) + 2.0
+
+
+def _second_read_totals(vlm, path, h: dict, filename: str, lines: list[dict] | None = None) -> None:
     """The first read of the amounts does not add up -> read the totals box again, cropped and in high
     resolution. The new numbers are used ONLY when they add up (a consistent read never replaces ... a consistent one)."""
     from ..config import get_settings
-    if not get_settings().totals_pass or _totals_ok(h) or not hasattr(vlm, "read_totals"):
+    suspicious = _totals_suspicious(h, lines or [])
+    if not get_settings().totals_pass or (_totals_ok(h) and not suspicious) or not hasattr(vlm, "read_totals"):
         return
     try:
         t = vlm.read_totals(pdfio.totals_images(path)) or {}
@@ -89,7 +107,7 @@ def _second_read_totals(vlm, path, h: dict, filename: str) -> None:
         return
     cand = dict(h)
     cand.update({k: t.get(k, 0.0) for k in ("subtotal", "cgst", "sgst", "igst", "round_off", "other_charges", "total")})
-    if _totals_ok(cand):
+    if _totals_ok(cand) and not (suspicious and _totals_suspicious(cand, lines or [])):
         log.info("%s: amounts re-read from the totals box (%s -> %s)", filename,
                  (h.get("subtotal"), h.get("total")), (cand["subtotal"], cand["total"]))
         for k in ("subtotal", "cgst", "sgst", "igst", "round_off", "other_charges", "total"):
@@ -286,7 +304,7 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
         audit(db, "EXCEPTION_" + exc[0].upper(), None, {"file": filename, "reason": exc[1]}, actor or "EXTRACTOR")
         return PipelineResult("EXCEPTION", None, None, [exc[1]], reason=exc[0], message=exc[1])
 
-    _second_read_totals(vlm, path, h, filename)
+    _second_read_totals(vlm, path, h, filename, lines)
 
     step("Checking SAP")
     notes = check_against_sap(db, h, lines, gateway)

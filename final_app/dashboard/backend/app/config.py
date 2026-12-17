@@ -57,6 +57,12 @@ class Settings(BaseSettings):
     # ---- raw material invoices: freight / loading & packing / insurance charged per quantity unit (KG) ----
     # Verified on the Global Aluminium samples: freight = qty x 3, loading & packing = qty x 1, insurance = qty x 0.2.
     # 0 switches that single rule check off (the printed amount is still extracted and posted).
+    # Raw material invoices = PO items of these plants (comma list): SAP is checked with EKBE + EKPO only (no MSEG / EKKO).
+    raw_material_plants: str = "2002"
+    # EKBE + EKPO only for EVERY non-subcontract invoice (raw material and material): no MSEG / EKKO. Subcontract (83) is EKBE only as before.
+    # false = the earlier split (only RAW_MATERIAL_PLANTS use EKBE + EKPO, other material invoices MSEG / EKKO / EKPO).
+    sap_ekbe_only: bool = True
+    raw_line_amount_tolerance_pct: float = 0.0003     # vendor rate rounding on a raw material line (0.03 % of the line amount)
     freight_rate_per_unit: float = 3.0
     loading_packing_rate_per_unit: float = 1.0
     insurance_rate_per_unit: float = 0.2

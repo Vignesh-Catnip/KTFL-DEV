@@ -16,7 +16,7 @@ def new_header(filename: str = "") -> dict:
         "po_number": "", "po_numbers_printed": [], "gstin": "", "hsn_sac": "", "vendor_code": "",
         "plant_code": "", "plant_source": "", "company_code": "", "currency": "INR",
         "subtotal": 0.0, "cgst": 0.0, "sgst": 0.0, "igst": 0.0, "total_tax": 0.0, "total": 0.0,
-        "freight_charge": 0.0, "loading_packing_charge": 0.0, "insurance_charge": 0.0, "material_value": 0.0,
+        "freight_charge": 0.0, "loading_packing_charge": 0.0, "insurance_charge": 0.0,
         "gst_rate_printed": 0.0, "buyer_gstin": "", "grn_number": "", "handwritten_references": "", "confidence": 0.0,
         "tax_code": "", "po_date": "", "grn_date": "", "grn_amount": None,
         "po_list": "", "multi_po_flag": False, "red_flag_reason": "",
@@ -28,6 +28,9 @@ def new_header(filename: str = "") -> dict:
         "field_sources": {}, "sap_snapshot": {}, "variance_amount": None,
         "approved_variance": False,
     }
+
+
+_NOT_AN_ITEM = re.compile(r"^\s*(whether\s+the\s+tax|reverse\s+charge|(sub\s*)?total\b|grand\s+total)", re.I)
 
 
 def normalize(data: dict, filename: str):
@@ -45,7 +48,7 @@ def normalize(data: dict, filename: str):
             continue
         item = clean(l.get("item") or l.get("description"))
         amt = to_float(l.get("amount"))
-        if not item:
+        if not item or _NOT_AN_ITEM.match(item):             # a footer / total row the model took as an item
             continue
         key = (item.lower()[:40], round(amt))
         if key in seen:

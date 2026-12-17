@@ -162,6 +162,13 @@ def apply(h: dict, ev: Evidence, buyer_prefixes: tuple[str, ...], known: tuple[s
             notes.append(f"PO {po} -> {near[0]} (printed PO one digit away)")
             h["po_number"], src["po_number"] = near[0], "OCR"
             po = near[0]
+    if po and po not in ev.pos and po[:2] in ("51", "61") and po not in ev.digits():
+        # the model's PO is not on the page at all (misread / hallucinated) and the page prints exactly ONE material PO
+        only = [p for p in dict.fromkeys(ev.pos) if p[:2] in ("51", "61") and p not in ev.phones and p not in ev.others]
+        if len(only) == 1 and only[0] != po:
+            notes.append(f"PO {po} is not printed anywhere on the page - the printed PO {only[0]} is used")
+            h["po_number"], src["po_number"] = only[0], "OCR"
+            po = only[0]
     if not po:
         mat = [p for p in ev.pos if p[:2] in ("51", "61")]
         if len(mat) == 1:
