@@ -205,7 +205,12 @@ def validate(h: dict, lines: list[dict]) -> dict:
                              "grn_number", h["grn_number"]))
     if sap_on and is_valid_po(h.get("po_number") or ""):
         _hand = list(h.get("po_hand") or []) or po_hand_from_refs(h.get("handwritten_references"))
-        if _hand and h["po_number"] not in _hand and str((h.get("field_sources") or {}).get("po_number", "")).upper() != "MANUAL":
+        _lm0 = h.get("line_mismatches") or []
+        _vl0 = [l for l in lines if l.get("source", "VISION") == "VISION" and (to_num(l.get("amount")) or to_num(l.get("quantity")))]
+        # the SAP PO is CONFIRMED when its goods receipt exists and every invoice line sits on it without a difference - then a
+        # different hand-written PO is only a misread of the handwriting (2224 read as 2221), not a wrong PO
+        _confirmed = bool(h.get("grn_in_sap") and _vl0 and not _lm0)
+        if _hand and h["po_number"] not in _hand and not _confirmed and str((h.get("field_sources") or {}).get("po_number", "")).upper() != "MANUAL":
             iss.append(issue("PO_HANDWRITTEN_DIFF", RECON, "MISSING",
                              f"PO {h['po_number']} does not match the PO written on the invoice ({', '.join(_hand)}) - verify PO / GRN",
                              "po_number", h["po_number"], ", ".join(_hand)))
