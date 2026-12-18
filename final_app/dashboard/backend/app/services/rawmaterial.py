@@ -93,6 +93,21 @@ def is_raw_material(gw, h: dict) -> bool:
     return False
 
 
+def _grn_fits_invoice(grn_rows: list[dict], po: str, gr_po: str, h: dict, inv: str) -> bool:
+    """Does this goods receipt belong to THIS invoice although the PO read from the invoice is another PO?
+    Any of: the vendor invoice no on the GR is the invoice's; the GR value adds up to the invoice value (within 0.5 %, with or without
+    the freight / packing charges); or the PO read differs from the GR's PO by at most 2 digits (a misread handwritten digit)."""
+    refs = {norm_key(clean(r.get("XBLNR"))) for r in grn_rows if clean(r.get("XBLNR"))}
+    if inv and norm_key(inv) in refs:
+        return True
+    gr_val = sum(to_float(r.get("DMBTR")) for r in grn_rows)
+    sub = to_float(h.get("subtotal"))
+    chg = sum(to_float(h.get(k)) for k in ("freight_charge", "loading_packing_charge", "insurance_charge"))
+    if gr_val > 0 and sub > 0 and any(abs(gr_val - v) <= 0.005 * v for v in (sub, sub - chg) if v > 0):
+        return True
+    return len(po) == len(gr_po) and sum(a != b for a, b in zip(po, gr_po)) <= 2
+
+
 def enrich_raw_material(gw, h: dict, lines: list[dict], allow_grn_switch: bool = True) -> list[str]:
     cfg = get_settings()
     notes: list[str] = []
@@ -116,6 +131,13 @@ def enrich_raw_material(gw, h: dict, lines: list[dict], allow_grn_switch: bool =
                 if not known and len(gpos) == 1 and is_processable_po(gpos[0]) and allow_grn_switch:
                     notes.append(f"PO {po} (read from the invoice) does not exist in SAP - PO {gpos[0]} taken from SAP SQL "
                                  f"(EKBE: GRN {grn}). Please verify it.")
+                    po = gpos[0]
+                    h["po_number"], src["po_number"] = po, "SAP_EKBE"
+                elif allow_grn_switch and len(gpos) == 1 and is_processable_po(gpos[0]) and _grn_fits_invoice(grn_rows, po, gpos[0], h, inv):
+                    # the PO read from the invoice (often a misread last digit of the hand-written PO) is another PO than the one of the
+                    # GRN, but the GRN clearly belongs to THIS invoice -> the GRN's PO is the PO
+                    notes.append(f"PO {po} (read from the invoice) is not the PO of GRN {grn} - PO {gpos[0]} taken from SAP SQL "
+                                 f"(EKBE: GRN {grn} fits this invoice). Please verify it.")
                     po = gpos[0]
                     h["po_number"], src["po_number"] = po, "SAP_EKBE"
                 else:
@@ -286,6 +308,18 @@ def enrich_raw_material(gw, h: dict, lines: list[dict], allow_grn_switch: bool =
                                 if k in alt_l:
                                     src_l[k] = alt_l[k]
                         notes.append("Line amounts include / exclude the freight and loading & packing share to match the goods receipt value")
+            fixed = False
+            for n, l in enumerate(vision, 1):                # one digit of the quantity misread (8466 read as 8465): the AMOUNT fits the GR quantity
+                q, r, a = to_float(l.get("quantity")), to_float(l.get("rate")), to_float(l.get("amount"))
+                gq = to_float(l.get("gr_quantity"))
+                if q > 0 and gq > 0 and r > 0 and a > 0 and q != gq and abs(q - gq) <= max(1.0, 0.002 * gq) \
+                        and abs(a - gq * r) <= max(1.0, 0.0005 * a) and abs(a - gq * r) < abs(a - q * r):
+                    notes.append(f"Line {n}: quantity {q:g} -> {gq:g} (the amount {a:,.2f} = {gq:g} x {r:g}, same as the SAP goods receipt) - "
+                                 f"quantity digit misread, corrected. Please verify")
+                    l["quantity"] = gq
+                    fixed = True
+            if fixed:
+                h["line_mismatches"], extra = compare_lines(vision, grr, ekpo_map, merge=True, amount_tol_pct=tol_pct)
             for n, l in enumerate(vision, 1):                # quantity and amount are on the goods receipt but the rate was misread
                 q, r, a = to_float(l.get("quantity")), to_float(l.get("rate")), to_float(l.get("amount"))
                 gq, ga = to_float(l.get("gr_quantity")), to_float(l.get("gr_amount"))
