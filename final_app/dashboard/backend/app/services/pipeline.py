@@ -115,6 +115,8 @@ def _second_read_totals(vlm, path, h: dict, filename: str, lines: list[dict] | N
         h["total_tax"] = round(h["cgst"] + h["sgst"] + h["igst"], 2)
         h["gst_rate_percent"] = snap_gst_rate(h["total_tax"] / h["subtotal"] * 100) if h["subtotal"] > 0 else None
         h["field_sources"].update({k: "VISION_TOTALS" for k in ("subtotal", "cgst", "sgst", "igst", "total")})
+        from .rawcharges import rebuild_absurd_totals
+        h.setdefault("evidence_notes", []).extend(rebuild_absurd_totals(h, lines or []))
 
 
 
@@ -295,6 +297,9 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
         if hw_po and hw_po not in ev.phones:
             log.info("%s: handwritten PO %s", filename, hw_po)
             h["po_number"] = hw_po
+            h["po_hand"] = list(dict.fromkeys(list(h.get("po_hand") or []) + [hw_po]))
+            if hw_po not in str(h.get("handwritten_references") or ""):
+                h["handwritten_references"] = (str(h.get("handwritten_references") or "") + " PO " + hw_po).strip()
             h["field_sources"]["po_number"] = "VISION_HANDWRITTEN"
             h["po_numbers_printed"] = [p for p in h.get("po_numbers_printed", []) if is_processable_po(p)]
 

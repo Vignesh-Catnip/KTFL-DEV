@@ -71,6 +71,7 @@ class Settings(BaseSettings):
     freight_rate_per_unit: float = 3.0
     loading_packing_rate_per_unit: float = 1.0
     insurance_rate_per_unit: float = 0.2
+    raw_charge_vendors: str = "GLOBAL ALUMINIUM"      # vendors whose freight / packing / insurance follow the per-unit rates
     ktfl_gstin_prefixes: str = "27AABCK0618A"
 
     # ---- files ----

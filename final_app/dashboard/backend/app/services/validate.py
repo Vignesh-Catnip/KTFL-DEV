@@ -20,7 +20,7 @@ from .rawcharges import check_raw_charges
 from ..models import (QUEUE_BLOCKED, QUEUE_MATCHED, QUEUE_RECONCILE, STATUS_MANUAL, STATUS_MATCHED,
                       STATUS_REVIEW)
 from .subcontract import apply_default_hsn
-from .textutil import (GSTIN_RE, GST_STANDARD_RATES, grn_is_valid, gstin_ok, is_service_po, is_subcontract_po, is_valid_po,
+from .textutil import (po_hand_from_refs, GSTIN_RE, GST_STANDARD_RATES, grn_is_valid, gstin_ok, is_service_po, is_subcontract_po, is_valid_po,
                        norm_hsn)
 
 BLOCK, RECON, INFO, WAIVED = "BLOCK", "RECON", "INFO", "WAIVED"
@@ -203,6 +203,19 @@ def validate(h: dict, lines: list[dict]) -> dict:
             iss.append(issue("GRN_NOT_IN_SAP", RECON, "MISSING",
                              f"GRN {h['grn_number']} not found in SAP ({'EKBE' if get_settings().sap_ekbe_only else 'MSEG'}) by stamp, invoice no, PO or lines",
                              "grn_number", h["grn_number"]))
+    if sap_on and is_valid_po(h.get("po_number") or ""):
+        _hand = list(h.get("po_hand") or []) or po_hand_from_refs(h.get("handwritten_references"))
+        if _hand and h["po_number"] not in _hand and str((h.get("field_sources") or {}).get("po_number", "")).upper() != "MANUAL":
+            iss.append(issue("PO_HANDWRITTEN_DIFF", RECON, "MISSING",
+                             f"PO {h['po_number']} does not match the PO written on the invoice ({', '.join(_hand)}) - verify PO / GRN",
+                             "po_number", h["po_number"], ", ".join(_hand)))
+        _lm = h.get("line_mismatches") or []
+        _vl = [l for l in lines if l.get("source", "VISION") == "VISION" and (to_num(l.get("amount")) or to_num(l.get("quantity")))]
+        if _vl and h.get("grn_in_sap") and len([m for m in _lm if m.get("code") == "LINE_NOT_IN_GR"]) >= len(_vl):
+            iss.append(issue("PO_LINES_NOT_IN_GR", RECON, "MISSING",
+                             f"None of the invoice line items is on GRN {h.get('grn_number')} / PO {h['po_number']} in SAP - PO or GRN is "
+                             f"probably wrong",
+                             "po_number", h["po_number"]))
     if h.get("multi_po_flag"):
         iss.append(issue("MULTI_PO", INFO, "SAP", h.get("red_flag_reason") or "Invoice linked to several POs",
                          "po_number", h.get("po_list", "")))
@@ -330,7 +343,10 @@ def validate(h: dict, lines: list[dict]) -> dict:
                 > max(1.0, 0.002 * abs(to_num(l.get("amount"))))]
         if _bad:
             iss.append(issue("LINE_QTY_RATE_MISMATCH", QTY_RATE_SEVERITY, "DATA",
-                             f"Quantity x rate does not equal the amount on line(s) {', '.join(map(str, _bad[:8]))}",
+                             "Quantity x rate does not equal the amount on line(s) " + ", ".join(map(str, _bad[:8])) + " (" + "; ".join(
+                                 f"line {n}: {to_num(lines[n - 1].get('quantity')):g} x {to_num(lines[n - 1].get('rate')):g} = "
+                                 f"{to_num(lines[n - 1].get('quantity')) * to_num(lines[n - 1].get('rate')):,.2f} vs {to_num(lines[n - 1].get('amount')):,.2f}"
+                                 for n in _bad[:4]) + ")",
                              "lines", ", ".join(map(str, _bad))))
     if h.get("confidence") and h["confidence"] < 60:
         iss.append(issue("LOW_CONFIDENCE", RECON, "DATA", f"Low AI confidence ({h['confidence']}%)"))

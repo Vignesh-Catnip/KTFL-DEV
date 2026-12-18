@@ -38,12 +38,23 @@ def clean_po(v) -> str:
     m = re.search(r"\d{10}", s)
     if m:
         return m.group(0)
-    m = re.match(r"^\s*(\d{2,4})\s*[-/.]\s*(\d{3,8})\s*$", s)
+    m = re.match(r"^\s*(\d{2,4})\s*[-/\\.|]\s*(\d{3,8})\s*$", s)
     if m:
         a, b = m.group(1), m.group(2)
-        if a[:2] in ("51", "81") and 0 < 10 - len(a) - len(b) < 10:
+        if a[:2] in ("51", "61", "81", "82", "83") and 0 < 10 - len(a) - len(b) < 10:
             return a + "0" * (10 - len(a) - len(b)) + b
     return s
+
+
+def po_hand_from_refs(text) -> list[str]:
+    """KTFL POs written BY HAND on the invoice, read back from the saved 'handwritten references' note
+    (10-digit '5100002223' or the short form '51/2223' / '51\\2223')."""
+    t, out = clean(text), []
+    for m in re.finditer(r"(?<!\d)((?:51|61|81|82|83)\d{8})(?!\d)|(?<!\d)((?:51|61|81|82|83)\s*[/\\|-]\s*\d{3,6})(?!\d)", t):
+        po = clean_po(re.sub(r"\s+", "", m.group(0)))
+        if re.fullmatch(r"\d{10}", po) and po not in out:
+            out.append(po)
+    return out
 
 
 def is_valid_po(po: str) -> bool:

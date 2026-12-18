@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 import logging
 from datetime import datetime, timezone
 import mimetypes
@@ -159,6 +161,9 @@ def edit(invoice_id: int, body: dict, db: Session = Depends(get_db),
                     inv.gst_percent = pct
                 changes[k] = v
             setattr(inv, col, v)
+            if k == "hsn_sac" and v and not any("hsn_sac" in lv for lv in line_changes.values()):
+                for ln in inv.lines:                         # one HSN edit on the header = the same HSN on every line (easy bulk edit)
+                    ln.hsn_sac = re.sub(r"[^\d]", "", str(v)) or ln.hsn_sac
             if k == "doc_type":
                 inv.doc_type = (v or "").upper() or None
 

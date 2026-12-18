@@ -13,7 +13,7 @@ def new_header(filename: str = "") -> dict:
     """Every key the pipeline reads, with safe defaults (so SAP / validation never hit KeyError)."""
     return {
         "filename": filename, "vendor": "", "invoice_number": "", "invoice_date": "",
-        "po_number": "", "po_numbers_printed": [], "gstin": "", "hsn_sac": "", "vendor_code": "",
+        "po_number": "", "po_hand": [], "po_numbers_printed": [], "gstin": "", "hsn_sac": "", "vendor_code": "",
         "plant_code": "", "plant_source": "", "company_code": "", "currency": "INR",
         "subtotal": 0.0, "cgst": 0.0, "sgst": 0.0, "igst": 0.0, "total_tax": 0.0, "total": 0.0,
         "freight_charge": 0.0, "loading_packing_charge": 0.0, "insurance_charge": 0.0,
@@ -28,6 +28,25 @@ def new_header(filename: str = "") -> dict:
         "field_sources": {}, "sap_snapshot": {}, "variance_amount": None,
         "approved_variance": False,
     }
+
+
+_COUNT_UOM = {"KG", "NOS", "NO", "PC", "PCS", "EA", "NR", "UNT", "KGS"}
+
+
+def repair_line_qty(lines: list[dict]) -> list[str]:
+    """A quantity with a misread digit (3677 / 846.5 / 5287 for 3677 / 8466 / 5287): when qty x rate is far from the amount but
+    amount / rate is a clean WHOLE number (KG / NOS ...), the printed rate and amount are right and the quantity is amount / rate."""
+    notes = []
+    for i, l in enumerate(lines, 1):
+        q, r, a = to_float(l.get("quantity")), to_float(l.get("rate")), to_float(l.get("amount"))
+        if not (q > 0 and r > 0 and a > 0) or abs(q * r - a) <= max(1.0, 0.002 * a):
+            continue
+        cand = a / r
+        if str(l.get("uom") or "").upper().strip(". ") in _COUNT_UOM and abs(cand - round(cand)) <= max(0.01, 0.00002 * cand) and abs(cand - q) / cand > 0.05:
+            notes.append(f"Line {i}: quantity {q:g} x rate {r:g} does not give the amount {a:,.2f}; amount / rate = {round(cand):g} - "
+                         f"quantity corrected (please verify)")
+            l["quantity"] = float(round(cand))
+    return notes
 
 
 _NOT_AN_ITEM = re.compile(r"^\s*(whether\s+the\s+tax|reverse\s+charge|(sub\s*)?total\b|grand\s+total)", re.I)
@@ -46,7 +65,7 @@ def normalize(data: dict, filename: str):
     for l in data.get("lines") or []:
         if not isinstance(l, dict):
             continue
-        item = clean(l.get("item") or l.get("description"))
+        item = re.sub(r"\s+", " ", clean(l.get("item") or l.get("description"))).strip()    # one line (no line breaks)
         amt = to_float(l.get("amount"))
         if not item or _NOT_AN_ITEM.match(item):             # a footer / total row the model took as an item
             continue
@@ -78,6 +97,7 @@ def normalize(data: dict, filename: str):
         "invoice_date": format_date(clean(data.get("invoice_date"))),
         "po_number": clean_po(data.get("po_number")),
         "po_numbers_printed": sorted({p for p in po_all if is_ktfl_po(p)}),
+        "po_hand": [p for p in dict.fromkeys(clean_po(x) for x in (data.get("po_hand") or [])) if is_ktfl_po(p)],
         "gstin": gstin, "hsn_sac": hsn_inv,
         "vendor_code": clean(data.get("vendor_code")),
         "plant_code": re.sub(r"[^\w]", "", clean(data.get("plant_hint")))[:20],
@@ -94,6 +114,9 @@ def normalize(data: dict, filename: str):
         "handwritten_references": clean(hw),
         "confidence": round(max(0, min(1, to_float(data.get("confidence")))) * 100, 1),
     })
+    for p in h["po_hand"]:                                  # remember the hand-written PO (survives in the DB note)
+        if p not in h["handwritten_references"]:
+            h["handwritten_references"] = (h["handwritten_references"] + " PO " + p).strip()
     if h["plant_code"]:
         h["plant_source"] = "VISION"
     h["field_sources"] = {
@@ -101,6 +124,7 @@ def normalize(data: dict, filename: str):
         if k in ("vendor", "invoice_number", "invoice_date", "po_number", "gstin", "hsn_sac",
                  "vendor_code", "plant_code", "currency", "subtotal", "cgst", "sgst", "igst",
                  "total_tax", "total") and v not in ("", None, 0, 0.0, [], False, {})}
+    h.setdefault("evidence_notes", []).extend(repair_line_qty(lines))
     charge_notes = apply_raw_charges(h, lines)           # raw material: freight / loading & packing (no-op without charges)
     if charge_notes:
         h.setdefault("evidence_notes", []).extend(charge_notes)

@@ -79,6 +79,11 @@ Never report these as a GRN:
 - PO numbers (start with 51, 61 or 81).
 - E-way bill (12 digits), LR number, vehicle number, invoice number, dates.
 
+STRUCK-OUT DIGITS (very important): handwriting is often corrected - some digits (or the whole number) have a line / dash
+drawn THROUGH them and the corrected digits are written ABOVE them or beside them. A struck-through digit is CANCELLED: never read it.
+Read the number as it is after the correction (the digits written above the dash replace the struck ones). Example of the idea:
+"500034" followed by a struck-out "1274" with "3559" written above it is 5000343559, never 5000341274.
+
 Reading handwriting: go stroke by stroke. 1 has no long top bar (7 does). 4 has an open top; 8 is closed.
 6 has a closed lower loop and a tail; 5 has a flat top bar; 0 is an unbroken oval.
 After reading, re-read each digit left to right once more against the image. The most common error is swapping two
@@ -102,6 +107,7 @@ Re-check, in this order:
 3. Do not use SCROLL NO (starts with 20), gate numbers (with a slash) or PO numbers (start with 51/61/81).
 4. If a digit is unclear, do not guess a digit to make the number fit: return "" for that location.
 5. Do not reuse a number from memory or from another invoice. Watch for adjacent-digit swaps.
+6. Digits with a line drawn through them are CANCELLED - ignore them and read the corrected digits written above / beside them.
 Return the same JSON shape as before.
 """
 
@@ -137,16 +143,22 @@ FIELDS
   "Tel", "Contact Detail"), the vendor's own order code ("Order No.: PS26Y-01408", "VERBAL ORDER"), "Customer Ref No.",
   E-way bill (12 digits), IRN / Ack no., LR no., vehicle no., SO / delivery / shipment numbers, CIN, PAN, GSTIN.
   If no printed PO exists return "" - many vendors print none.
+  Copy a printed PO DIGIT BY DIGIT (10 digits) and re-read it once: the commonest error is swapping / dropping neighbouring digits
+  (5100002127 read as 5100001212). Some vendors (Hindalco) print it in a small "PO No:" row of the right-hand header block, below
+  "FREIGHT TYPE" - copy it from THERE, not from the goods-receipt stamp, batch lists or item descriptions.
 - handwritten_po_raw: a PO WRITTEN BY HAND in pen (blue / black) or pencil anywhere on the page - often in the white
   space beside "Transporter Details", near the stamps, in a margin or above the item table - e.g. "PO - 51xxxxxxxx",
   "po-51/xxxx". Copy ONLY digits that are really visible; the examples here are placeholders, never output them. Look for it on EVERY invoice even when a printed PO box exists
   but is empty. Do not mix it up with the handwritten GRN (starts 50..., written in the stamp / top margin).
+  A hand-written PO is often a SHORT form: "51/2223", "51\\2223", "51-2223" (a backslash or slash between the 2-digit series and the
+  last digits). Copy it exactly as written (do not pad zeros). Digits struck through with a line are cancelled - read the corrected ones.
 - vendor_code: the KTFL vendor code ONLY if a value is printed after "Vendor Code" / "Customer Code" / "Supplier Code".
   If the value is blank, "Na", "NA" or "-", return "".
 - plant_hint: the KTFL plant named in the Ship To / Dispatch To block, copied as printed (for example the plant name
   or place line).
 - hsn_sac: the HSN of the highest-value material row (one code only).
-- handwritten_references: short note (under 40 characters) of handwritten PO/GRN notes only. Never bundle or heat numbers.
+- handwritten_references: short note (under 40 characters) of handwritten PO/GRN notes only. Never bundle, heat, batch or coil numbers
+  (for example "26BG626-240-1074.6 (290)" lists written beside the stamp are batch numbers - NOT references).
 
 LINE ITEMS (lines[])
 - One entry per numbered row of the main item table, across all invoice pages, in original serial order.
@@ -290,8 +302,10 @@ HANDWRITTEN_PO_PROMPT = """This is a page of an Indian tax invoice addressed to 
 print the buyer's purchase order number, so someone wrote it BY HAND with a pen (blue or black ink) or pencil, usually as
 "PO - 51XXXXXXXX" / "PO 61XXXXXXXX" / "P.O. 51XXXXXXXX" (X = placeholder), in white space beside "Transporter Details", near the stamps,
 in a margin or above the item table.
-Find that handwritten PO number. A KTFL PO has exactly 10 digits and starts with 51 or 61. Never answer with a number that is not written on THIS page.
-Return JSON only: {"handwritten_po": "<10 digits or empty>", "where": "<short place description>"}
+Find that handwritten PO number. A KTFL PO has exactly 10 digits and starts with 51 or 61. It may be written in a SHORT form such as
+"51/2223" or "51\\2223" (series, slash, last digits): return it exactly as written, e.g. "51/2223". Digits struck through with a line are
+cancelled - read the corrected digits. Never answer with a number that is not written on THIS page.
+Return JSON only: {"handwritten_po": "<10 digits, or the short form as written, or empty>", "where": "<short place description>"}
 Do NOT return: printed numbers, phone / mobile numbers, E-way bill numbers, invoice numbers, dates, vehicle numbers,
 or the handwritten GRN (the GRN starts with 50 and is written inside the receiving stamp or the top margin).
 If you cannot see a handwritten PO, return {"handwritten_po": "", "where": ""}. Never guess digits."""

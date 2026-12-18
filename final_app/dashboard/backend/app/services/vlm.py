@@ -62,6 +62,10 @@ def adapt_invoice(d: dict) -> dict:
     for m in re.finditer(r"(?<!\d)((?:51|61|81|82|83)\d{8})(?!\d)", clean(d.get("handwritten_references"))):
         if m.group(1) not in hand:
             hand.append(m.group(1))
+    for m in re.finditer(r"(?<!\d)((?:51|61|81|82|83)\s*[/\\|-]\s*\d{3,6})(?!\d)", clean(d.get("handwritten_references"))):
+        po = clean_po(re.sub(r"\s+", "", m.group(1)))        # short form written by hand: 51/2223 -> 5100002223
+        if is_ktfl_po(po) and po not in hand:
+            hand.append(po)
     # A PO PRINTED on the invoice (also a subcontract 83 PO, "Buyer's Order No.") always beats a handwritten one: the model
     # can invent a handwritten PO, e.g. an example from its own prompt.
     sub = lambda p: p.startswith("83")
@@ -70,6 +74,7 @@ def adapt_invoice(d: dict) -> dict:
            + [p for p in printed if not is_material_po(p) and not sub(p)] + [p for p in hand if not is_material_po(p)])
     pos = list(dict.fromkeys(pos))
     d["po_number"], d["po_numbers_all"] = (pos[0] if pos else ""), ",".join(pos)
+    d["po_hand"] = list(hand)                              # PO(s) WRITTEN BY HAND on the invoice - cross-checked with SAP later
 
     d["invoice_number"] = clean(d.get("invoice_number")).rstrip("/").strip()
     d["invoice_date"] = format_date(clean(d.get("invoice_date")).upper().replace("0CT", "OCT"))   # dd.mm.yyyy

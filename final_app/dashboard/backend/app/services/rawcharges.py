@@ -116,6 +116,7 @@ def apply_raw_charges(h: dict, lines: list[dict]) -> list[str]:
     for k in CHARGE_KEYS:
         h[k] = _num(h.get(k))
     notes += repair_totals(h, lines)
+    notes += rebuild_absurd_totals(h, lines)
     if _num(h.get("insurance_charge")) > 0:                # packing + insurance are ONE total: Loading & Packing Charges
         pk, ins = _num(h.get("loading_packing_charge")), _num(h.get("insurance_charge"))
         h["loading_packing_charge"], h["insurance_charge"] = round(pk + ins, 2), 0.0
@@ -125,6 +126,40 @@ def apply_raw_charges(h: dict, lines: list[dict]) -> list[str]:
         if msg:
             notes.append(msg)
     return notes
+
+
+def rebuild_absurd_totals(h: dict, lines: list[dict]) -> list[str]:
+    """The totals block was misread (Global Aluminium, no 'taxable value' label): the quantity total 17,430.000 became the taxable value
+    17,430,000, GST 10 %. Signature: taxable value is far ABOVE the line amounts (> 1.5x) while the line amounts themselves are
+    consistent (qty x rate). The taxable value is then rebuilt from the lines: lines + charges (read; or qty x rates for the vendors in
+    RAW_CHARGE_VENDORS), GST at the printed standard rate (18 % when not readable), total rounded to the rupee. Always flagged to verify."""
+    cfg = get_settings()
+    sub0 = to_float(h.get("subtotal"))
+    amts = [to_float(l.get("amount")) for l in lines if to_float(l.get("amount")) > 0]
+    s = round(sum(amts), 2)
+    qty = total_quantity(lines)
+    if not amts or sub0 <= 0 or sub0 <= 1.5 * s:
+        return []
+    chg = charges_total(h)
+    vend = str(h.get("vendor") or "").upper()
+    if chg <= 0 and qty > 0 and any(v.strip() and v.strip().upper() in vend for v in str(cfg.raw_charge_vendors).split(",")):
+        e = expected(qty)
+        h["freight_charge"], h["loading_packing_charge"] = e["freight_charge"], e["loading_packing_charge"]
+        chg = charges_total(h)
+    taxable = round(s + chg, 2)
+    rate = to_float(h.get("gst_rate_printed"))
+    rate = rate if rate in (5.0, 12.0, 18.0, 28.0) else 18.0
+    tax = round(taxable * rate / 100, 2)
+    if to_float(h.get("igst")) > 0 or not (to_float(h.get("cgst")) > 0 or to_float(h.get("sgst")) > 0):
+        h["igst"], h["cgst"], h["sgst"] = tax, 0.0, 0.0
+    else:
+        h["cgst"] = h["sgst"] = round(tax / 2, 2)
+    h["total_tax"] = round(tax, 2)
+    h["subtotal"], h["total"] = taxable, float(round(taxable + tax))
+    h.setdefault("field_sources", {}).update({"subtotal": "CALCULATED", "total": "CALCULATED"})
+    return [f"Taxable value {sub0:,.2f} was far above the line items {s:,.2f} (the quantity total was probably read as an amount) - "
+            f"rebuilt from the lines: items {s:,.2f} + charges {chg:,.2f} = {taxable:,.2f}, GST {rate:g}% {tax:,.2f}, total "
+            f"{h['total']:,.2f}. Please verify against the invoice."]
 
 
 def check_raw_charges(h: dict, lines: list[dict]) -> list[dict]:

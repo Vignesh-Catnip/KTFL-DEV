@@ -132,6 +132,7 @@ def enrich_raw_material(gw, h: dict, lines: list[dict], allow_grn_switch: bool =
         # ---- 2) no usable GRN: vendor invoice no (EKBE.XBLNR) / PO + line items ---------------------------------------
         if not grn_rows and allow_grn_switch:
             by_inv = _ekbe_by_inv(gw, inv) if inv else []
+            by_inv_all = list(by_inv)
             if is_valid_po(po):
                 by_inv = [r for r in by_inv if clean(r["EBELN"]) == po]
             ipos = sorted({clean(r["EBELN"]) for r in by_inv if clean(r.get("EBELN"))})
@@ -157,7 +158,20 @@ def enrich_raw_material(gw, h: dict, lines: list[dict], allow_grn_switch: bool =
                     h["grn_ambiguous"] = cands
                     notes.append(f"GRN not read from the invoice; several EKBE goods receipts fit: {', '.join(cands)}")
                 else:
-                    notes.append(f"No EKBE goods receipt of PO {po} fits the invoice (GRN {grn or 'blank'})")
+                    pairs = sorted({(clean(r["EBELN"]), clean(r["BELNR"])) for r in by_inv_all
+                                    if clean(r.get("EBELN")) and re.fullmatch(r"\d{10}", clean(r.get("BELNR")))})
+                    if len(pairs) == 1 and is_processable_po(pairs[0][0]):
+                        # PO / GRN read from the invoice do not fit, but SAP holds exactly ONE goods receipt with THIS vendor invoice no
+                        new_po, new_grn = pairs[0]
+                        notes.append(f"PO {po} / GRN {grn or 'blank'} (read from the invoice) do not fit SAP - PO {new_po} / GRN {new_grn} "
+                                     f"taken from SAP SQL (EKBE: invoice no {inv}). Please verify it.")
+                        po, grn = new_po, new_grn
+                        h["po_number"], h["grn_number"] = po, grn
+                        src["po_number"] = src["grn_number"] = "SAP_EKBE"
+                        po_rows = _ekbe_by_po(gw, po)
+                        grn_rows = [r for r in po_rows if clean(r["BELNR"]) == grn and _is_gr(r)]
+                    else:
+                        notes.append(f"No EKBE goods receipt of PO {po} fits the invoice (GRN {grn or 'blank'})")
         # ---- 3) the goods receipt must carry THIS invoice's number (EKBE.XBLNR): a different one = wrong PO / GRN read ----
         if grn_rows and inv and allow_grn_switch:
             refs = {norm_key(clean(r.get("XBLNR"))) for r in grn_rows if clean(r.get("XBLNR"))}
@@ -272,6 +286,14 @@ def enrich_raw_material(gw, h: dict, lines: list[dict], allow_grn_switch: bool =
                                 if k in alt_l:
                                     src_l[k] = alt_l[k]
                         notes.append("Line amounts include / exclude the freight and loading & packing share to match the goods receipt value")
+            for n, l in enumerate(vision, 1):                # quantity and amount are on the goods receipt but the rate was misread
+                q, r, a = to_float(l.get("quantity")), to_float(l.get("rate")), to_float(l.get("amount"))
+                gq, ga = to_float(l.get("gr_quantity")), to_float(l.get("gr_amount"))
+                if q > 0 and a > 0 and gq > 0 and ga > 0 and abs(q - gq) <= 0.0005 * gq and abs(a - ga) <= max(1.0, 0.002 * ga) \
+                        and (r <= 0 or abs(q * r - a) > max(1.0, 0.002 * a)):
+                    notes.append(f"Line {n}: rate {r:g} did not fit quantity x amount - rate corrected to {a / q:,.2f} "
+                                 f"(quantity {q:g} and amount {a:,.2f} agree with the SAP goods receipt)")
+                    l["rate"] = round(a / q, 2)
             for l in vision:
                 item = ekpo_map.get((l.get("gr_po", ""), l.get("gr_item", "")))
                 if item:
