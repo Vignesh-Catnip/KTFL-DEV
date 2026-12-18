@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 
 from ..config import get_settings
 from .linematch import compare_lines
+from .rawcharges import amount_variants
 from .subcontract import find_grn
 from .textutil import clean, fmt_sap_date, is_processable_po, is_valid_po, json_safe, norm_hsn, norm_key, to_float
 
@@ -157,6 +158,25 @@ def enrich_raw_material(gw, h: dict, lines: list[dict], allow_grn_switch: bool =
                     notes.append(f"GRN not read from the invoice; several EKBE goods receipts fit: {', '.join(cands)}")
                 else:
                     notes.append(f"No EKBE goods receipt of PO {po} fits the invoice (GRN {grn or 'blank'})")
+        # ---- 3) the goods receipt must carry THIS invoice's number (EKBE.XBLNR): a different one = wrong PO / GRN read ----
+        if grn_rows and inv and allow_grn_switch:
+            refs = {norm_key(clean(r.get("XBLNR"))) for r in grn_rows if clean(r.get("XBLNR"))}
+            if refs and norm_key(inv) not in refs:
+                by_inv = _ekbe_by_inv(gw, inv)
+                pairs = sorted({(clean(r["EBELN"]), clean(r["BELNR"])) for r in by_inv if clean(r.get("EBELN")) and clean(r.get("BELNR"))})
+                if len(pairs) == 1 and is_processable_po(pairs[0][0]) and re.fullmatch(r"\d{10}", pairs[0][1]):
+                    new_po, new_grn = pairs[0]
+                    notes.append(f"GRN {grn} / PO {po or '?'} (read from the invoice) belongs to another vendor document "
+                                 f"({', '.join(sorted(refs))}), not invoice {inv} - GRN {new_grn} / PO {new_po} taken from SAP SQL "
+                                 f"(EKBE: invoice no {inv}). Please verify it.")
+                    po, grn = new_po, new_grn
+                    h["po_number"], h["grn_number"] = po, grn
+                    src["po_number"] = src["grn_number"] = "SAP_EKBE"
+                    grn_rows = [r for r in by_inv if clean(r["BELNR"]) == grn]
+                    po_rows = _ekbe_by_po(gw, po)
+                elif len(pairs) > 1:
+                    notes.append(f"GRN {grn} carries another vendor invoice no ({', '.join(sorted(refs))}) and invoice {inv} is on "
+                                 f"several goods receipts ({', '.join(g for _, g in pairs[:5])}) - check PO / GRN manually")
         if is_valid_po(po) and not po_rows:
             po_rows = _ekbe_by_po(gw, po)
     except Exception as exc:                                     # EKBE / EKPO not readable
@@ -235,9 +255,23 @@ def enrich_raw_material(gw, h: dict, lines: list[dict], allow_grn_switch: bool =
         snap["po_items"] = json_safe([r for r in own if (clean(r["EBELN"]), clean(r["EBELP"])) in on_grn] or own)
         vision = [l for l in lines if l.get("source", "VISION") == "VISION"]
         if vision:
-            h["line_mismatches"], extra = compare_lines(vision, grr, ekpo_map, merge=True,
-                                                        amount_tol_pct=cfg.raw_line_amount_tolerance_pct
-                                                        if clean(h.get("plant_code")) in raw_plants() else 0.0)
+            tol_pct = cfg.raw_line_amount_tolerance_pct if clean(h.get("plant_code")) in raw_plants() else 0.0
+            h["line_mismatches"], extra = compare_lines(vision, grr, ekpo_map, merge=True, amount_tol_pct=tol_pct)
+            if h["line_mismatches"]:                       # the goods receipt may hold the charges too (or not): try the other reading
+                for amounts in amount_variants(h, lines):
+                    if len(amounts) != len(lines):
+                        continue
+                    alt = [dict(l, amount=a) for l, a in zip(lines, amounts) if l.get("source", "VISION") == "VISION"]
+                    alt_mm, alt_extra = compare_lines(alt, grr, ekpo_map, merge=True, amount_tol_pct=tol_pct)
+                    if len(alt_mm) < len(h["line_mismatches"]):
+                        h["line_mismatches"], extra = alt_mm, alt_extra
+                        for l, a in zip(vision, [a for l, a in zip(lines, amounts) if l.get("source", "VISION") == "VISION"]):
+                            l["amount"] = a
+                        for src_l, alt_l in zip(vision, alt):
+                            for k in ("gr_quantity", "gr_amount", "gr_row", "line_status", "gr_po", "gr_item", "sap_item_hsn", "merged_with"):
+                                if k in alt_l:
+                                    src_l[k] = alt_l[k]
+                        notes.append("Line amounts include / exclude the freight and loading & packing share to match the goods receipt value")
             for l in vision:
                 item = ekpo_map.get((l.get("gr_po", ""), l.get("gr_item", "")))
                 if item:

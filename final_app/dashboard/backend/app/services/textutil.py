@@ -53,10 +53,32 @@ def is_valid_po(po: str) -> bool:
 KTFL_PO_PREFIXES = ("51", "61", "81", "82", "83")
 
 
+def _po_series_cfg() -> tuple[str, set[str]]:
+    from ..config import get_settings
+    cfg = get_settings()
+    return ((cfg.po_series or "ALL").strip().upper(),
+            {x.strip() for x in (cfg.blocked_po_series or "").split(",") if x.strip()})
+
+
+def _plausible_po(po: str) -> bool:
+    """Any PO series is allowed - but a bare 10-digit number is also a phone number (6xxxxxxxxx - 9xxxxxxxxx), a GRN
+    (50xxxxxxxx) or a document no. So: not a GRN (50), and not a phone-like number unless it is a known PO series."""
+    if po[:2] == "50":
+        return False
+    return po[0] not in "6789" or po[:2] in KTFL_PO_PREFIXES
+
+
 def is_ktfl_po(po: str) -> bool:
-    """10 digits AND a KTFL PO prefix. A bare 10-digit number is not enough: vendor phone numbers
-    (SLR prints 'Mo. No. 8394294215') are 10 digits too, and 83... would even look like a service PO."""
-    return is_valid_po(po) and po[:2] in KTFL_PO_PREFIXES
+    """A PO of ANY series (PO_SERIES=ALL, the default) or only the listed series (PO_SERIES=51,61,83). 10 digits are
+    required, and a phone / GRN looking number is not taken (see _plausible_po)."""
+    if not is_valid_po(po):
+        return False
+    mode, blocked = _po_series_cfg()
+    if po[:2] in blocked:
+        return False
+    if mode == "ALL":
+        return _plausible_po(po)
+    return po[:2] in {x.strip() for x in mode.split(",") if x.strip()} | set(SUBCONTRACT_PO_PREFIXES)
 
 
 def is_material_po(po: str) -> bool:
@@ -76,7 +98,7 @@ def is_service_po(po: str) -> bool:
     po = (po or "").strip()
     if not is_valid_po(po):
         return False
-    return po[:2] in _SERVICE_PO_PREFIXES
+    return po[:2] in _po_series_cfg()[1]                  # BLOCKED_PO_SERIES (empty by default: every series is processed)
 
 
 SUBCONTRACT_PO_PREFIXES = ("83",)
@@ -90,8 +112,9 @@ def is_subcontract_po(po: str) -> bool:
 
 
 def is_processable_po(po: str) -> bool:
-    """Material (51/61) or subcontract (83) PO - the only series that are extracted and posted."""
-    return is_material_po(po) or is_subcontract_po(po)
+    """A PO of any allowed series (51, 61, 83 and others) - see is_ktfl_po / PO_SERIES / BLOCKED_PO_SERIES."""
+    po = (po or "").strip()
+    return is_material_po(po) or is_subcontract_po(po) or (is_ktfl_po(po) and not is_service_po(po))
 
 
 def is_material_po(po: str) -> bool:

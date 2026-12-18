@@ -185,12 +185,12 @@ def _exception_reason(h: dict, lines: list[dict], ev: "evmod.Evidence") -> tuple
                        + str(h.get("po_numbers_all") or "").split(",")) if p]
     svc = [p for p in pos if is_service_po(p.strip()) and p not in ev.phones and evmod.corroborates_po(ev, p)]
     if svc and not is_processable_po(h.get("po_number") or ""):
-        return "po_series_mismatch", f"PO {svc[0]} is not a 51/61/83 series PO (service PO 81/82) - only PO series 51, 61 and 83 are processed"
+        return "po_series_mismatch", f"PO {svc[0]} belongs to a blocked PO series (BLOCKED_PO_SERIES) - it is not processed"
     po_main = (h.get("po_number") or "").strip()
     # same safeguard as for service POs: the OCR text must show that number (a phone / mis-read digit never exiles an invoice)
     if (po_main and is_valid_po(po_main) and not is_processable_po(po_main)
             and po_main not in ev.phones and evmod.corroborates_po(ev, po_main)):
-        return "po_series_mismatch", f"PO {po_main} is not a 51/61/83 series PO - only PO series 51, 61 and 83 are processed"
+        return "po_series_mismatch", f"PO {po_main} is not an allowed PO series (PO_SERIES) - it is not processed"
     return None
 
 

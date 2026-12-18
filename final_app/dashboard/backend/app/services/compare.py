@@ -64,13 +64,14 @@ def build_compare(inv: Invoice) -> dict:
     qty = round(sum(to_float(l.quantity) for l in inv.lines if to_float(l.quantity) > 0), 3)
     charge_rows = []
     for key, label, rate in (("freight_charge", "Freight charges", cfg.freight_rate_per_unit),
-                             ("loading_packing_charge", "Loading & packing charges", cfg.loading_packing_rate_per_unit),
-                             ("insurance_charge", "Insurance charges", cfg.insurance_rate_per_unit)):
+                             ("loading_packing_charge", "Loading & packing (packing + insurance)",
+                              cfg.loading_packing_rate_per_unit + cfg.insurance_rate_per_unit)):
         val = to_float(getattr(inv, key, 0))
         if charges and val > 0:
             rule = f"{qty:g} x {rate:g} = {qty * rate:,.2f}" if rate > 0 and qty > 0 else ""
             charge_rows.append(_row(key, label, f"{val:,.2f}", rule, "", st(key),
-                                    "Included in the taxable value and in the SAP goods receipt value; checked against quantity x rate"))
+                                    "Inside the taxable value (the SAP goods receipt value may hold them too); checked against quantity x rate. "
+                                    "Loading & packing = packing amount + insurance amount added together"))
     rows = [
         _row("vendor_code", "Vendor code", inv.vendor_code, str(po_hdr.get("LIFNR", "")).lstrip("0") or None,
              str(po_hdr.get("LIFNR", "")).lstrip("0") or None, "NA",

@@ -172,14 +172,19 @@ TOTALS (from the printed summary at the bottom, not from your own sums)
 RAW MATERIAL CHARGES (freight / loading and packing / insurance printed on the invoice - 0.0 when not printed or 0.00)
 - freight_charge: the printed Freight amount: the "Freight Charges" line of the totals block, or the "Freight" / "Fabrication/Freight"
   column of the item table (the amount BELOW or beside the fabrication amount; add up all rows of the invoice).
-- loading_packing_charge: the printed "Loading and Packing Charges" line, or the "Packing" part of a "Packing/Insurance" column
-  (the FIRST amount of that cell; add up all rows).
-- insurance_charge: the printed "Insurance Charges" line, or the SECOND (smaller) amount of a "Packing/Insurance" cell (add up all rows).
+- loading_packing_charge: the printed "Loading and Packing Charges" line, or - in a "Packing/Insurance" column - BOTH amounts of
+  that cell ADDED together (e.g. cell "20,110.00" over "4,022.00" -> 24,132.00; add up all rows). Never only the first or only the
+  second amount.
+- insurance_charge: 0.0, unless a SEPARATE "Insurance Charges" line is printed in the totals block (then that amount).
 - These charges are normally ALREADY inside the taxable value (GST is charged on them). Do not put them into other_charges.
 - Wide item tables (Global Aluminium style: Qty (Aum) | Qty (Um) | Rate | Material Amount | Anodizing | Fabrication/Freight |
   Packing/Insurance | Dia Charge | Amount): the line amount is the LAST column "Amount" of that row (material + freight + packing +
-  insurance); every item is ONE row even when freight / insurance sit on a second printed line. Quantity is the KG weight
+  insurance); every item is ONE row even when freight / insurance sit on a second printed line (the second printed amount of the
+  "Fabrication/Freight" cell is the freight, the first is fabrication). Quantity is the KG weight
   ("Qty (Um)" e.g. 3677.000 KG - three thousand six hundred seventy seven, NOT 367000), never the "No." / bundles / "Qty (Aum)" count.
+- Some of these invoices print NO "Total Taxable Value" line: the taxable value is then the grand total of the LAST column "Amount"
+  (the number printed under it on the "Total :" row, e.g. 72,58,113.46) and total = "Total Invoice Value". The words "Total Tax Value
+  (In Word)" label the GST amount in words - it is NOT the taxable value. Total of the "Packing/Insurance" or Qty column is never a subtotal.
 - subtotal for such an invoice is the printed "Total Taxable Value" / "Taxable Amount" of the totals block BELOW the table - never a
   column total of the item table (e.g. not the total of the Qty or Packing column).
 

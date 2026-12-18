@@ -42,8 +42,9 @@ def total_quantity(lines: list[dict]) -> float:
 def expected(qty: float) -> dict:
     cfg = get_settings()
     return {"freight_charge": round(qty * cfg.freight_rate_per_unit, 2),
-            "loading_packing_charge": round(qty * cfg.loading_packing_rate_per_unit, 2),
-            "insurance_charge": round(qty * cfg.insurance_rate_per_unit, 2)}
+            # Loading & Packing = packing (qty x 1) + insurance (qty x 0.2) of the "Packing/Insurance" cell, ADDED together
+            "loading_packing_charge": round(qty * (cfg.loading_packing_rate_per_unit + cfg.insurance_rate_per_unit), 2),
+            "insurance_charge": 0.0}
 
 
 def _tol(amount: float, rows: int = 1) -> float:
@@ -62,8 +63,8 @@ def _derive(h: dict, lines: list[dict]) -> str:
     resid = round(sub - sum(amts), 2)
     if resid <= _tol(sub, len(lines)):
         return ""
-    rates = {"freight_charge": cfg.freight_rate_per_unit, "loading_packing_charge": cfg.loading_packing_rate_per_unit,
-             "insurance_charge": cfg.insurance_rate_per_unit}
+    rates = {"freight_charge": cfg.freight_rate_per_unit,
+             "loading_packing_charge": cfg.loading_packing_rate_per_unit + cfg.insurance_rate_per_unit}
     names = [k for k, r in rates.items() if r > 0]
     hits = []
     for mask in range(1, 1 << len(names)):
@@ -79,28 +80,34 @@ def _derive(h: dict, lines: list[dict]) -> str:
             f"Please verify.")
 
 
-def _add_to_lines(h: dict, lines: list[dict]) -> bool:
-    """The lines carry the MATERIAL amount (the 'Material Amount' column) while the taxable value also holds the charges:
-    each line gets its share of the charges (they are per KG, so by quantity) -> the line amount SAP knows."""
+def amount_variants(h: dict, lines: list[dict]) -> list[list[float]]:
+    """Other readings of the line amounts the goods receipt may carry. SAP goods receipts of raw material differ: some hold the
+    material only (PO price x qty), some also the freight / loading & packing (planned delivery costs in the price).
+    The invoice lines are read as the 'Material Amount'; this gives the same lines WITH their share of the charges (by quantity),
+    or - when the model took the last 'Amount' column - WITHOUT them. Used by the goods receipt comparison: the reading with the
+    fewest differences wins."""
     tot, sub = charges_total(h), to_float(h.get("subtotal"))
-    live = [l for l in lines if to_float(l.get("amount")) > 0]
+    live = [i for i, l in enumerate(lines) if to_float(l.get("amount")) > 0]
     if tot <= 0 or not live or sub <= 0:
-        return False
-    s0 = sum(to_float(l["amount"]) for l in live)
-    if abs(s0 + tot - sub) > _tol(sub, len(live)) or abs(s0 - sub) <= _tol(sub, len(live)):
-        return False
-    qty = sum(to_float(l.get("quantity")) for l in live)
+        return []
+    s0 = sum(to_float(lines[i]["amount"]) for i in live)
+    qty = sum(to_float(lines[i].get("quantity")) for i in live)
+    sign = 0
+    if abs(s0 + tot - sub) <= _tol(sub, len(live)):
+        sign = 1                                           # lines = material -> add the charges
+    elif abs(s0 - sub) <= _tol(sub, len(live)):
+        sign = -1                                          # lines = whole row amount -> take the charges off
+    if not sign:
+        return []
+    out = [to_float(l.get("amount")) for l in lines]
     left = tot
-    for i, l in enumerate(live):
-        share = (round(tot * to_float(l.get("quantity")) / qty, 2) if qty > 0 else round(tot * to_float(l["amount"]) / s0, 2))
-        if i == len(live) - 1:
+    for n, i in enumerate(live):
+        share = round(tot * (to_float(lines[i].get("quantity")) / qty if qty > 0 else to_float(lines[i]["amount"]) / s0), 2)
+        if n == len(live) - 1:
             share = round(left, 2)
         left = round(left - share, 2)
-        l["material_amount"] = to_float(l["amount"])
-        l["amount"] = round(to_float(l["amount"]) + share, 2)
-        if to_float(l.get("quantity")) > 0:
-            l["rate"] = round(l["amount"] / to_float(l["quantity"]), 4)
-    return True
+        out[i] = round(to_float(lines[i]["amount"]) + sign * share, 2)
+    return [out]
 
 
 def apply_raw_charges(h: dict, lines: list[dict]) -> list[str]:
@@ -109,13 +116,14 @@ def apply_raw_charges(h: dict, lines: list[dict]) -> list[str]:
     for k in CHARGE_KEYS:
         h[k] = _num(h.get(k))
     notes += repair_totals(h, lines)
+    if _num(h.get("insurance_charge")) > 0:                # packing + insurance are ONE total: Loading & Packing Charges
+        pk, ins = _num(h.get("loading_packing_charge")), _num(h.get("insurance_charge"))
+        h["loading_packing_charge"], h["insurance_charge"] = round(pk + ins, 2), 0.0
+        notes.append(f"Loading & packing charges {pk + ins:,.2f} = packing {pk:,.2f} + insurance {ins:,.2f} (added together).")
     if charges_total(h) <= 0:
         msg = _derive(h, lines)
         if msg:
             notes.append(msg)
-    if charges_total(h) > 0 and _add_to_lines(h, lines):
-        notes.append("Line amounts were the material amount only - their share of freight / loading & packing / insurance "
-                     "was added (the SAP goods receipt value contains these charges).")
     return notes
 
 
@@ -128,8 +136,8 @@ def check_raw_charges(h: dict, lines: list[dict]) -> list[dict]:
     qty = total_quantity(lines)
     exp = expected(qty) if qty > 0 else {}
     rules = (("freight_charge", "FREIGHT_RATE_MISMATCH", "Freight", cfg.freight_rate_per_unit),
-             ("loading_packing_charge", "LOADING_PACKING_MISMATCH", "Loading and packing", cfg.loading_packing_rate_per_unit),
-             ("insurance_charge", "INSURANCE_RATE_MISMATCH", "Insurance", cfg.insurance_rate_per_unit))
+             ("loading_packing_charge", "LOADING_PACKING_MISMATCH", "Loading and packing (packing + insurance)",
+              cfg.loading_packing_rate_per_unit + cfg.insurance_rate_per_unit))
     for key, code, label, rate in rules:
         val = _num(h.get(key))
         if val <= 0 or rate <= 0 or not exp:

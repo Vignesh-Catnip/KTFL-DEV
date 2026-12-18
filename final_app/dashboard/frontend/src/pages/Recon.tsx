@@ -397,6 +397,18 @@ function LineItemsSection({ lines, invoiceHsn, writable, onSaved, invoiceId }: {
     setEditVals({ item: l.item, quantity: String(l.quantity), rate: String(l.rate), amount: String(l.amount), hsn_sac: l.hsn_sac ?? '' })
   }
   const cancelEdit = () => setEditId(null)
+  const [bulkHsn, setBulkHsn] = useState('')
+  const sapHsn = (l: CompareLine) => (l.sap_item_hsn || '').split(',')[0].trim()
+  /** HSN of one line or of many lines in ONE save (type it in the cell, or one click "Use SAP HSN") */
+  const saveHsn = async (pairs: Array<[number, string]>, msg: string) => {
+    const cur = new Map(lines.map(l => [l.id, l.hsn_sac ?? '']))
+    const body: Record<string, unknown> = {}
+    pairs.forEach(([id, v]) => { const x = v.trim(); if (x && x !== (cur.get(id) ?? '')) body[`line_${id}`] = { hsn_sac: x } })
+    if (!Object.keys(body).length) { toast('Nothing to change', 'The HSN is already the same'); return }
+    setSaving(true)
+    try { await api.edit(invoiceId, body); toast('HSN updated', msg); onSaved() }
+    catch (e) { toast('Save failed', (e as Error).message, true) } finally { setSaving(false) }
+  }
   const saveEdit = async () => {
     if (editId == null) return
     setSaving(true)
@@ -415,6 +427,20 @@ function LineItemsSection({ lines, invoiceHsn, writable, onSaved, invoiceId }: {
       {hasSacService && (
         <div className="sac-warn">⚠️ SAC code starting 99 detected — this is a <b>service HSN</b>. Material invoices should have goods HSN (e.g. 7326xxxx). Please verify with vendor.</div>
       )}
+      {writable && lines.length > 0 && (
+        <div className="hsn-bulk" style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', margin: '4px 0 8px', fontSize: 12 }}>
+          <span className="muted">HSN:</span>
+          <input className="line-edit mono" style={{ width: 110 }} placeholder="HSN for all lines" aria-label="HSN for all lines" value={bulkHsn}
+            onChange={e => setBulkHsn(e.target.value.replace(/[^\d]/g, ''))}
+            onKeyDown={e => { if (e.key === 'Enter' && bulkHsn) saveHsn(lines.map(l => [l.id, bulkHsn] as [number, string]), `All ${lines.length} lines: ${bulkHsn}`) }} />
+          <button className="btn sm" disabled={saving || !bulkHsn} title="Set this HSN on every line"
+            onClick={() => saveHsn(lines.map(l => [l.id, bulkHsn] as [number, string]), `All ${lines.length} lines: ${bulkHsn}`)}>Apply to all lines</button>
+          {lines.some(l => sapHsn(l) && hsnDiffers(l.hsn_sac, l.sap_item_hsn)) && (
+            <button className="btn sm primary" disabled={saving} title="Every line whose HSN differs gets the HSN of its SAP PO item"
+              onClick={() => saveHsn(lines.filter(l => sapHsn(l) && hsnDiffers(l.hsn_sac, l.sap_item_hsn)).map(l => [l.id, sapHsn(l)] as [number, string]), 'Mismatching lines now use the SAP HSN')}>Use SAP HSN for mismatching lines</button>
+          )}
+        </div>
+      )}
       <div style={{ overflowX: 'auto' }}>
         <table className="ltable">
           <thead><tr><th>Item</th><th>Invoice HSN</th><th>SAP HSN</th><th className="r">Qty</th><th className="r">GR qty</th><th className="r">Amount</th><th className="r">GR value</th><th /></tr></thead>
@@ -423,7 +449,11 @@ function LineItemsSection({ lines, invoiceHsn, writable, onSaved, invoiceId }: {
               <td><input className="line-edit" value={editVals.item} onChange={e => setEditVals(v => ({ ...v, item: e.target.value }))} /></td>
               <td><input className="line-edit" style={{ width: 90 }} value={editVals.hsn_sac} onChange={e => setEditVals(v => ({ ...v, hsn_sac: e.target.value }))} /></td>
               <td className="mono lt-hsn">{l.sap_item_hsn || '—'}</td>
-              <td><input className="line-edit" style={{ width: 70, textAlign: 'right' }} value={editVals.quantity} onChange={e => setEditVals(v => ({ ...v, quantity: e.target.value }))} /></td>
+              <td><input className="line-edit" style={{ width: 70, textAlign: 'right' }} value={editVals.quantity} title="Amount = quantity x rate is recalculated as you type"
+                onChange={e => setEditVals(v => {
+                  const q = parseFloat(e.target.value.replace(/,/g, '')), r = parseFloat(String(v.rate).replace(/,/g, ''))
+                  return { ...v, quantity: e.target.value, amount: Number.isFinite(q) && Number.isFinite(r) && r > 0 ? String(Math.round(q * r * 100) / 100) : v.amount }
+                })} /></td>
               <td style={{ textAlign: 'right' }}>{l.gr_quantity ?? '—'}</td>
               <td><input className="line-edit" style={{ width: 90, textAlign: 'right' }} value={editVals.amount} onChange={e => setEditVals(v => ({ ...v, amount: e.target.value }))} /></td>
               <td style={{ textAlign: 'right' }}>{l.gr_amount == null ? '—' : inr(l.gr_amount)}</td>
@@ -437,8 +467,15 @@ function LineItemsSection({ lines, invoiceHsn, writable, onSaved, invoiceId }: {
               <td title={l.item}>{l.item.slice(0, 32)}</td>
               <td className={'mono lt-hsn' + (hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? ' hsn-diff' : '')}
                   title={hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? `HSN MISMATCH - invoice ${l.hsn_sac} vs SAP ${l.sap_item_hsn}` : undefined}>
-                {l.hsn_sac || '—'}{isSacServiceCode(l.hsn_sac) && <span className="sac-badge">SVC</span>}
-                {hsnDiffers(l.hsn_sac, l.sap_item_hsn) && <div className="hsn-pill">HSN mismatch<small>Invoice {l.hsn_sac} ≠ SAP {l.sap_item_hsn}</small></div>}
+                {writable ? (
+                  <input className="line-edit mono" style={{ width: 96 }} aria-label={`HSN of ${l.item.slice(0, 20)}`} defaultValue={l.hsn_sac ?? ''}
+                    key={`${l.id}:${l.hsn_sac ?? ''}`} disabled={saving} title="Type the HSN and press Enter"
+                    onBlur={e => { if (e.target.value.trim() !== (l.hsn_sac ?? '')) saveHsn([[l.id, e.target.value]], `Line HSN ${e.target.value.trim()}`) }}
+                    onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />
+                ) : (l.hsn_sac || '—')}{isSacServiceCode(l.hsn_sac) && <span className="sac-badge">SVC</span>}
+                {hsnDiffers(l.hsn_sac, l.sap_item_hsn) && <div className="hsn-pill">HSN mismatch<small>Invoice {l.hsn_sac} ≠ SAP {l.sap_item_hsn}</small>
+                  {writable && sapHsn(l) && <button className="btn sm ghost" style={{ marginLeft: 6, padding: '0 6px' }} disabled={saving}
+                    onClick={() => saveHsn([[l.id, sapHsn(l)]], `Line HSN ${sapHsn(l)} (SAP)`)}>Use SAP</button>}</div>}
               </td>
               <td className={'mono lt-hsn' + (hsnDiffers(l.hsn_sac, l.sap_item_hsn) ? ' hsn-diff' : '')}
                   title={l.sap_item_hsn ? `SAP PO line HSN: ${l.sap_item_hsn}` : 'SAP HSN not available'}>
@@ -627,9 +664,10 @@ export default function Recon() {
                       placeholder={r.field === 'gst_tax_code' ? 'I3 or 9%' : undefined}
                       title={r.field === 'gst_tax_code' ? 'Type a tax code (I3) or the GST rate (9, 9%, 18%) - the code is picked from the GST master when you Save' : undefined}
                       onChange={e => setEdits({ ...edits, [EDITABLE[r.field]]: e.target.value })} />
-                    {(r.field === 'po_number' || r.field === 'grn_number') && (
-                      <button type="button" className="btn sm cellscan" title={`Scan the ${r.field === 'po_number' ? 'PO' : 'GRN'} number from the digital invoice`}
-                        onClick={() => { setLensTarget(r.field === 'po_number' ? 'PO' : 'GRN'); setTab('inv'); setLensKick(k => k + 1) }}>🔍</button>
+                    {(r.field === 'po_number' || r.field === 'grn_number') && edits[EDITABLE[r.field]] !== undefined && (
+                      <button type="button" className="btn sm cellscan" disabled={sapLooking}
+                        title={`Search SAP SQL (EKBE / EKPO) for the ${r.field === 'po_number' ? 'PO' : 'GRN'} you typed, using the line items`}
+                        onClick={() => onSapLookup()}>{sapLooking ? '…' : '🔍'}</button>
                     )}
                   </div>
                 ) : r.field === 'hsn_sac' ? (
@@ -681,8 +719,17 @@ export default function Recon() {
                   <span style={{ fontSize: 12, color: (sapResult.po_in_sap || sapResult.grn_in_sap) ? '#16a34a' : '#dc2626' }}>
                     {(sapResult.po_in_sap || sapResult.grn_in_sap)
                       ? `✓ Found — PO: ${sapResult.po_number || '—'}  GRN: ${sapResult.grn_number || '—'}  Plant: ${sapResult.plant_code || '—'}`
+                        + (sapResult.grn_amount ? `  GRN value: ${inr(Number(sapResult.grn_amount))}` : '')
+                        + (sapResult.sap_hsn ? `  HSN: ${String(sapResult.sap_hsn)}` : '')
+                        + (sapResult.sap_tax_code ? `  Tax code: ${String(sapResult.sap_tax_code)}` : '')
                       : '✗ Not found in SAP'}
                   </span>
+                ) : null}
+                {sapResult != null && sapResult.po_number && String(sapResult.po_number) !== String(edits.po_number ?? d.po_number ?? '') ? (
+                  <button className="btn sm" onClick={() => setEdits({ ...edits, po_number: String(sapResult.po_number) })}>Use PO {String(sapResult.po_number)}</button>
+                ) : null}
+                {sapResult != null && sapResult.grn_number && String(sapResult.grn_number) !== String(edits.grn_number ?? d.grn_number ?? '') ? (
+                  <button className="btn sm" onClick={() => setEdits({ ...edits, grn_number: String(sapResult.grn_number) })}>Use GRN {String(sapResult.grn_number)}</button>
                 ) : null}
               </div>
             ) : null}

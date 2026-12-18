@@ -62,6 +62,11 @@ class Settings(BaseSettings):
     # EKBE + EKPO only for EVERY non-subcontract invoice (raw material and material): no MSEG / EKKO. Subcontract (83) is EKBE only as before.
     # false = the earlier split (only RAW_MATERIAL_PLANTS use EKBE + EKPO, other material invoices MSEG / EKKO / EKPO).
     sap_ekbe_only: bool = True
+
+    # PO series that are processed: ALL (default: 51, 61, 83 and any other series) or a list "51,61,83".
+    # BLOCKED_PO_SERIES: series that go to the exception folder (e.g. "81,82" to keep service POs out). Empty = none blocked.
+    po_series: str = "ALL"
+    blocked_po_series: str = ""
     raw_line_amount_tolerance_pct: float = 0.0003     # vendor rate rounding on a raw material line (0.03 % of the line amount)
     freight_rate_per_unit: float = 3.0
     loading_packing_rate_per_unit: float = 1.0

@@ -148,9 +148,8 @@ def validate(h: dict, lines: list[dict]) -> dict:
     _po = h.get("po_number", "")
     if is_service_po(_po):
         iss.append(issue("SERVICE_PO_NOT_ALLOWED", BLOCK, "MISSING",
-                         f"PO {_po} is a service PO (prefix {_po[:2]}) — only material (51/61) and subcontract (83) POs "
-                         f"can be extracted and posted through ClearMatch. "
-                         f"Service invoices (81/82) must be processed manually.",
+                         f"PO {_po} belongs to a blocked PO series (prefix {_po[:2]}, BLOCKED_PO_SERIES) and is not "
+                         f"processed through ClearMatch - process it manually.",
                          "po_number", _po))
     elif not is_valid_po(_po):
         iss.append(issue("MISSING_PO", BLOCK, "MISSING",
@@ -241,7 +240,10 @@ def validate(h: dict, lines: list[dict]) -> dict:
 
     sub, tax, total = h.get("subtotal", 0.0), h.get("total_tax", 0.0), h.get("total", 0.0)
     grn_amt = h.get("grn_amount")
-    if grn_amt and sub and abs(grn_amt - sub) > max(cfg.round_tolerance, sub * cfg.amount_tolerance):
+    _ch = round(sum(to_num(h.get(k)) for k in ("freight_charge", "loading_packing_charge", "insurance_charge")), 2)
+    _tolv = max(cfg.round_tolerance, sub * cfg.amount_tolerance) if sub else 0
+    # raw material: the goods receipt holds the material only OR material + freight / loading & packing - either one is right
+    if grn_amt and sub and abs(grn_amt - sub) > _tolv and not (_ch > 0 and abs(grn_amt - (sub - _ch)) <= max(_tolv, sub * 0.0003)):
         iss.append(issue("GRN_VALUE_MISMATCH", RECON, "PRICE",
                          f"Invoice taxable value {sub:,.2f} vs SAP goods-receipt value {grn_amt:,.2f}",
                          "subtotal", f"{sub:,.2f}", f"{grn_amt:,.2f}", round(sub - grn_amt, 2)))
