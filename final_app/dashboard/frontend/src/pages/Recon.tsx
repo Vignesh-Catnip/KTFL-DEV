@@ -397,6 +397,7 @@ function LineItemsSection({ lines, invoiceHsn, writable, onSaved, invoiceId }: {
     setEditVals({ item: l.item, quantity: String(l.quantity), rate: String(l.rate), amount: String(l.amount), hsn_sac: l.hsn_sac ?? '' })
   }
   const cancelEdit = () => setEditId(null)
+  const [sameHsn, setSameHsn] = useState(true)        // edit row: HSN change also applies to the other lines that carry the same old HSN
   const [bulkHsn, setBulkHsn] = useState('')
   const sapHsn = (l: CompareLine) => (l.sap_item_hsn || '').split(',')[0].trim()
   /** HSN of one line or of many lines in ONE save (type it in the cell, or one click "Use SAP HSN") */
@@ -413,8 +414,13 @@ function LineItemsSection({ lines, invoiceHsn, writable, onSaved, invoiceId }: {
     if (editId == null) return
     setSaving(true)
     try {
-      await api.edit(invoiceId, { [`line_${editId}`]: editVals })
-      toast('Line updated', 'Changes saved')
+      const body: Record<string, unknown> = { [`line_${editId}`]: editVals }
+      const cur = lines.find(x => x.id === editId)
+      const oldHsn = (cur?.hsn_sac ?? '').trim(), newHsn = editVals.hsn_sac.trim()
+      if (sameHsn && newHsn && oldHsn && newHsn !== oldHsn)       // same HSN on several lines: ONE edit changes all of them
+        lines.filter(x => x.id !== editId && (x.hsn_sac ?? '').trim() === oldHsn).forEach(x => { body[`line_${x.id}`] = { hsn_sac: newHsn } })
+      await api.edit(invoiceId, body)
+      toast('Line updated', Object.keys(body).length > 1 ? `Saved - HSN ${newHsn} also set on ${Object.keys(body).length - 1} other line(s)` : 'Changes saved')
       setEditId(null)
       onSaved()
     } catch (e) { toast('Save failed', (e as Error).message, true) } finally { setSaving(false) }
@@ -447,8 +453,17 @@ function LineItemsSection({ lines, invoiceHsn, writable, onSaved, invoiceId }: {
           <tbody>{lines.map(l => editId === l.id ? (
             <tr key={l.id} className="editing">
               <td><input className="line-edit" value={editVals.item} onChange={e => setEditVals(v => ({ ...v, item: e.target.value }))} /></td>
-              <td><input className="line-edit" style={{ width: 90 }} value={editVals.hsn_sac} onChange={e => setEditVals(v => ({ ...v, hsn_sac: e.target.value }))} /></td>
-              <td className="mono lt-hsn">{l.sap_item_hsn || '—'}</td>
+              <td>
+                <input className="line-edit mono" style={{ width: 90 }} value={editVals.hsn_sac} onChange={e => setEditVals(v => ({ ...v, hsn_sac: e.target.value.replace(/[^\d]/g, '') }))} />
+                {lines.filter(x => x.id !== l.id && (x.hsn_sac ?? '').trim() === (l.hsn_sac ?? '').trim() && (l.hsn_sac ?? '').trim()).length > 0 && (
+                  <label style={{ display: 'block', fontSize: 11 }} title="The other lines with the same HSN get the new HSN too">
+                    <input type="checkbox" checked={sameHsn} onChange={e => setSameHsn(e.target.checked)} /> all lines with HSN {l.hsn_sac}
+                  </label>
+                )}
+              </td>
+              <td className="mono lt-hsn">{l.sap_item_hsn || '—'}
+                {sapHsn(l) && <button className="btn sm ghost" style={{ marginLeft: 6, padding: '0 6px' }} title="Copy the SAP HSN into the HSN field"
+                  onClick={() => setEditVals(v => ({ ...v, hsn_sac: sapHsn(l) }))}>Use SAP</button>}</td>
               <td><input className="line-edit" style={{ width: 70, textAlign: 'right' }} value={editVals.quantity} title="Amount = quantity x rate is recalculated as you type"
                 onChange={e => setEditVals(v => {
                   const q = parseFloat(e.target.value.replace(/,/g, '')), r = parseFloat(String(v.rate).replace(/,/g, ''))
