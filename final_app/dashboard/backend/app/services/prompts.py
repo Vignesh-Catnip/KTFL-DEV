@@ -79,6 +79,12 @@ Never report these as a GRN:
 - PO numbers (start with 51, 61 or 81).
 - E-way bill (12 digits), LR number, vehicle number, invoice number, dates.
 
+Handwritten digit hints: "3" has TWO round bumps open on the left (like a backwards E) while "2" has ONE curve and a flat straight base;
+"7" has a flat top bar; "1" is a single stroke (sometimes with a flag); "4" is open or closed at the top; "5" has a flat top and a belly;
+"8" is two closed loops; "6" and "0" have one loop. Read a short PO such as "51/2223" one digit at a time, THEN decide, and do not
+repeat a digit just because the neighbouring digit looks the same (2223 is not 2222). When two readings are possible pick the one that
+makes the PO end like the other purchase orders in the margin; never guess a digit that is not visible.
+
 STRUCK-OUT DIGITS (very important): handwriting is often corrected - some digits (or the whole number) have a line / dash
 drawn THROUGH them and the corrected digits are written ABOVE them or beside them. A struck-through digit is CANCELLED: never read it.
 Read the number as it is after the correction (the digits written above the dash replace the struck ones). Example of the idea:
@@ -150,6 +156,8 @@ FIELDS
   space beside "Transporter Details", near the stamps, in a margin or above the item table - e.g. "PO - 51xxxxxxxx",
   "po-51/xxxx". Copy ONLY digits that are really visible; the examples here are placeholders, never output them. Look for it on EVERY invoice even when a printed PO box exists
   but is empty. Do not mix it up with the handwritten GRN (starts 50..., written in the stamp / top margin).
+  Handwritten digits: "3" has TWO round bumps open on the left (like a backwards E), "2" has ONE curve and a flat straight base,
+  "7" a flat top bar, "1" one stroke, "8" two closed loops. Read a short PO such as "51/2223" one digit at a time; 2223 is not 2222.
   A hand-written PO is often a SHORT form: "51/2223", "51\\2223", "51-2223" (a backslash or slash between the 2-digit series and the
   last digits). Copy it exactly as written (do not pad zeros). Digits struck through with a line are cancelled - read the corrected ones.
 - vendor_code: the KTFL vendor code ONLY if a value is printed after "Vendor Code" / "Customer Code" / "Supplier Code".
@@ -302,6 +310,8 @@ HANDWRITTEN_PO_PROMPT = """This is a page of an Indian tax invoice addressed to 
 print the buyer's purchase order number, so someone wrote it BY HAND with a pen (blue or black ink) or pencil, usually as
 "PO - 51XXXXXXXX" / "PO 61XXXXXXXX" / "P.O. 51XXXXXXXX" (X = placeholder), in white space beside "Transporter Details", near the stamps,
 in a margin or above the item table.
+Handwritten digits: "3" has TWO round bumps open on the left (like a backwards E), "2" has ONE curve and a flat straight base,
+"7" a flat top bar, "1" one stroke, "8" two closed loops. Read a short PO such as "51/2223" one digit at a time; 2223 is not 2222.
 Find that handwritten PO number. A KTFL PO has exactly 10 digits and starts with 51 or 61. It may be written in a SHORT form such as
 "51/2223" or "51\\2223" (series, slash, last digits): return it exactly as written, e.g. "51/2223". Digits struck through with a line are
 cancelled - read the corrected digits. Never answer with a number that is not written on THIS page.
