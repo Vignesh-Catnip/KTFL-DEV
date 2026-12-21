@@ -24,6 +24,7 @@ from ..services.compare import build_compare
 from ..services.final_status import final_status
 from ..services.persist import audit, find_duplicate, header_from_invoice
 from ..services.pipeline import recheck_invoice
+from ..services.policy import is_subcontract_h
 from ..services.textutil import is_service_po, is_subcontract_po
 from ..services.gst import resolve_tax_code_input
 from .common import apply_effective, invoice_row, iso
@@ -281,8 +282,8 @@ def sap_lookup(invoice_id: int, body: dict, db: Session = Depends(get_db),
         "sap_hsn": h.get("sap_hsn", ""),
         "notes": notes,
         "field_sources": h.get("field_sources", {}),
-        "subcontract": is_subcontract_po(h.get("po_number")),
-        "ekbe": h.get("ekbe_check") if is_subcontract_po(h.get("po_number")) else None,
+        "subcontract": is_subcontract_h(h),
+        "ekbe": h.get("ekbe_check") if is_subcontract_h(h) else None,
     }
     audit(db, "SAP_MANUAL_LOOKUP", inv.id,
           {"po": body.get("po_number"), "grn": body.get("grn_number"), "found": result["po_in_sap"] or result["grn_in_sap"]},

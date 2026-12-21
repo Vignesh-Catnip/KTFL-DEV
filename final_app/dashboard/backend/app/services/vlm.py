@@ -59,7 +59,7 @@ def adapt_invoice(d: dict) -> dict:
             po = clean_po(tok)
             if is_ktfl_po(po) and po not in bucket:
                 bucket.append(po)
-    for m in re.finditer(r"(?<!\d)((?:51|61|81|82|83)\d{8})(?!\d)", clean(d.get("handwritten_references"))):
+    for m in re.finditer(r"(?<!\d)((?:(?:51|61|81|82|83)\d{8}|7100\d{6}))(?!\d)", clean(d.get("handwritten_references"))):
         if m.group(1) not in hand:
             hand.append(m.group(1))
     for m in re.finditer(r"(?<!\d)((?:51|61|81|82|83)\s*[/\\|-]\s*\d{3,6})(?!\d)", clean(d.get("handwritten_references"))):

@@ -7,6 +7,7 @@ Pure business logic - no SAP, no DB. Fully unit-tested.
 """
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -86,10 +87,81 @@ class SelectionPlan:
     selected_quantity: float = 0.0
     other_grns: list = field(default_factory=list)  # GRNs present in the table we did NOT select
     warnings: list = field(default_factory=list)
+    charge_rows: list = field(default_factory=list)  # raw material: Freight / Packing / Insurance rows (no GRN) selected by amount + text
+    ref_used: str = ""                               # the reference document that selected the rows (GRN, or the Service Entry Sheet)
+
+    @property
+    def all_rows(self) -> list:
+        return sorted(list(self.rows) + list(self.charge_rows), key=lambda r: r.index)
 
     @property
     def indexes(self) -> list:
-        return [r.index for r in self.rows]
+        return [r.index for r in self.all_rows]
+
+
+def _amt(v) -> float:
+    try:
+        return max(float(v or 0), 0.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def charge_parts(invoice: dict) -> dict:
+    """Raw material invoice: {'Freight': x, 'Loading and packing': y, 'Insurance': z} (only the ones > 0)."""
+    parts = {"Freight": _amt(invoice.get("freight_charge")),
+             "Loading and packing": _amt(invoice.get("loading_packing_charge")),
+             "Insurance": _amt(invoice.get("insurance_charge"))}
+    return {k: round(v, 2) for k, v in parts.items() if v > 0}
+
+
+def extra_charges(invoice: dict) -> float:
+    """Freight + loading & packing + insurance of a raw material invoice (inside its taxable value, not on the goods receipt)."""
+    return round(sum(charge_parts(invoice).values()), 2)
+
+
+# ---------------------------------------------------------------- service invoices / charge rows
+
+def service_series() -> tuple:
+    return tuple(x.strip() for x in os.environ.get("SERVICE_PO_SERIES", "71,81,82").split(",") if x.strip())
+
+
+def is_service(invoice: dict) -> bool:
+    """PO of a service series (71 / 81 / 82, SERVICE_PO_SERIES). Service invoices: Service Entry Sheet (EKBE.LFBNR) identifies the
+    MIRO line, withholding tax 194C only. 83 = subcontract, 51 / 61 = material."""
+    t = str(invoice.get("invoice_type") or "").upper()
+    if t:
+        return t == "SERVICE"
+    po = re.sub(r"\D", "", str(invoice.get("po_number") or ""))
+    return len(po) == 10 and po[:2] in service_series() and not po.startswith("83")
+
+
+CHARGE_WORDS = {"Freight": ("FREIGHT", "FRT", "TRANSPORT", "CARTAGE"),
+                "Loading and packing": ("PACK", "LOADING", "LOAD"),
+                "Insurance": ("INSUR",)}
+
+
+def find_charge_rows(rows: list, invoice: dict, po: str, taken: set, tolerance: float = 1.0) -> tuple:
+    """Raw material: the Freight / Loading and packing / Insurance rows of the MIRO table. They carry NO Reference Document (no GRN) and
+    stand as separate rows below the GRN rows, so they are found by TEXT + AMOUNT - never by GRN - and the GRN rows stay untouched.
+    One row per charge: its text names the charge AND its amount equals the invoice charge. Several candidates / none -> not selected
+    (warning) - nothing is guessed. Returns (rows, warnings)."""
+    parts = charge_parts(invoice)
+    found, warns, used = [], [], set(taken)
+    for name, amount in parts.items():
+        words = CHARGE_WORDS[name]
+        cands = [r for r in rows
+                 if r.index not in used and not norm_doc(r.ref_doc)
+                 and (not po or not norm_doc(r.po) or norm_doc(r.po) == po)
+                 and any(w in str(r.text or "").upper() for w in words)
+                 and abs(r.amount - amount) <= tolerance]
+        if len(cands) == 1:
+            found.append(cands[0])
+            used.add(cands[0].index)
+        elif len(cands) > 1:
+            warns.append(f"{name} {amount:,.2f}: {len(cands)} MIRO rows fit by text and amount - not selected (ambiguous)")
+        else:
+            warns.append(f"{name} {amount:,.2f}: no MIRO row without GRN with such text and amount")
+    return found, warns
 
 
 def plan_selection(rows: list, invoice: dict, amount_tolerance: float = 1.0) -> SelectionPlan:
@@ -108,6 +180,10 @@ def plan_selection(rows: list, invoice: dict, amount_tolerance: float = 1.0) -> 
     po = norm_doc(invoice.get("po_number"))
     if not grn:
         raise MiroDataError("GRN number is empty in the database - cannot pick MIRO lines")
+    ses = norm_doc(invoice.get("service_entry_sheet")) if is_service(invoice) else ""
+    if is_service(invoice) and not ses:
+        raise MiroDataError("Service invoice: Service Entry Sheet (EKBE.LFBNR of the GRN) is empty in the database - "
+                            "the service line cannot be identified in MIRO (the GRN number is not used for service lines)")
 
     data_rows = [r for r in rows if norm_doc(r.ref_doc) or norm_doc(r.po)]
     if not data_rows:
@@ -115,30 +191,57 @@ def plan_selection(rows: list, invoice: dict, amount_tolerance: float = 1.0) -> 
                             f"(PO fully invoiced, wrong PO, or GR not posted)")
 
     plan = SelectionPlan()
+    key = ses or grn                       # service invoice: the Service Entry Sheet is the reference of the MIRO line
+    plan.ref_used = key
+    what = f"Service Entry Sheet {invoice.get('service_entry_sheet')}" if ses else f"GRN {invoice.get('grn_number')}"
     for r in data_rows:
-        if norm_doc(r.ref_doc) != grn:
+        if norm_doc(r.ref_doc) != key:
             continue
         if po and norm_doc(r.po) and norm_doc(r.po) != po:
-            plan.warnings.append(f"Row {r.index + 1}: GRN {grn} but PO {r.po} (expected {po}) - skipped")
+            plan.warnings.append(f"Row {r.index + 1}: {what} but PO {r.po} (expected {po}) - skipped")
             continue
         plan.rows.append(r)
 
     plan.other_grns = sorted({r.ref_doc.strip() for r in data_rows
-                              if norm_doc(r.ref_doc) and norm_doc(r.ref_doc) != grn})
+                              if norm_doc(r.ref_doc) and norm_doc(r.ref_doc) != key})
 
     if not plan.rows:
         seen = ", ".join(plan.other_grns) or "none"
-        raise MiroDataError(f"GRN {invoice.get('grn_number')} not found in MIRO item list "
+        raise MiroDataError(f"{what} not found in MIRO item list "
                             f"(Reference Documents shown: {seen})")
 
     plan.selected_amount = round(sum(r.amount for r in plan.rows), 2)
     plan.selected_quantity = round(sum(r.quantity for r in plan.rows), 3)
 
     subtotal = float(invoice.get("subtotal") or 0)
+    if is_service(invoice):                  # ONE consolidated amount: the sum of ALL invoice line amounts (not line by line)
+        vis = [float(l.get("amount") or 0) for l in invoice.get("lines") or []]
+        subtotal = round(sum(vis), 2) or subtotal
+    charges = extra_charges(invoice)
+    if charges > 0 and not is_service(invoice):
+        crows, cwarn = find_charge_rows(data_rows, invoice, po, {r.index for r in plan.rows}, max(amount_tolerance, 1.0))
+        plan.charge_rows = crows
+        plan.warnings += cwarn
+        if crows:
+            found = round(sum(r.amount for r in crows), 2)
+            if abs(plan.selected_amount + found - float(invoice.get("subtotal") or 0)) <= amount_tolerance or abs(
+                    plan.selected_amount - (float(invoice.get("subtotal") or 0) - found)) <= amount_tolerance:
+                charges = round(charges - found, 2)            # these charges are on their own MIRO rows: nothing left for unplanned costs
+                subtotal = round(float(invoice.get("subtotal") or 0) - found, 2)
+                plan.warnings.append(f"Freight / packing / insurance rows selected by amount + text: "
+                                     f"{[r.index + 1 for r in crows]} = {found:,.2f} (no GRN on these rows)")
+            else:
+                plan.charge_rows = []
+                plan.warnings.append("Charge rows found by text + amount but GRN rows + charge rows do not equal the taxable value - not selected")
+    if charges > 0 and subtotal > charges and abs(plan.selected_amount - subtotal) > amount_tolerance:
+        # raw material: normally the goods receipt already contains freight / loading & packing (PO price incl. charges) and the
+        # rows equal the taxable value; when it does not, the rows equal the material value (taxable - charges)
+        subtotal = round(subtotal - charges, 2)
     if subtotal > 0 and abs(plan.selected_amount - subtotal) > amount_tolerance:
         raise MiroDataError(
             f"GRN {invoice.get('grn_number')} rows total {plan.selected_amount:,.2f} but invoice "
-            f"taxable value is {subtotal:,.2f} (diff {plan.selected_amount - subtotal:,.2f}, "
+            f"{'material value (taxable ' + format(float(invoice.get('subtotal') or 0), ',.2f') + ' - charges ' + format(charges, ',.2f') + ')' if charges > 0 else 'taxable value'}"
+            f" is {subtotal:,.2f} (diff {plan.selected_amount - subtotal:,.2f}, "
             f"tolerance {amount_tolerance})")
 
     lines = [l for l in invoice.get("lines") or [] if float(l.get("amount") or 0) or float(l.get("quantity") or 0)]
@@ -158,8 +261,16 @@ def norm_hsn(v) -> str:
 
 def is_subcontract(invoice: dict) -> bool:
     """PO series 83 = subcontract invoice (HSN 998898, withholding tax 194C only). 51 / 61 = material (194Q)."""
+    t = str(invoice.get("invoice_type") or "").upper()          # decided by the PO document type (EKKO.BSART) in the dashboard
+    if t:
+        return t == "SUBCONTRACT"
     po = re.sub(r"\D", "", str(invoice.get("po_number") or ""))
     return len(po) == 10 and po.startswith("83")
+
+
+def wht_code(invoice: dict) -> str:
+    """Withholding tax section kept in MIRO: 194C for subcontract (83) and SERVICE invoices - never 194Q; material / raw material 194Q."""
+    return "194C" if (is_subcontract(invoice) or is_service(invoice)) else "194Q"
 
 
 def with_default_hsn(invoice: dict, hsn: str) -> dict:

@@ -4,6 +4,11 @@ from __future__ import annotations
 from ..models import Invoice
 from ..config import get_settings
 from .textutil import is_subcontract_po, norm_hsn, to_float
+
+
+def _sub(inv) -> bool:
+    from .policy import is_subcontract_h
+    return is_subcontract_h({"invoice_type": getattr(inv, "invoice_type", ""), "po_number": inv.po_number})
 from .validate import exception_type, hsn_agree
 
 
@@ -21,8 +26,8 @@ def build_compare(inv: Invoice) -> dict:
     grn_plant = next((str(r.get("WERKS")).strip() for r in gr_rows if r.get("WERKS")), "")
     po_plant = next((str(r.get("WERKS")).strip() for r in po_items if r.get("WERKS")), "")
     po_net = round(sum(to_float(r.get("NETWR")) for r in po_items), 2) or None
-    grn_val = inv.grn_amount or (snap.get("gr_value") if is_subcontract_po(inv.po_number) else None)
-    sap_tax = inv.sap_tax_code or (snap.get("gr_tax_code") if is_subcontract_po(inv.po_number) else "")
+    grn_val = inv.grn_amount or (snap.get("gr_value") if _sub(inv) else None)
+    sap_tax = inv.sap_tax_code or (snap.get("gr_tax_code") if _sub(inv) else "")
     open_codes = {i["code"]: i for i in (inv.issues or []) if i["severity"] in ("BLOCK", "RECON")}
     bad_fields = {i["field"] for i in open_codes.values() if i.get("field")}
 
@@ -36,7 +41,7 @@ def build_compare(inv: Invoice) -> dict:
     hs = snap.get("hsn") or {}
     grn_hsn = ", ".join(sorted({v for k, vs in hs.items() if k.startswith("MSEG.") for v in vs}))
     po_hsn = ", ".join(sorted({v for k, vs in hs.items() if not k.startswith("MSEG.") for v in vs}))
-    sub = is_subcontract_po(inv.po_number)                       # 83: default HSN, never compared with SAP
+    sub = _sub(inv)                       # 83: default HSN, never compared with SAP
     hsn_state = ("OK" if sub else "MISSING" if not inv_hsn else "MISSING" if not sap_hsn and inv.sap_checked
                  else "MISMATCH" if inv.hsn_match is False else "OK")
     # GRN extraction (from the invoice) vs reconciliation with DATALAKE (SAP MSEG): BOTH / INVOICE_ONLY / DATALAKE_ONLY / NONE

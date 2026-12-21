@@ -76,7 +76,7 @@ If a location has no GRN, return "" for it. Never copy a number from one locatio
 Never report these as a GRN:
 - SCROLL NO (starts with "20", e.g. 200..., 202...).
 - Gate numbers written as two numbers with a slash (e.g. 4 digits / 3-4 digits), usually in red at the top right.
-- PO numbers (start with 51, 61 or 81).
+- PO numbers (start with 51, 61, 7100, 81, 82 or 83).
 - E-way bill (12 digits), LR number, vehicle number, invoice number, dates.
 
 Handwritten digit hints: "3" has TWO round bumps open on the left (like a backwards E) while "2" has ONE curve and a flat straight base;
@@ -144,7 +144,7 @@ FIELDS
 - invoice_date: the invoice date exactly as printed.
 - po_number_raw: the KTFL purchase order number(s) PRINTED in a box labelled "PO No", "PO NO & Date", "Customer PO",
   "Cust. PO No", "P.O. No.", "Buyer's Order No." or "Party Ref No." / "Party's Ref. No." (some vendors print the
-  KTFL PO under this label - take it when the value is a 10-digit number starting 51, 61 or 83). A KTFL PO is exactly 10 digits and starts 51, 61, 81, 82 or 83
+  KTFL PO under this label - take it when the value is a 10-digit number starting 51, 61, 7100 or 83). A KTFL PO is exactly 10 digits and starts 51, 61, 7100 (service), 81, 82 or 83
   (for example 5100001234). If several, separate with commas. NEVER take: phone / mobile numbers ("Mo. No.", "Ph. No.",
   "Tel", "Contact Detail"), the vendor's own order code ("Order No.: PS26Y-01408", "VERBAL ORDER"), "Customer Ref No.",
   E-way bill (12 digits), IRN / Ack no., LR no., vehicle no., SO / delivery / shipment numbers, CIN, PAN, GSTIN.
@@ -187,7 +187,15 @@ TOTALS (from the printed summary at the bottom, not from your own sums)
 - round_off: printed "Round Off" amount, with its sign if shown, else 0.0.
 - other_charges: freight / packing / loading charges that are outside the taxable value and added to the total, else 0.0.
 - total: the printed final "Grand Total" / "Total Invoice Value" (the rounded payable amount).
-- currency: "INR" unless another currency is printed.
+- currency: the ISO code of the printed currency ("INR" for Rs / Rs. / ₹ / rupees). Look at the totals block and the amount in words:
+  "USD", "EUR", "AED" ... when the invoice is in a foreign currency. "INR" only when rupees are printed or nothing else is printed.
+
+SERVICE INVOICES (labour, transport / bus hire, MPI, shot blasting, job work ... SAC code 99xxxx, no material rows)
+- Return EVERY printed service row as its own line (item = the description, quantity, rate, amount, hsn_sac = the SAC); the lines are added
+  up later, so do not merge or skip rows (tax rows, "Total", "Sub Total" and "Rounded Off" are not lines).
+- KTFL writes the references BY HAND on service invoices (top of the page / margin / near the stamp): GRN 10 digits starting 5000
+  (e.g. 5000344066), PO 10 digits starting 7100 (e.g. "PO-7100017260") and sometimes a Service Entry Sheet number starting 2. Put what
+  you read in handwritten_references exactly as written, and the GRN / PO in their own fields. NEVER invent or complete a number.
 
 RAW MATERIAL CHARGES (freight / loading and packing / insurance printed on the invoice - 0.0 when not printed or 0.00)
 - freight_charge: the printed Freight amount: the "Freight Charges" line of the totals block, or the "Freight" / "Fabrication/Freight"
@@ -312,7 +320,7 @@ print the buyer's purchase order number, so someone wrote it BY HAND with a pen 
 in a margin or above the item table.
 Handwritten digits: "3" has TWO round bumps open on the left (like a backwards E), "2" has ONE curve and a flat straight base,
 "7" a flat top bar, "1" one stroke, "8" two closed loops. Read a short PO such as "51/2223" one digit at a time; 2223 is not 2222.
-Find that handwritten PO number. A KTFL PO has exactly 10 digits and starts with 51 or 61. It may be written in a SHORT form such as
+Find that handwritten PO number. A KTFL PO has exactly 10 digits and starts with 51, 61 or 7100 (service PO, e.g. 7100017346). It may be written in a SHORT form such as
 "51/2223" or "51\\2223" (series, slash, last digits): return it exactly as written, e.g. "51/2223". Digits struck through with a line are
 cancelled - read the corrected digits. Never answer with a number that is not written on THIS page.
 Return JSON only: {"handwritten_po": "<10 digits, or the short form as written, or empty>", "where": "<short place description>"}
@@ -340,8 +348,8 @@ Return JSON only: {"gstins": [{"gstin": "<15 characters, exactly as printed>", "
 The seller (supplier / "Details of Supplier" / the letterhead company) is the company issuing the invoice; the buyer is
 Kalyani Technoforge / KTFL. Copy each character carefully - letters O / 0, I / 1, S / 5, B / 8, G / C are easily confused."""
 
-LENS_FIND_PROMPT = """Find every 10-digit number on this invoice page that starts with 50, 51, 61, 81, 82 or 83 - a KTFL goods receipt
-(GRN, starts 50) or purchase order (PO, starts 51 / 61; service 81 / 82 / 83) - printed OR handwritten. Ignore phone numbers,
+LENS_FIND_PROMPT = """Find every 10-digit number on this invoice page that starts with 50, 51, 61, 7100, 81, 82 or 83 - a KTFL goods receipt
+(GRN, starts 50) or purchase order (PO, starts 51 / 61; service 7100 / 81 / 82 / 83) - printed OR handwritten. Ignore phone numbers,
 E-way bill, invoice and vehicle numbers.
 Return JSON only: {"boxes": [{"value": "<10 digits>", "bbox": [x1, y1, x2, y2]}]}
 The bbox is the tight box around that number, in coordinates relative to the image: 0 = left / top edge, 1000 = right / bottom edge.

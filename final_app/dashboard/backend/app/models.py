@@ -52,6 +52,9 @@ class Invoice(Base):
     freight_charge: Mapped[float | None] = mapped_column(Float, default=0)             # raw material: Freight Charges (inside the taxable value)
     loading_packing_charge: Mapped[float | None] = mapped_column(Float, default=0)     # raw material: Loading and Packing Charges
     insurance_charge: Mapped[float | None] = mapped_column(Float, default=0)           # raw material: Insurance (printed next to packing)
+    invoice_type: Mapped[str | None] = mapped_column(String(15))                      # MATERIAL / SUBCONTRACT / SERVICE - decided by the PO document type
+    po_doc_type: Mapped[str | None] = mapped_column(String(10))                        # EKKO.BSART of the PO (purchase document type)
+    service_entry_sheet: Mapped[str | None] = mapped_column(String(20))                # service invoices: EKBE.LFBNR of the GRN (starts with 2)
     cgst: Mapped[float] = mapped_column(Float, default=0)
     sgst: Mapped[float] = mapped_column(Float, default=0)
     igst: Mapped[float] = mapped_column(Float, default=0)

@@ -1,0 +1,83 @@
+{
+  "source": "232671f9-PO_DOC_TYPE.xlsx",
+  "generated": "2026-12-21T09:23:20",
+  "doc_types": {
+    "ZCAP": {
+      "description": "CAP. (Domestic )",
+      "wht": "194Q",
+      "status": "confirmed",
+      "sheet": "Data",
+      "type": "MATERIAL"
+    },
+    "ZCAS": {
+      "description": "CAP. Service",
+      "wht": "194C",
+      "status": "confirmed",
+      "sheet": "Data",
+      "type": "SERVICE"
+    },
+    "ZDOM": {
+      "description": "Consumables & Spares",
+      "wht": "194Q",
+      "status": "confirmed",
+      "sheet": "Data",
+      "type": "MATERIAL"
+    },
+    "ZRDO": {
+      "description": "Raw Mat.Domestic",
+      "wht": "194Q",
+      "status": "confirmed",
+      "sheet": "Data",
+      "type": "MATERIAL"
+    },
+    "ZRMO": {
+      "description": "Raw Material (OPEN)",
+      "wht": "194Q",
+      "status": "confirmed",
+      "sheet": "Data",
+      "type": "MATERIAL"
+    },
+    "ZSCD": {
+      "description": "Subcontract Die-PO",
+      "wht": "194C",
+      "status": "confirmed",
+      "sheet": "Data",
+      "type": "SUBCONTRACT"
+    },
+    "ZSCN": {
+      "description": "Subcontract",
+      "wht": "194C",
+      "status": "confirmed",
+      "sheet": "Data",
+      "type": "SUBCONTRACT"
+    },
+    "ZSCO": {
+      "description": "Subcontract (OPEN)",
+      "wht": "194C",
+      "status": "confirmed",
+      "sheet": "Data",
+      "type": "SUBCONTRACT"
+    },
+    "ZSER": {
+      "description": "Service",
+      "wht": "194C",
+      "status": "confirmed",
+      "sheet": "Data",
+      "type": "SERVICE"
+    },
+    "ZSUB": {
+      "description": "Subcontract WIP",
+      "wht": "194C",
+      "status": "confirmed",
+      "sheet": "Data",
+      "type": "SUBCONTRACT"
+    },
+    "ZTRF": {
+      "description": "TOOL REFURBISMENT PO",
+      "wht": "194C",
+      "status": "confirmed",
+      "sheet": "Data",
+      "type": "SUBCONTRACT"
+    }
+  }
+}

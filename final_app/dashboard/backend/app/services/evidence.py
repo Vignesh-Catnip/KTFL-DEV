@@ -34,7 +34,7 @@ from .textutil import KTFL_PO_PREFIXES, gstin_ok
 log = logging.getLogger("clearmatch.evidence")
 
 _GSTIN = re.compile(r"(?<![0-9A-Z])\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]Z[0-9A-Z](?![0-9A-Z])")
-_PO = re.compile(r"(?<!\d)(?:51|61|81|82|83)\d{8}(?!\d)")
+_PO = re.compile(r"(?<!\d)(?:(?:51|61|81|82|83)\d{8}|7100\d{6})(?!\d)")
 _PHONE_CTX = re.compile(r"(mo\.?\s*no|mobile|ph\.?\s*no|phone|tel\b|telephone|contact|fax|cell|whatsapp)", re.I)
 _TEN = re.compile(r"(?<!\d)\d{10}(?!\d)")
 # lines that carry OTHER 10-digit ids (delivery challan, e-way bill, IRN, LR, shipment ...): a number there is not a PO
@@ -189,7 +189,7 @@ def corroborates_sac(ev: Evidence, code: str) -> bool:
 
 # ----------------------------------------------------------------------------------------------- Lens: where are the numbers?
 _BOX_CACHE: dict[tuple, list[dict]] = {}
-_LENS_PREFIX = ("50", "51", "61", "81", "82", "83")
+_LENS_PREFIX = ("50", "51", "61", "71", "81", "82", "83")
 
 
 def find_numbers(path: str | Path, page: int) -> list[dict]:

@@ -25,13 +25,18 @@ from .textutil import clean, fmt_sap_date, is_subcontract_po, to_float
 log = logging.getLogger("clearmatch.subcontract")
 
 
+def _is_sub_h(h: dict) -> bool:
+    from .policy import is_subcontract_h
+    return is_subcontract_h(h)
+
+
 def default_hsn() -> str:
     return (getattr(get_settings(), "subcontract_default_hsn", "") or "998898").strip()
 
 
 def apply_default_hsn(h: dict, lines: list[dict]) -> bool:
     """83-series invoice: the HSN of the header and of every line becomes the configured default. True if changed."""
-    if not is_subcontract_po(h.get("po_number")):
+    if not _is_sub_h(h):
         return False
     hsn, changed = default_hsn(), False
     if h.get("hsn_sac") != hsn:
@@ -253,7 +258,7 @@ def enrich_subcontract(gw, h: dict, lines: list[dict], allow_grn_switch: bool = 
 
 def check_ekbe(gw, h: dict, rows: list[dict] | None = None) -> list[str]:
     """Runs the EKBE check for an 83-series invoice and stores the result in h['ekbe_check']. Returns audit notes."""
-    if not is_subcontract_po(h.get("po_number")):
+    if not _is_sub_h(h):
         h.pop("ekbe_check", None)
         return []
     grn = clean(h.get("grn_number"))

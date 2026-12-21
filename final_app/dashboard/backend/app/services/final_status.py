@@ -47,7 +47,7 @@ def final_status(job, inv) -> dict:
 
     jstatus = (getattr(job, "status", "") or "") if job is not None else ""
     folder = Path(getattr(job, "folder_path", "") or "").parent.name if job is not None and job.folder_path else ""
-    if jstatus == "EXCEPTION" or folder in ("po_series_mismatch", "grn_date_exception"):
+    if jstatus == "EXCEPTION" or folder in ("po_series_mismatch", "grn_date_exception", "currency_exception", "doc_type_exception", "doc_type_pending", "ekbe_reversal_exception"):
         return out("EXCEPTION", getattr(job, "error", "") or folder)
     if jstatus in ("FAILED", "DUPLICATE") or (inv is not None and inv.queue == "BLOCKED"):
         return out("OCR_ERROR", (getattr(job, "error", "") or "") if job is not None else "mandatory data missing")

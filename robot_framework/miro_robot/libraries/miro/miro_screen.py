@@ -17,7 +17,7 @@ import re
 import time
 
 from .config import Config
-from .matching import (MiroDataError, MiroRow, extract_document_number, extract_journal_number, is_timeout_message, wrong_doc_type, format_sap_amount,
+from .matching import (MiroDataError, charge_parts, extra_charges, MiroRow, extract_document_number, extract_journal_number, is_timeout_message, wrong_doc_type, format_sap_amount,
                        format_sap_date, is_duplicate_message, parse_sap_number)
 from .sapgui import SapError, SapLogonError, SapSession, SapTimeoutError, dismiss_crash_dialogs, get_scripting_application
 
@@ -119,7 +119,17 @@ def connect_sap(cfg: Config) -> SapSession:
     if not cfg.sap_connection:
         raise SapError("No logged-on SAP session found and SAP_CONNECTION is not set "
                        "(name of the system in SAP Logon, e.g. 'KTFL PRD')")
-    conn = app.OpenConnection(cfg.sap_connection, True)
+    conn, last = None, None
+    for _try in range(4):                                # SAP Logon that has just been started may not be ready yet
+        try:
+            conn = app.OpenConnection(cfg.sap_connection, True)
+            break
+        except Exception as exc:
+            last = exc
+            log.warning("OpenConnection(%s) failed (%s) - waiting, then trying again", cfg.sap_connection, exc)
+            time.sleep(5)
+    if conn is None:
+        raise SapError(f"Could not open the SAP connection '{cfg.sap_connection}': {last}")
     sess = conn.Children.ElementAt(0)
     s = SapSession(sess, cfg)
     s.opened_by_robot = True                             # closed again by close_sap (never the user's own windows)
@@ -568,6 +578,9 @@ class MiroScreen:
         if abs(balance) <= c.balance_tolerance:
             self.s._show(None, f"Balance {balance:,.2f} = OK, invoice total matches")
             return 0.0
+        charges = extra_charges(inv)
+        if charges > 0 and abs(balance) > c.max_unplanned_cost:   # raw material whose GR does NOT contain the charges
+            return self._settle_charges(inv, balance, charges)
         if abs(balance) > c.max_unplanned_cost:
             raise MiroDataError(f"Balance {balance:,.2f} is more than MIRO_MAX_UNPLANNED_COST "
                                 f"{c.max_unplanned_cost:,.2f} - not booked as unplanned delivery costs")
@@ -584,6 +597,43 @@ class MiroScreen:
                                 f"(tax on delivery costs?) - check manually")
         self.note(f"Unpl. Del. Csts {balance:,.2f} entered, balance now {after:,.2f}")
         return balance
+
+    def _settle_charges(self, inv: dict, balance: float, charges: float) -> float:
+        """Raw material invoice with Freight / Loading and Packing (/ Insurance) whose GRN rows do NOT contain them (usually they do: PO price incl. charges, then nothing is needed here): the MIRO
+        balance after the amount is entered is exactly these charges (plus the GST on them). They are booked as
+        Unpl. Del. Csts on the Details tab: first the net charges (SAP calculates the tax on them); when a rest is left (round-off, or
+        SAP did not add tax) the amount is corrected by that rest. The balance must end at 0, never a different amount is booked."""
+        c = self.cfg
+        parts = charge_parts(inv)
+        text = ", ".join(f"{k} {v:,.2f}" for k, v in parts.items())
+        top = charges * 1.30 + c.max_unplanned_cost            # charges + GST (up to 28 %) + rounding
+        if balance < charges * 0.99 - c.max_unplanned_cost or balance > top:
+            raise MiroDataError(f"Balance {balance:,.2f} does not match the invoice charges {charges:,.2f} ({text}) - "
+                                f"the amount / GRN rows / charges must be checked manually; nothing booked as unplanned costs")
+        self.s._show(None, f"Balance {balance:,.2f} = charges {charges:,.2f} ({text}) -> Details tab, Unpl. Del. Csts")
+        self.select_tab("HEADER_FI")
+        self.set_doc_type(inv)
+        entered = charges
+        self.s.set_field("INVFO-BEZNK", format_sap_amount(charges, c.sap_decimal_sep))
+        self.s.enter()
+        self.handle_messages("unplanned delivery costs (charges)")
+        after = self.balance()
+        for _ in range(2):                                     # a rest is left (tax on the charges / round-off): correct the amount once or twice
+            if after is None or abs(after) <= c.balance_tolerance or after < 0 or entered <= 0:
+                break
+            factor = (balance - after) / entered               # how much one rupee of costs moved the balance (1.0 = no tax, ~1.18 = with GST)
+            if factor < 0.5:
+                break
+            entered = round(entered + after / factor, 2)
+            self.s.set_field("INVFO-BEZNK", format_sap_amount(entered, c.sap_decimal_sep))
+            self.s.enter()
+            self.handle_messages("unplanned delivery costs (corrected)")
+            after = self.balance()
+        if after is None or abs(after) > c.balance_tolerance:
+            raise MiroDataError(f"Balance still {after if after is not None else '?'} after Unpl. Del. Csts {entered:,.2f} "
+                                f"(charges {charges:,.2f}: {text}) - check manually")
+        self.note(f"Unpl. Del. Csts {entered:,.2f} entered for the invoice charges ({text}), balance now {after:,.2f}")
+        return entered
 
     def set_doc_type(self, inv: dict) -> str:
         """Details tab: Doc. Type from MIRO_DOC_TYPE_BY_PLANT; else an entry whose text contains
@@ -740,13 +790,16 @@ class MiroScreen:
         except Exception:
             return [self._cell(self._table(), r, col) for r in range(n)]       # old cell-by-cell fallback
 
-    def read_rows(self, grn: str = "", only: "set[int] | None" = None, first: bool = False) -> list[MiroRow]:
+    def read_rows(self, grn: str = "", only: "set[int] | None" = None, first: bool = False,
+                  with_blank_ref: bool = False) -> list[MiroRow]:
         """Read the MIRO item table.
         grn  : fast mode for 500+ row tables - the PO / Reference Document columns are read for EVERY row, the
                heavy columns (amount, qty, text, HSN) only for rows whose Reference Document == grn.
         only : read just these row indexes (e.g. the selected rows when the HSN is checked) - windows without
                such a row are not even scrolled to.
-        first: with grn - stop scrolling as soon as a row of that GRN has been read (no need to walk 500 rows)."""
+        first: with grn - stop scrolling as soon as a row of that GRN has been read (no need to walk 500 rows).
+        with_blank_ref: also read the heavy columns of rows WITHOUT a Reference Document - the Freight / Packing / Insurance rows
+               of a raw material invoice carry no GRN and are found by amount + text (then `first` is not used: they stand below the GRN rows)."""
         table, _ = self._scroll_to(0)
         self.s._show(table, "Reading MIRO item table (Reference Document column)")
         cols = self._columns(table)
@@ -780,7 +833,8 @@ class MiroScreen:
             refs = self._read_col(table, i_ref, n)
             pos_col = self._read_col(table, i_po, n)
             if want:
-                hit = [r for r in range(n) if str(refs[r] or "").strip().lstrip("0") == want]
+                hit = [r for r in range(n) if str(refs[r] or "").strip().lstrip("0") == want
+                       or (with_blank_ref and not str(refs[r] or "").strip() and str(pos_col[r] or "").strip())]
                 blank = [""] * n
                 if hit:
                     heavy = {name: self._read_col(table, ci, n) for name, ci in
@@ -809,7 +863,7 @@ class MiroScreen:
                     hsn=heavy["hsn"][r])
                 if row.po or row.ref_doc or row.amount:
                     rows[idx] = row
-            if first and want and any(str(r.ref_doc or "").strip().lstrip("0") == want for r in rows.values()):
+            if first and want and not with_blank_ref and any(str(r.ref_doc or "").strip().lstrip("0") == want for r in rows.values()):
                 break
             start = pos + visible
         self._scroll_to(0)

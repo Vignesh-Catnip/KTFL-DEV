@@ -19,7 +19,7 @@ _DIRECT = (
     "multi_po_flag", "red_flag_reason", "gst_percent", "gst_percent_component", "gst_nature", "gst_tax_code",
     "gst_tax_code_desc", "sap_tax_code", "tax_code_match", "validation_status", "validation_errors",
     "field_sources", "status", "queue", "issues", "company_code", "sap_hsn", "hsn_match", "variance_amount",
-    "sap_checked", "completeness", "grn_in_sap", "sap_snapshot", "approved_variance",
+    "invoice_type", "po_doc_type", "service_entry_sheet", "sap_checked", "completeness", "grn_in_sap", "sap_snapshot", "approved_variance",
 )
 
 
@@ -131,7 +131,7 @@ def header_from_invoice(inv: Invoice) -> tuple[dict, list[dict]]:
         "freight_charge": inv.freight_charge or 0.0, "loading_packing_charge": inv.loading_packing_charge or 0.0,
         "insurance_charge": inv.insurance_charge or 0.0, "cgst": inv.cgst or 0.0, "sgst": inv.sgst or 0.0,
         "igst": inv.igst or 0.0, "total_tax": inv.tax or 0.0, "total": inv.total or 0.0,
-        "grn_number": inv.grn_number or "", "handwritten_references": inv.handwritten_references or "",
+        "grn_number": inv.grn_number or "", "invoice_type": inv.invoice_type or "", "po_doc_type": inv.po_doc_type or "", "service_entry_sheet": inv.service_entry_sheet or "", "handwritten_references": inv.handwritten_references or "",
         "confidence": round((inv.confidence or 0) * 100, 1), "tax_code": inv.tax_code or "",
         "field_sources": dict(inv.field_sources or {}), "approved_variance": bool(inv.approved_variance),
         "po_numbers_printed": [],

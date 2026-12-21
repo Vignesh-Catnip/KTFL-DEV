@@ -19,8 +19,9 @@ from ..config import get_settings
 from .rawcharges import check_raw_charges
 from ..models import (QUEUE_BLOCKED, QUEUE_MATCHED, QUEUE_RECONCILE, STATUS_MANUAL, STATUS_MATCHED,
                       STATUS_REVIEW)
+from .policy import is_service_h, is_subcontract_h
 from .subcontract import apply_default_hsn
-from .textutil import (po_hand_from_refs, GSTIN_RE, GST_STANDARD_RATES, grn_is_valid, gstin_ok, is_service_po, is_subcontract_po, is_valid_po,
+from .textutil import (po_hand_from_refs, GSTIN_RE, GST_STANDARD_RATES, grn_is_valid, gstin_ok, is_service_invoice_po, is_service_po, is_subcontract_po, is_valid_po,
                        norm_hsn)
 
 BLOCK, RECON, INFO, WAIVED = "BLOCK", "RECON", "INFO", "WAIVED"
@@ -59,7 +60,7 @@ def hsn_agree(a: str, b: str) -> bool:
 
 def check_subcontract(h: dict) -> list[dict]:
     """PO series 83: the EKBE goods-receipt result (see services/subcontract.py). BLOCKED = never posted."""
-    if not is_subcontract_po(h.get("po_number")):
+    if not is_subcontract_h(h):
         return []
     e = h.get("ekbe_check") or {}
     if e.get("checked") and not e.get("ok"):
@@ -77,7 +78,7 @@ def check_hsn(h: dict, lines: list[dict]) -> list[dict]:
     (`sap_item_hsn`). Codes that cannot be tied to one item (header HSN of an invoice without line HSN, lines
     not found on the goods receipt) are compared with all HSN codes of the GRN's PO items."""
     out: list[dict] = []
-    if is_subcontract_po(h.get("po_number")):        # 83: the configured default HSN is used, nothing to compare
+    if is_subcontract_h(h):        # subcontract: the configured default HSN is used, nothing to compare
         h["hsn_match"] = True
         return []
     head = norm_hsn(h.get("hsn_sac"))
@@ -193,7 +194,7 @@ def validate(h: dict, lines: list[dict]) -> dict:
         iss.append(issue("SAP_NOT_CHECKED", RECON, "SAP",
                          "SAP could not be reached - the invoice has not been cross-checked yet"))
     else:
-        _sub = is_subcontract_po(h.get("po_number"))        # 83: only EKBE is read (EKBE unreadable = its own RECON issue, no 'not found')
+        _sub = is_subcontract_h(h)        # 83: only EKBE is read (EKBE unreadable = its own RECON issue, no 'not found')
         if h.get("po_number") and is_valid_po(h["po_number"]) \
                 and not h.get("po_in_sap") and not (_sub and (h.get("ekbe_check") or {}).get("checked") is False):
             iss.append(issue("PO_NOT_IN_SAP", RECON, "MISSING",
@@ -261,7 +262,20 @@ def validate(h: dict, lines: list[dict]) -> dict:
     _ch = round(sum(to_num(h.get(k)) for k in ("freight_charge", "loading_packing_charge", "insurance_charge")), 2)
     _tolv = max(cfg.round_tolerance, sub * cfg.amount_tolerance) if sub else 0
     # raw material: the goods receipt holds the material only OR material + freight / loading & packing - either one is right
-    if grn_amt and sub and abs(grn_amt - sub) > _tolv and not (_ch > 0 and abs(grn_amt - (sub - _ch)) <= max(_tolv, sub * 0.0003)):
+    _svc = is_service_h(h)
+    if _svc and grn_amt:                                   # service: SUM of all invoice line amounts vs the ONE consolidated SQL amount
+        from .service import lines_total, amount_matches
+        _lt = lines_total(lines, sub)
+        if _lt and not amount_matches(_lt, grn_amt):
+            iss.append(issue("SERVICE_AMOUNT_MISMATCH", RECON, "PRICE",
+                             f"Service invoice: total of all line amounts {_lt:,.2f} vs SQL (EKBE) consolidated amount {grn_amt:,.2f}",
+                             "subtotal", f"{_lt:,.2f}", f"{grn_amt:,.2f}", round(_lt - grn_amt, 2)))
+            variance_total = abs(_lt - grn_amt)
+        if not h.get("service_entry_sheet"):
+            iss.append(issue("SERVICE_SES_MISSING", RECON, "MISSING",
+                             f"No Service Entry Sheet (EKBE.LFBNR, starts with 2) found for GRN {h.get('grn_number') or '-'} - "
+                             f"the service line cannot be identified in MIRO", "grn_number", h.get("grn_number") or ""))
+    elif grn_amt and sub and abs(grn_amt - sub) > _tolv and not (_ch > 0 and abs(grn_amt - (sub - _ch)) <= max(_tolv, sub * 0.0003)):
         iss.append(issue("GRN_VALUE_MISMATCH", RECON, "PRICE",
                          f"Invoice taxable value {sub:,.2f} vs SAP goods-receipt value {grn_amt:,.2f}",
                          "subtotal", f"{sub:,.2f}", f"{grn_amt:,.2f}", round(sub - grn_amt, 2)))

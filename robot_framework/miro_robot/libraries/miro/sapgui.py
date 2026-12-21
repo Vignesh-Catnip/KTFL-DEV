@@ -59,7 +59,9 @@ def get_scripting_application(cfg: Config):
     import win32com.client
 
     def _engine():
-        return win32com.client.GetObject("SAPGUI").GetScriptingEngine
+        eng = win32com.client.GetObject("SAPGUI").GetScriptingEngine
+        _ = eng.Children.Count            # a stale object left over from a killed SAP raises here -> SAP is started again
+        return eng
 
     try:
         return _engine()

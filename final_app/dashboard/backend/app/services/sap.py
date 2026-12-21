@@ -197,8 +197,12 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
     h["sap_checked"] = False
     if gw is None:
         return ["SAP not connected - invoice could not be cross-checked"]
-    if is_subcontract_po(h.get("po_number")):                # PO series 83: EKBE only - no MSEG / EKKO / EKPO
+    from .policy import is_service_h as _is_svc, is_subcontract_h as _is_sub
+    if _is_sub(h):                                           # subcontract (PO document type; fallback PO series 83): EKBE only - no MSEG / EKKO / EKPO
         return enrich_subcontract(gw, h, lines, allow_grn_switch)
+    if _is_svc(h):    # service PO (71 / 81 / 82): EKBE only, GRN -> Service Entry Sheet, one consolidated amount
+        from .service import enrich_service
+        return enrich_service(gw, h, lines, allow_grn_switch)
     if is_raw_material(gw, h):                                # plant 2002 (R1): EKBE + EKPO only
         return enrich_raw_material(gw, h, lines, allow_grn_switch)
     h["sap_checked"] = True

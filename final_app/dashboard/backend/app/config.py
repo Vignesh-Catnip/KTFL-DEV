@@ -66,6 +66,12 @@ class Settings(BaseSettings):
     # PO series that are processed: ALL (default: 51, 61, 83 and any other series) or a list "51,61,83".
     # BLOCKED_PO_SERIES: series that go to the exception folder (e.g. "81,82" to keep service POs out). Empty = none blocked.
     po_series: str = "ALL"
+    # PO series of SERVICE invoices (EKBE: GRN 5000... + Service Entry Sheet in LFBNR, WHT 194C only). 83 = subcontract.
+    service_po_series: str = "71,81,82"
+    # ---- Dec-2026 SAP MIRO process rules ----
+    currency_inr_only: bool = True                     # any currency other than INR -> exception folder, never posted
+    po_doc_type_file: str = ""                         # JSON written by scripts/import_po_doc_types.py (BSART mapping). Empty / missing = BSART check OFF
+    ekbe_reversal_check: bool = True                   # EKBE LFBNR / BWART 102 rule for all invoice types
     blocked_po_series: str = ""
     raw_line_amount_tolerance_pct: float = 0.0003     # vendor rate rounding on a raw material line (0.03 % of the line amount)
     freight_rate_per_unit: float = 3.0

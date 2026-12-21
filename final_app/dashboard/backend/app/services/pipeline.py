@@ -27,6 +27,7 @@ from .sap import SapGateway, get_sap, sap_enrich
 from .textutil import (clean_grn, grn_is_valid, is_material_po, is_processable_po, is_service_po, is_subcontract_po,
                        is_valid_po, snap_gst_rate)
 from .textutil import GST_STANDARD_RATES
+from .policy import currency_exception, sap_policy_exception
 from .validate import validate
 from .vlm import VlmClient, get_vlm
 
@@ -50,6 +51,8 @@ def check_against_sap(db: Session, h: dict, lines: list[dict], gw: SapGateway | 
     # values re-derived from SAP on every run (never carried over from an earlier run)
     h["sap_tax_code"], h["grn_date"], h["po_date"], h["sap_hsn"] = "", "", "", ""
     h["grn_amount"], h["tax_code_match"], h["po_in_sap"] = None, None, False
+    from .policy import resolve_type
+    resolve_type(gw, h)                                       # PO document type (EKKO.BSART) decides: material / subcontract / service
     try:
         notes = sap_enrich(gw, h, lines, allow_grn_switch=allow_grn_switch)
     except Exception as exc:                                  # a SAP outage must not lose the invoice
@@ -309,10 +312,24 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
         audit(db, "EXCEPTION_" + exc[0].upper(), None, {"file": filename, "reason": exc[1]}, actor or "EXTRACTOR")
         return PipelineResult("EXCEPTION", None, None, [exc[1]], reason=exc[0], message=exc[1])
 
+    exc = currency_exception(h)                                # INR only - before any SAP work
+    if exc:
+        log.info("%s: exception (%s) - %s", filename, exc[0], exc[1])
+        audit(db, "EXCEPTION_" + exc[0].upper(), None, {"file": filename, "reason": exc[1]}, actor or "EXTRACTOR")
+        return PipelineResult("EXCEPTION", None, None, [exc[1]], reason=exc[0], message=exc[1])
+
     _second_read_totals(vlm, path, h, filename, lines)
 
     step("Checking SAP")
     notes = check_against_sap(db, h, lines, gateway)
+
+    step("Checking purchase document type and EKBE")
+    exc, pnotes = sap_policy_exception(gateway, h)             # EKKO.BSART mapping, EKBE LFBNR / BWART 102 rule (all invoice types)
+    notes += pnotes
+    if exc:
+        log.info("%s: exception (%s) - %s", filename, exc[0], exc[1])
+        audit(db, "EXCEPTION_" + exc[0].upper(), None, {"file": filename, "reason": exc[1]}, actor or "EXTRACTOR")
+        return PipelineResult("EXCEPTION", None, None, notes, reason=exc[0], message=exc[1])
 
     exc = _grn_date_exception(h)
     if exc:

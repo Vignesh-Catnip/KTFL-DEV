@@ -134,9 +134,9 @@ class Config:
 
     # ---- timing / output -----------------------------------------------------------------
     wait_timeout: float = 30.0
-    sap_response_timeout: float = 15.0    # SAP silent for this long -> timeout: close SAP, reopen, check, then continue
+    sap_response_timeout: float = 40.0    # SAP silent for this long -> timeout: close SAP, reopen, check, then continue
     sap_hard_restart: bool = True         # SAP frozen / "Not Responding": end SAP Logon completely and start it again (like closing SAP by hand)
-    sap_kill_seconds: float = 30.0        # SAP Logon "Not Responding" for this long -> ended by the watchdog
+    sap_kill_seconds: float = 40.0        # SAP Logon "Not Responding" for this long -> ended by the watchdog
     save_wait_timeout: float = 30.0       # the save (post / park) itself may take longer than a normal step
     poll_interval: float = 0.3
     step_delay: float = 0.0               # seconds to pause on every step (watch mode), e.g. 1.5

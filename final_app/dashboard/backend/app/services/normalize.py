@@ -14,7 +14,7 @@ def new_header(filename: str = "") -> dict:
     return {
         "filename": filename, "vendor": "", "invoice_number": "", "invoice_date": "",
         "po_number": "", "po_hand": [], "po_numbers_printed": [], "gstin": "", "hsn_sac": "", "vendor_code": "",
-        "plant_code": "", "plant_source": "", "company_code": "", "currency": "INR",
+        "plant_code": "", "plant_source": "", "company_code": "", "currency": "INR", "invoice_type": "", "po_doc_type": "", "service_entry_sheet": "",
         "subtotal": 0.0, "cgst": 0.0, "sgst": 0.0, "igst": 0.0, "total_tax": 0.0, "total": 0.0,
         "freight_charge": 0.0, "loading_packing_charge": 0.0, "insurance_charge": 0.0,
         "gst_rate_printed": 0.0, "buyer_gstin": "", "grn_number": "", "handwritten_references": "", "confidence": 0.0,

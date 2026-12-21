@@ -41,7 +41,7 @@ def clean_po(v) -> str:
     m = re.match(r"^\s*(\d{2,4})\s*[-/\\.|]\s*(\d{3,8})\s*$", s)
     if m:
         a, b = m.group(1), m.group(2)
-        if a[:2] in ("51", "61", "81", "82", "83") and 0 < 10 - len(a) - len(b) < 10:
+        if a[:2] in ("51", "61", "71", "81", "82", "83") and 0 < 10 - len(a) - len(b) < 10:
             return a + "0" * (10 - len(a) - len(b)) + b
     return s
 
@@ -50,7 +50,7 @@ def po_hand_from_refs(text) -> list[str]:
     """KTFL POs written BY HAND on the invoice, read back from the saved 'handwritten references' note
     (10-digit '5100002223' or the short form '51/2223' / '51\\2223')."""
     t, out = clean(text), []
-    for m in re.finditer(r"(?<!\d)((?:51|61|81|82|83)\d{8})(?!\d)|(?<!\d)((?:51|61|81|82|83)\s*[/\\|-]\s*\d{3,6})(?!\d)", t):
+    for m in re.finditer(r"(?<!\d)((?:(?:51|61|81|82|83)\d{8}|7100\d{6}))(?!\d)|(?<!\d)((?:51|61|81|82|83)\s*[/\\|-]\s*\d{3,6})(?!\d)", t):
         po = clean_po(re.sub(r"\s+", "", m.group(0)))
         if re.fullmatch(r"\d{10}", po) and po not in out:
             out.append(po)
@@ -61,7 +61,7 @@ def is_valid_po(po: str) -> bool:
     return bool(re.fullmatch(r"\d{10}", po or ""))
 
 
-KTFL_PO_PREFIXES = ("51", "61", "81", "82", "83")
+KTFL_PO_PREFIXES = ("51", "61", "71", "81", "82", "83")   # 71 = service POs (7100xxxxxx, see _plausible_po)
 
 
 def _po_series_cfg() -> tuple[str, set[str]]:
@@ -76,6 +76,8 @@ def _plausible_po(po: str) -> bool:
     (50xxxxxxxx) or a document no. So: not a GRN (50), and not a phone-like number unless it is a known PO series."""
     if po[:2] == "50":
         return False
+    if po[:2] == "71":                                  # service PO series 7100xxxxxx only (71xxxxxxxx is a mobile number too)
+        return po[:4] == "7100"
     return po[0] not in "6789" or po[:2] in KTFL_PO_PREFIXES
 
 
@@ -89,7 +91,7 @@ def is_ktfl_po(po: str) -> bool:
         return False
     if mode == "ALL":
         return _plausible_po(po)
-    return po[:2] in {x.strip() for x in mode.split(",") if x.strip()} | set(SUBCONTRACT_PO_PREFIXES)
+    return po[:2] in {x.strip() for x in mode.split(",") if x.strip()} | set(SUBCONTRACT_PO_PREFIXES) | set(service_series())
 
 
 def is_material_po(po: str) -> bool:
@@ -113,6 +115,18 @@ def is_service_po(po: str) -> bool:
 
 
 SUBCONTRACT_PO_PREFIXES = ("83",)
+
+
+def service_series() -> tuple[str, ...]:
+    """PO series of SERVICE invoices (SERVICE_PO_SERIES, default 71,81,82). 83 is subcontract, 51 / 61 material."""
+    from ..config import get_settings
+    return tuple(x.strip() for x in (getattr(get_settings(), "service_po_series", "") or "").split(",") if x.strip())
+
+
+def is_service_invoice_po(po: str) -> bool:
+    """True for a PO of a service series. (is_service_po above is only the BLOCKED_PO_SERIES test.)"""
+    po = (po or "").strip()
+    return is_valid_po(po) and po[:2] in service_series() and po[:2] not in SUBCONTRACT_PO_PREFIXES
 
 
 def is_subcontract_po(po: str) -> bool:

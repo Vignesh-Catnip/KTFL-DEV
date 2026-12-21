@@ -13,6 +13,10 @@
             sap_error/    Any SAP / robot failure (ABAP error, already posted, tax code error, etc.)
             po_series_mismatch/  PO is not a 51 / 61 series PO (service PO 81/82/83 or any other series)
             grn_date_exception/  GRN date is after GRN_CUTOFF_DATE (temporary rule)
+            currency_exception/  invoice currency is not INR
+            doc_type_exception/  PO purchase document type (EKKO.BSART) is not in the confirmed list / cannot be read
+            doc_type_pending/    PO purchase document type is pending (yellow in the business list)
+            ekbe_reversal_exception/  EKBE shows the GRN / Service Entry Sheet reversed (LFBNR twice, BWART 102, other BELNR)
 
 Rules:
   - Rename happens ONLY in output/ after a successful SAP post
@@ -44,6 +48,11 @@ log = logging.getLogger("clearmatch.workflow")
 EXCEPTION_SUBFOLDERS = {
     "po_series_mismatch": "po_series_mismatch",
     "grn_date_cutoff": "grn_date_exception",
+    "currency_not_inr": "currency_exception",            # invoice currency is not INR
+    "po_doc_type_not_allowed": "doc_type_exception",     # EKKO.BSART not in the confirmed document type list
+    "po_doc_type_unreadable": "doc_type_exception",      # EKKO.BSART could not be read (PO not in EKKO)
+    "po_doc_type_pending": "doc_type_pending",           # EKKO.BSART is in the list but unconfirmed (yellow)
+    "ekbe_reversal": "ekbe_reversal_exception",          # EKBE: same reference twice in LFBNR with BWART 102 / BELNR other than the GRN
 }
 
 
