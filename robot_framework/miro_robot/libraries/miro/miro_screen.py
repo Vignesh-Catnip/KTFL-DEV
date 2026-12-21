@@ -131,10 +131,30 @@ def connect_sap(cfg: Config) -> SapSession:
     if conn is None:
         raise SapError(f"Could not open the SAP connection '{cfg.sap_connection}': {last}")
     sess = None                                          # the session object appears a moment AFTER OpenConnection returns: wait for it
-    for _w in range(40):                                 # (ElementAt(0) straight away = COM error "enumerator ... cannot find an element with the specified index")
-        try:
+    seen_conns: list[str] = []
+    for _w in range(40):
+        try:                                             # a) the connection object OpenConnection returned
             if int(conn.Children.Count) > 0:
                 sess = conn.Children.ElementAt(0)
+                break
+        except Exception as exc:
+            last = exc
+        try:                                             # b) the same system among ALL open connections (the returned object can be a stale handle)
+            seen_conns = []
+            for ci in range(int(app.Children.Count) - 1, -1, -1):
+                c2 = app.Children.ElementAt(ci)
+                seen_conns.append(str(getattr(c2, "Description", "?")))
+                if str(getattr(c2, "Description", "")).strip().lower() == cfg.sap_connection.strip().lower() and int(c2.Children.Count) > 0:
+                    conn, sess = c2, c2.Children.ElementAt(0)
+                    break
+            if sess is not None:
+                break
+        except Exception as exc:
+            last = exc
+        try:                                             # c) the window SAP GUI itself says is active
+            act = app.ActiveSession
+            if act is not None and not _logged_on(act):
+                sess, conn = act, act.Parent
                 break
         except Exception as exc:
             last = exc
@@ -145,7 +165,8 @@ def connect_sap(cfg: Config) -> SapSession:
         except Exception:
             pass
         raise SapError(f"SAP connection '{cfg.sap_connection}' opened but shows no session after 20 s "
-                       f"(check the system name in SAP Logon / SAP_CONNECTION, and that scripting is enabled): {last}")
+                       f"(connections seen by scripting: {seen_conns or 'none'}; check the system name in SAP Logon / SAP_CONNECTION, "
+                       f"that scripting is enabled on the SERVER too - profile parameter sapgui/user_scripting = TRUE): {last}")
     s = SapSession(sess, cfg)
     s.opened_by_robot = True                             # closed again by close_sap (never the user's own windows)
     s.connection = conn
