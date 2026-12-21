@@ -1,6 +1,3 @@
-Quantity x rate does not equal the amount on line(s) 1
-
-
 
 C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot>python -m robot -d output\latest tasks\miro_posting.robot
 ==============================================================================
@@ -11,7 +8,7 @@ Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | ste
 [ WARN ] MIRO_MODE=POST - invoices WILL be posted in SAP
 Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_I... 2 invoice(s) with status MATCHED waiting for MIRO
 Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_I... | FAIL |
-SAP connection 'KTFL HANA SANDBOX' opened but shows no session after 20 s (check the system name in SAP Logon / SAP_CONNECTION, and that scripting is enabled): None
+SAP connection 'KTFL HANA SANDBOX' opened but shows no session after 20 s (connections seen by scripting: ['KTFL HANA SANDBOX', 'KTFL HANA SANDBOX']; check the system name in SAP Logon / SAP_CONNECTION, that scripting is enabled on the SERVER too - profile parameter sapgui/user_scripting = TRUE): None
 ------------------------------------------------------------------------------
 MIRO run finished: CHECKED 0 | PARKED 0 | POSTED 0 | REVIEW 0 | FAILED 0 | UNKNOWN 0 | SKIPPED 0
 Miro Posting :: KTFL - MIRO invoice entry robot                       | FAIL |
@@ -22,10 +19,3 @@ Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\o
 Report:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\latest\report.html
 
 C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot>
-
-
-
-
-
-
-
