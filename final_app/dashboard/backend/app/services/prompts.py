@@ -67,6 +67,10 @@ There are two places it can appear. Report each separately, exactly as you see i
 1. grn_top_margin: a number handwritten in pen in the TOP MARGIN (top-left, top-centre or top-right), usually above
    the printed header, often underlined with a date below it or after a slash. Report only the number, not the date.
    It may be written in a short form such as "5-XXXXXX" or "S-XXXXXX": copy it as written, do not expand it.
+   On SERVICE invoices (transport, labour, MPI, shot blasting ...) it is written in the UPPER RIGHT area, beside or just below the
+   vendor's letterhead / e-mail line and above a handwritten "PO-7100..." - report that one here too. A number right at the very top
+   edge ("ORIGINAL FOR RECIPIENT" line) with a line through it is CANCELLED: ignore it and take the clean number below it.
+   Always return all 10 digits (5000xxxxxx). A 4 or 5 digit fragment is not a GRN: return "" instead.
 2. grn_stamp: the number on the "GRN NO" row (may be misprinted as "ORN NO" / "JRN NO") of the rubber receiving stamp
    ("KALYANI TECHNOFORGE" / "RECEIVED SUBJECT TO VERIFICATION"). That row sits directly BELOW the "SCROLL NO" row.
    Report only the number before the date.
