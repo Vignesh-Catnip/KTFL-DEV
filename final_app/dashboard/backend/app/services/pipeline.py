@@ -246,6 +246,19 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
 
     step("Reading GRN stamp")
     grn = clean_grn(vlm.read_grn(pdfio.grn_stamp_images(path)))
+    if not grn_is_valid(grn):                                  # not on the stamp: handwritten in the UPPER part of page 1 (service invoices)
+        try:
+            top = clean_grn(vlm.read_grn(pdfio.grn_top_images(path)))
+        except Exception:
+            log.exception("%s: top-of-page GRN read failed", filename)
+            top = ""
+        if grn_is_valid(top):
+            grn = top
+    if not grn_is_valid(grn):                                  # the main pass often wrote the GRN into 'handwritten_references' (e.g. "5000343156 PO 7100017346")
+        refs = {m for m in re.findall(r"(?<!\d)5000\d{6}(?!\d)", h.get("handwritten_references") or "")}
+        if len(refs) == 1:
+            grn = refs.pop()
+            h.setdefault("evidence_notes", []).append(f"GRN {grn} taken from the handwritten references of the invoice - please verify")
     if grn:
         h["grn_number"] = grn
         h["field_sources"]["grn_number"] = "VISION"
