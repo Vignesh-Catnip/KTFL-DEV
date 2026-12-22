@@ -103,6 +103,8 @@ def check_hsn(h: dict, lines: list[dict]) -> list[dict]:
         return out
     if not h.get("sap_checked") or not h.get("po_in_sap"):
         return out                                           # nothing to compare with yet
+    if not sap and is_service_h(h):
+        return out                                           # service POs carry no HSN in EKPO - the SAC on the invoice is used as printed
     if not sap:
         h["hsn_match"] = False
         out.append(issue("HSN_MISSING_SAP", RECON, "HSN",
@@ -360,7 +362,7 @@ def validate(h: dict, lines: list[dict]) -> dict:
                 if to_num(l.get("quantity")) and to_num(l.get("rate"))
                 and abs(to_num(l["quantity"]) * to_num(l["rate"]) - to_num(l.get("amount")))
                 > max(1.0, 0.002 * abs(to_num(l.get("amount"))))]
-        if _bad:
+        if _bad and not is_service_h(h):          # service rows: trip / day / km columns - only the consolidated total counts
             iss.append(issue("LINE_QTY_RATE_MISMATCH", QTY_RATE_SEVERITY, "DATA",
                              "Quantity x rate does not equal the amount on line(s) " + ", ".join(map(str, _bad[:8])) + " (" + "; ".join(
                                  f"line {n}: {to_num(lines[n - 1].get('quantity')):g} x {to_num(lines[n - 1].get('rate')):g} = "
