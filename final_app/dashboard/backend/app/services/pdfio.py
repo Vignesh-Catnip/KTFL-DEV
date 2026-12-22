@@ -111,6 +111,21 @@ def grn_stamp_images(path: str | Path) -> list[str]:
     return out
 
 
+def grn_top_images(path: str | Path) -> list[str]:
+    """TOP 50 % of the first page: SERVICE invoices (and many others) carry the handwritten GRN / PO in the upper right, beside the vendor
+    letterhead - outside the bottom crop used for the receiving stamp."""
+    cfg = get_settings()
+    out = []
+    with _open(path) as doc:
+        if doc.page_count:
+            pg = doc[0]
+            r = pg.rect
+            clip = pymupdf.Rect(0, 0, r.width, r.height * 0.5)
+            pix = pg.get_pixmap(matrix=pymupdf.Matrix(cfg.grn_zoom, cfg.grn_zoom), clip=clip, alpha=False)
+            out.append(base64.b64encode(_encode(pix, path)).decode())
+    return out
+
+
 def text_layer(path: str | Path, per_page: int = 2000) -> str:
     parts = []
     with _open(path) as doc:
