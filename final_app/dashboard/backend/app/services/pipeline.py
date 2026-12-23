@@ -53,12 +53,25 @@ def check_against_sap(db: Session, h: dict, lines: list[dict], gw: SapGateway | 
     h["grn_amount"], h["tax_code_match"], h["po_in_sap"] = None, None, False
     from .policy import resolve_type
     resolve_type(gw, h)                                       # PO document type (EKKO.BSART) decides: material / subcontract / service
+    po_before_known = h.get("po_number") or ""
+    from .policy import invoice_type
+    used = invoice_type(h)                                    # the flow the first enrichment runs (before a PO may be found in SQL)
     try:
         notes = sap_enrich(gw, h, lines, allow_grn_switch=allow_grn_switch)
     except Exception as exc:                                  # a SAP outage must not lose the invoice
         log.exception("SAP lookup failed")
         h["sap_checked"] = False
         notes = [f"SAP lookup error: {type(exc).__name__}: {exc}"]
+    if gw is not None and h.get("po_number") and h.get("po_number") != po_before_known:
+        resolve_type(gw, h)                                   # the PO was found IN SQL during the enrichment: its document type may be another flow
+        if invoice_type(h) != used:
+            log.info("PO %s document type %s -> %s flow, enriching again", h.get("po_number"), h.get("po_doc_type"), invoice_type(h))
+            try:
+                notes += sap_enrich(gw, h, lines, allow_grn_switch=False)
+            except Exception as exc:
+                log.exception("SAP lookup failed")
+                h["sap_checked"] = False
+                notes.append(f"SAP lookup error: {type(exc).__name__}: {exc}")
     apply_tax_code(db, h, notes)
     from ..config import get_settings
     from .doctype import apply_doc_type
