@@ -104,6 +104,8 @@ def check_hsn(h: dict, lines: list[dict]) -> list[dict]:
     if not h.get("sap_checked") or not h.get("po_in_sap"):
         return out                                           # nothing to compare with yet
     if not sap and is_service_h(h):
+        h.setdefault("evidence_notes", []).append(
+            f"SAC {h.get('hsn_sac') or '-'} is not compared with SAP: service POs carry no HSN/SAC in EKPO")
         return out                                           # service POs carry no HSN in EKPO - the SAC on the invoice is used as printed
     if not sap:
         h["hsn_match"] = False
