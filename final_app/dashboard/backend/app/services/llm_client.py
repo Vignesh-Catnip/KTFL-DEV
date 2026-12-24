@@ -15,8 +15,21 @@ log = logging.getLogger("clearmatch.extraction")
 try:
     from langchain_core.messages import HumanMessage, SystemMessage
     from langchain_ollama import ChatOllama
+    from pydantic import PrivateAttr
 except ImportError:                                  # the app must still start before `pip install`
     ChatOllama = None
+else:
+    class _QwenChatOllama(ChatOllama):
+        """qwen3-vl often returns its whole answer in Ollama's `thinking` field even with think=False.
+        ChatOllama throws that field away when reasoning=False, so it is collected here."""
+
+        _thinking: list = PrivateAttr(default_factory=list)
+
+        def _create_chat_stream(self, messages, stop=None, **kwargs):
+            for part in super()._create_chat_stream(messages, stop, **kwargs):
+                if not isinstance(part, str):
+                    self._thinking.append((part.get("message") or {}).get("thinking") or "")
+                yield part
 
 
 class ModelUnreachable(ConnectionError):
@@ -29,7 +42,7 @@ def _data_url(image_b64: str) -> str:
 
 
 def _langchain(cfg, prompt, images, num_predict, fmt, system) -> dict:
-    llm = ChatOllama(model=cfg.model_vlm, base_url=cfg.ollama_url.rstrip("/"), temperature=0,
+    llm = _QwenChatOllama(model=cfg.model_vlm, base_url=cfg.ollama_url.rstrip("/"), temperature=0,
                      num_ctx=cfg.num_ctx, num_predict=num_predict, reasoning=False, keep_alive="30m",
                      format=fmt, client_kwargs={"timeout": cfg.vlm_timeout, "trust_env": False})
     messages = [SystemMessage(content=system)] if system else []
@@ -39,7 +52,7 @@ def _langchain(cfg, prompt, images, num_predict, fmt, system) -> dict:
     meta = msg.response_metadata or {}
     content = msg.content if isinstance(msg.content, str) else "".join(
         p.get("text", "") if isinstance(p, dict) else str(p) for p in msg.content)
-    return {"message": {"content": content, "thinking": msg.additional_kwargs.get("reasoning_content") or ""},
+    return {"message": {"content": content, "thinking": "".join(llm._thinking)},
             "done_reason": meta.get("done_reason"), "prompt_eval_count": meta.get("prompt_eval_count"),
             "eval_count": meta.get("eval_count")}
 
