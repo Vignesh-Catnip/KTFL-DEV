@@ -199,7 +199,7 @@ class OllamaVlm:
                 continue
             msg = data.get("message") or {}
             raw = (msg.get("content") or msg.get("thinking") or "").strip()
-            if raw:
+            if raw or data.get("done_reason") == "length":    # ran out of tokens: another format only wastes minutes
                 break
         if not raw:
             raise ValueError(f"Ollama returned an empty response (done_reason={data.get('done_reason')})")
