@@ -52,16 +52,49 @@ def repair_line_qty(lines: list[dict]) -> list[str]:
 _NOT_AN_ITEM = re.compile(r"^\s*(whether\s+the\s+tax|reverse\s+charge|(sub\s*)?total\b|grand\s+total)", re.I)
 
 
+_REVIEW_FIELDS = {"invoice_number": "invoice_number", "invoice_date": "invoice_date", "po_number": "po_number",
+                  "po_number_raw": "po_number", "handwritten_po_raw": "po_number", "gstin": "gstin",
+                  "subtotal": "subtotal", "cgst": "cgst", "sgst": "sgst", "igst": "igst", "total": "total",
+                  "lines": "lines"}
+
+
+def _review_flags(flags, qty_notes: list[str]) -> dict[str, str]:
+    """{field: reason} for the values a person has to check (only fields that matter for posting)."""
+    out: dict[str, str] = {}
+    for f in list(flags or []) + [{"field": "lines", "reason": n} for n in qty_notes]:
+        key = _REVIEW_FIELDS.get(str(f.get("field") or "").split("[")[0].split(".")[0])
+        if key:
+            out[key] = (out[key] + "; " if key in out else "") + str(f.get("reason") or "unclear")
+    return {k: v[:300] for k, v in out.items()}
+
+
+def _drop_repeats(lines: list[dict], subtotal: float) -> list[dict]:
+    """Two identical rows are real when the invoice adds up with both (two trips at the same price). A repeat is removed
+    only when keeping it makes the rows exceed the printed taxable value (the model listed a row twice)."""
+    if subtotal <= 0 or sum(l["amount"] for l in lines) <= subtotal + max(1.5, subtotal * 0.0005):
+        return lines
+    seen, out = set(), []
+    for l in lines:
+        key = (l["item"].lower(), l["quantity"], l["rate"], l["amount"])
+        if key not in seen:
+            seen.add(key)
+            out.append(l)
+    return out
+
+
 def normalize(data: dict, filename: str):
     """Vision JSON -> (header, lines). HSN is kept ONLY if the invoice itself prints it."""
     cfg = get_settings()
     data = data if isinstance(data, dict) else {}
-    sub, cgst, sgst, igst, tax, total = fix_amounts(
-        to_float(data.get("subtotal")), to_float(data.get("cgst")), to_float(data.get("sgst")),
-        to_float(data.get("igst")), to_float(data.get("total_tax")), to_float(data.get("total")))
+    sub, cgst, sgst, igst, tax, total = (to_float(data.get(k)) for k in
+                                         ("subtotal", "cgst", "sgst", "igst", "total_tax", "total"))
+    if cfg.extraction_derive_amounts:                     # old behaviour: fill a missing subtotal / total
+        sub, cgst, sgst, igst, tax, total = fix_amounts(sub, cgst, sgst, igst, tax, total)
+    elif not tax:
+        tax = round(cgst + sgst + igst, 2)                # sum of the printed tax amounts (needed for the GST %)
 
     hsn_inv = re.sub(r"[^\d]", "", clean(data.get("hsn_sac")))
-    seen, lines = set(), []
+    lines = []
     for l in data.get("lines") or []:
         if not isinstance(l, dict):
             continue
@@ -69,15 +102,13 @@ def normalize(data: dict, filename: str):
         amt = to_float(l.get("amount"))
         if not item or _NOT_AN_ITEM.match(item):             # a footer / total row the model took as an item
             continue
-        key = (item.lower()[:40], round(amt))
-        if key in seen:
-            continue
-        seen.add(key)
         lines.append({"item": item, "quantity": to_float(l.get("quantity")), "uom": clean(l.get("uom")),
                       "rate": to_float(l.get("rate")),
                       "hsn_sac": re.sub(r"[^\d]", "", clean(l.get("hsn_sac"))) or hsn_inv,
                       "amount": amt, "po_number": "", "po_item": "", "plant_code": "",
                       "source": "VISION"})
+
+    lines = _drop_repeats(lines, sub)
 
     hw = data.get("handwritten_references") or ""
     if isinstance(hw, list):
@@ -124,7 +155,11 @@ def normalize(data: dict, filename: str):
         if k in ("vendor", "invoice_number", "invoice_date", "po_number", "gstin", "hsn_sac",
                  "vendor_code", "plant_code", "currency", "subtotal", "cgst", "sgst", "igst",
                  "total_tax", "total") and v not in ("", None, 0, 0.0, [], False, {})}
-    h.setdefault("evidence_notes", []).extend(repair_line_qty(lines))
+    qty_notes = repair_line_qty(lines)
+    h.setdefault("evidence_notes", []).extend(qty_notes)
+    review = _review_flags(data.get("review_flags"), qty_notes)
+    if review:
+        h["field_sources"]["_review"] = review            # stored with the invoice, so a re-check keeps it
     charge_notes = apply_raw_charges(h, lines)           # raw material: freight / loading & packing (no-op without charges)
     if charge_notes:
         h.setdefault("evidence_notes", []).extend(charge_notes)

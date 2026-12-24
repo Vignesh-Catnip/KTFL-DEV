@@ -49,6 +49,14 @@ class Settings(BaseSettings):
     ocr_evidence: bool = True                # tesseract text used to check GSTIN / PO read by the model (needs the tesseract binary)
     totals_pass: bool = True                 # second focused read of subtotal/tax/total when the first read does not add up
 
+    # ---- extraction (LangChain + Ollama) ----
+    extraction_engine: str = "langchain"     # "langchain" | "httpx" (direct call, for rollback)
+    llm_max_retries: int = 2                 # retries when Ollama is not reachable / busy
+    llm_retry_wait: float = 3.0              # seconds, grows with every retry
+    llm_schema_format: bool = True           # ask Ollama for the Pydantic JSON schema (falls back to plain JSON)
+    max_invoice_pages: int = 8               # pages after main_pages are read when they continue the invoice (2 = off)
+    extraction_derive_amounts: bool = False  # true = old behaviour: compute a missing subtotal / total
+
     # ---- matching thresholds ----
     amount_tolerance: float = 0.02           # 2 % invoice taxable value vs GRN value
     round_tolerance: float = 1.0             # INR slack for rounding

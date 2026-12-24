@@ -55,10 +55,15 @@ def page_count(path: str | Path) -> int:
 
 def main_page_images(path: str | Path) -> list[str]:
     """First pages of the invoice (header + line items) as base64 PNG."""
+    return page_images(path, 0, get_settings().main_pages)
+
+
+def page_images(path: str | Path, start: int, stop: int) -> list[str]:
+    """Pages [start, stop) (0-based) rendered for the vision model."""
     cfg = get_settings()
     out = []
     with _open(path) as doc:
-        for i in range(min(doc.page_count, cfg.main_pages)):
+        for i in range(start, min(doc.page_count, stop)):
             pg = doc[i]
             # render so the LONGEST side is image_long_side pixels (small print on a 300 dpi scan needs ~2400 px;
             # the old fixed zoom 1.4 gave ~1150 px = unreadable GSTIN / amounts). Never below image_zoom.

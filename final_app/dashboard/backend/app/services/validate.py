@@ -374,6 +374,12 @@ def validate(h: dict, lines: list[dict]) -> dict:
     if h.get("confidence") and h["confidence"] < 60:
         iss.append(issue("LOW_CONFIDENCE", RECON, "DATA", f"Low AI confidence ({h['confidence']}%)"))
 
+    # ---------------------------------------------------------------- values the extraction marked as unclear
+    sources = h.get("field_sources") or {}
+    for field, reason in (sources.get("_review") or {}).items():
+        if str(sources.get(field, "")) not in ("MANUAL", "VISION_TOTALS", "SAP_EKBE"):     # typed / confirmed since
+            iss.append(issue("EXTRACTION_REVIEW", RECON, "DATA", f"Please verify {field.replace('_', ' ')}: {reason}", field))
+
     # ---------------------------------------------------------------- an approved deviation waives RECON
     if h.get("approved_variance"):
         for i in iss:

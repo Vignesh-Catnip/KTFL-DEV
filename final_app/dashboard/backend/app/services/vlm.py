@@ -12,17 +12,20 @@ from typing import Protocol
 import httpx
 
 from ..config import get_settings
+from . import llm_client
+from .extraction_schema import json_schema, parse_extraction
 from .textutil import (clean, clean_grn, clean_po, extract_json, format_date, grn_is_valid, gstin_ok, is_ktfl_po,
                        is_material_po, is_valid_po,
                        repair_gstin, snap_gst_rate, split_double_gstin, to_float)
 
 log = logging.getLogger("clearmatch.vlm")
+xlog = logging.getLogger("clearmatch.extraction")
 
 # ---------------------------------------------------------------------------
 # Prompts are managed in prompts.py — edit that file to tune extraction behaviour.
 # ---------------------------------------------------------------------------
-from .prompts import (GRN_PROMPT, GRN_RETRY_HINT, PAGE_CLASS_PROMPT, UPRIGHT_PROMPT, VENDOR_HINTS,  # noqa: E402
-                      build_invoice_prompt)
+from .prompts import (COMPACT_HINT, CONTINUATION_PROMPT, GRN_PROMPT, GRN_RETRY_HINT, HEADER_ONLY_HINT,  # noqa: E402
+                      PAGE_CLASS_PROMPT, PROMPT, RETRY_HINT, UPRIGHT_PROMPT, VENDOR_HINTS, build_user_prompt)
 
 # ---------------------------------------------------------------------------
 # NEW: the model now returns values AS PRINTED (see prompts.py). adapt_invoice() turns that into the keys the rest of
@@ -134,18 +137,7 @@ class OllamaVlm:
 
     # -- low level -------------------------------------------------------------------------------
     def _post_chat(self, prompt: str, images: list[str], num_predict: int, use_format: bool) -> dict:
-        payload = {
-            "model": self.cfg.model_vlm,
-            "messages": [{"role": "user", "content": prompt, "images": images}],
-            "stream": False, "think": False, "keep_alive": "30m",
-            "options": {"temperature": 0, "num_ctx": self.cfg.num_ctx, "num_predict": num_predict},
-        }
-        if use_format:
-            payload["format"] = "json"
-        r = httpx.post(f"{self.cfg.ollama_url.rstrip('/')}/api/chat", json=payload,
-                       timeout=self.cfg.vlm_timeout, trust_env=False)
-        r.raise_for_status()
-        return r.json()
+        return llm_client.chat(self.cfg, prompt, images, num_predict, "json" if use_format else None)
 
     def _ask_raw(self, prompt: str, images: list[str], num_predict: int | None = None) -> tuple[str, dict]:
         """The model's answer as TEXT (no JSON parsing) + the Ollama response."""
@@ -190,23 +182,112 @@ class OllamaVlm:
         keep = [im for im, t in zip(images, self.classify_pages(images)) if t in ("invoice_first", "invoice_continuation")]
         return keep or images
 
-    def extract_invoice(self, images: list[str], text_layer: str) -> dict:
-        base = build_invoice_prompt(_guess_seller_gstin(text_layer))        # vendor note only when the vendor is known
-        prompt = base + ("\nOCR TEXT (may be noisy):\n" + text_layer[:2000] if text_layer else "")
-        pages = self._invoice_pages(images)
-        try:
-            data = self._ask(prompt, pages[: self.cfg.main_pages])
-        except Exception as exc:
-            log.warning("main pass failed (%s) - retrying compact", exc)
-            short = prompt + "\nIMPORTANT: keep it compact. At most 25 line items, item text max 40 characters."
+    def _read_invoice(self, user: str, images: list[str], num_predict: int) -> tuple[dict, list[dict], bool]:
+        """One validated main read -> (data, review flags, truncated). Format: JSON schema -> "json" -> free text."""
+        formats = (["schema"] if self.cfg.llm_schema_format else []) + ["json", None]
+        raw, data = "", {}
+        for name in formats:
+            fmt = json_schema() if name == "schema" else name
             try:
-                data = self._ask(short, pages[:2])
-            except Exception as exc2:
-                # last resort: header fields only, first page, no line items (they are taken from SQL later)
-                log.warning("compact pass failed (%s) - header-only pass", exc2)
-                head = base + ("\nIMPORTANT: return NO line items - \"lines\": []. Fill every other field. "
-                               "Keep the answer short.")
-                data = self._ask(head, pages[:1], 1200)
+                data = llm_client.chat(self.cfg, user, images, num_predict, fmt, system=PROMPT)
+            except llm_client.ModelUnreachable:
+                raise
+            except Exception as exc:
+                if name != "schema" or isinstance(exc, httpx.TimeoutException):
+                    raise
+                xlog.warning("schema format refused (%s) - using plain JSON mode", exc)
+                continue
+            msg = data.get("message") or {}
+            raw = (msg.get("content") or msg.get("thinking") or "").strip()
+            if raw:
+                break
+        if not raw:
+            raise ValueError(f"Ollama returned an empty response (done_reason={data.get('done_reason')})")
+        out, flags = parse_extraction(extract_json(raw))        # ValueError -> next attempt
+        return out, flags, data.get("done_reason") == "length"
+
+    def extract_invoice(self, images: list[str], text_layer: str) -> dict:
+        pages = self._invoice_pages(images)[: self.cfg.main_pages]
+        user = build_user_prompt(_guess_seller_gstin(text_layer), text_layer)
+        budget = self.cfg.num_predict
+        attempts = (
+            ("full", user, pages, budget, False),
+            ("full, longer answer", user + RETRY_HINT, pages, int(budget * 1.5), False),
+            ("compact", user + COMPACT_HINT, pages[:2], budget, False),
+            ("header only", user + HEADER_ONLY_HINT, pages[:1], 1500, True),
+        )
+        salvaged, error = None, None
+        for name, prompt, imgs, num_predict, header_only in attempts:
+            try:
+                data, flags, truncated = self._read_invoice(prompt, imgs, num_predict)
+            except llm_client.ModelUnreachable:
+                raise
+            except Exception as exc:
+                error = exc
+                xlog.warning("extraction attempt '%s' failed: %s: %s", name, type(exc).__name__, exc)
+                continue
+            if truncated:
+                xlog.warning("extraction attempt '%s': answer was cut off", name)
+                if salvaged is None or len(data["lines"]) > len(salvaged[0]["lines"]):
+                    salvaged = (data, flags)
+                continue
+            if header_only:
+                if salvaged and salvaged[0]["lines"]:
+                    break
+                flags.append({"field": "lines", "reason": "line items could not be read - only the header was extracted"})
+            return self._finish(data, flags)
+        if salvaged:
+            data, flags = salvaged
+            flags.append({"field": "lines", "reason": "the model answer was cut off - check that no line is missing"})
+            return self._finish(data, flags)
+        raise error or ValueError("invoice could not be extracted")
+
+    @staticmethod
+    def _finish(data: dict, flags: list[dict]) -> dict:
+        data["review_flags"] = flags + data.pop("unclear_fields", [])
+        for f in data["review_flags"]:
+            xlog.info("manual review: %s - %s", f["field"], f["reason"])
+        return adapt_invoice(data)
+
+    def extract_continuation(self, images: list[str], data: dict, first_page: int) -> dict:
+        """Pages after the first `main_pages`. Only pages of the SAME tax invoice are read (weighment slips, annexures
+        and duplicate copies are skipped); their rows are appended and the printed totals of the last page are used."""
+        data = dict(data)
+        flags = list(data.get("review_flags") or [])
+        lines = list(data.get("lines") or [])
+        number = re.sub(r"\W", "", clean(data.get("invoice_number"))).upper()
+        for page_no, img in enumerate(images, first_page):
+            try:
+                page = self._ask(PAGE_CLASS_PROMPT, [img], 96)
+                seen = re.sub(r"\W", "", clean(page.get("invoice_number"))).upper()
+                if page.get("page_type") != "invoice_continuation" or (seen and number and seen != number):
+                    xlog.info("page %d skipped (%s)", page_no, page.get("page_type"))
+                    continue
+                more, more_flags, truncated = self._read_invoice(
+                    CONTINUATION_PROMPT.format(page=page_no), [img], self.cfg.num_predict)
+            except llm_client.ModelUnreachable:
+                raise
+            except Exception as exc:
+                xlog.warning("page %d could not be read: %s", page_no, exc)
+                flags.append({"field": "lines", "reason": f"page {page_no} could not be read"})
+                continue
+            flags += more_flags + more.get("unclear_fields", [])
+            if truncated:
+                flags.append({"field": "lines", "reason": f"page {page_no}: the model answer was cut off"})
+            lines += more["lines"]
+            xlog.info("page %d: %d more line(s)", page_no, len(more["lines"]))
+            for key in ("subtotal", "cgst", "sgst", "igst", "round_off", "other_charges", "total",
+                        "freight_charge", "loading_packing_charge", "insurance_charge"):
+                new, old = more.get(key), data.get(key)
+                if new in (None, 0) or new == old:
+                    continue
+                if old not in (None, 0) and key in ("subtotal", "total"):
+                    flags.append({"field": key, "reason": f"pages show different values: {old} and {new} (page {page_no})"})
+                data[key] = new
+            for key in ("invoice_number", "invoice_date", "gstin", "po_number_raw", "handwritten_po_raw"):
+                if more.get(key) and not data.get(key):
+                    data[key] = more[key]
+        data["lines"], data["review_flags"] = lines, flags
         return adapt_invoice(data)
 
     def page_is_upright(self, image_b64: str) -> bool | None:

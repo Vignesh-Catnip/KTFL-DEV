@@ -255,6 +255,12 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
     if not layer and ev.available:                             # sideways / image-only scan: the OCR text (upright) replaces it
         layer = ev.text
     data = vlm.extract_invoice(images, layer)
+    cfg_x = get_settings_x()
+    if hasattr(vlm, "extract_continuation") and cfg_x.max_invoice_pages > cfg_x.main_pages:
+        extra = pdfio.page_images(path, cfg_x.main_pages, cfg_x.max_invoice_pages)
+        if extra:
+            step("Reading further pages")
+            data = vlm.extract_continuation(extra, data, cfg_x.main_pages + 1)
     h, lines = normalize(data, filename)
 
     step("Reading GRN stamp")
@@ -378,6 +384,11 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
            "sap_notes": notes, "field_sources": h["field_sources"]}, actor or "EXTRACTOR", commit=False)
     db.commit()
     return PipelineResult("CREATED", inv.id, h["queue"], notes)
+
+
+def get_settings_x():
+    from ..config import get_settings
+    return get_settings()
 
 
 def get_vlm_name() -> str:

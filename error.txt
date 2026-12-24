@@ -1,21 +1,376 @@
 
-C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot>python -m robot -d output\latest tasks\miro_posting.robot
-==============================================================================
-Miro Posting :: KTFL - MIRO invoice entry robot
-==============================================================================
-MIRO mode: POST | company code 2000 | source status MATCHED | SAP backend gui
-Tax code entry: ON (invoices.tax_code) | Calculate tax: ON | HSN check: ON | step delay: 1.0s
-[ WARN ] MIRO_MODE=POST - invoices WILL be posted in SAP
-Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_I... 2 invoice(s) with status MATCHED waiting for MIRO
-Enter Matched Invoices In MIRO :: Main entry point. - If REQUEUE_I... | FAIL |
-SAP connection 'KTFL HANA SANDBOX' opened but shows no session after 20 s (connections seen by scripting: ['KTFL HANA SANDBOX', 'KTFL HANA SANDBOX']; check the system name in SAP Logon / SAP_CONNECTION, that scripting is enabled on the SERVER too - profile parameter sapgui/user_scripting = TRUE): None
-------------------------------------------------------------------------------
-MIRO run finished: CHECKED 0 | PARKED 0 | POSTED 0 | REVIEW 0 | FAILED 0 | UNKNOWN 0 | SKIPPED 0
-Miro Posting :: KTFL - MIRO invoice entry robot                       | FAIL |
-1 task, 0 passed, 1 failed
-==============================================================================
-Output:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\latest\output.xml
-Log:     C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\latest\log.html
-Report:  C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot\output\latest\report.html
+(venv) C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend>uvicorn app.main:app --host 0.0.0.0 --port 7000
+←[32mINFO←[0m:     Started server process [←[36m34120←[0m]
+←[32mINFO←[0m:     Waiting for application startup.
+2026-12-24 12:34:11,105 INFO clearmatch: GST master loaded: 61 codes
+2026-12-24 12:34:11,124 INFO clearmatch: Document type master: 0 rows added
+2026-12-24 12:34:11,136 INFO clearmatch.worker: PDF folders: {'input': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\Input-pdf', 'processing': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\processing', 'output': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\output', 'exception': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\exception'}
+2026-12-24 12:34:11,139 INFO clearmatch.robot: robot: processes PO series 51 / 61 / 83 (code version with subcontract support)
+2026-12-24 12:34:11,177 INFO clearmatch.robot: Robot ready (mode CHECK, folder C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot)
+←[32mINFO←[0m:     Application startup complete.
+←[32mINFO←[0m:     Uvicorn running on ←[1mhttp://0.0.0.0:7000←[0m (Press CTRL+C to quit)
+←[32mINFO←[0m:     10.7.11.24:61891 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:34:12,684 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:61892 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:61928 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:61929 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:61930 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:61932 - "←[1mGET /api/invoices?page=1&size=25 HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:61933 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:61935 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:34:19,909 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:61931 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:34:20,784 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:61941 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:61948 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:34:35,038 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:61949 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:61965 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:34:51,346 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:61967 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:61977 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:35:05,540 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:61979 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:61997 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:35:19,895 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:61999 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62018 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:35:35,019 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62017 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62035 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:35:49,934 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62036 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62044 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:36:05,396 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62046 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62061 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:36:20,332 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62063 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62071 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:36:35,168 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62072 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62087 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62088 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62089 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62091 - "←[1mGET /api/invoices?page=1&size=25 HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62092 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62094 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:36:41,661 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62090 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62100 - "←[1mGET /api/exceptions HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62101 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62103 - "←[1mGET /api/exceptions HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:36:42,588 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62097 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62108 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62110 - "←[1mGET /api/invoices?page=1&size=25 HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62112 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:36:43,500 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62106 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:36:44,475 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62115 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62126 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:37:00,100 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62127 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62139 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:37:14,154 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62141 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62161 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:37:29,180 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62163 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:37:31,408 INFO clearmatch.worker: extraction started: job 2372  Bus Transport.pdf  (WATCH)
+←[32mINFO←[0m:     10.7.11.24:62171 - "←[1mGET /api/posting HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62173 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62176 - "←[1mGET /api/robot/runs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62178 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62172 - "←[1mGET /api/robot/status HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62183 - "←[1mGET /api/config HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62185 - "←[1mGET /api/posting HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62195 - "←[1mGET /api/config HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62192 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62191 - "←[1mGET /api/robot/runs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62187 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62193 - "←[1mGET /api/robot/status HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:37:35,330 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62174 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62200 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:37:37,034 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62198 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62206 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62210 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62212 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62219 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62217 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:37:48,702 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62218 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62227 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:37:53,056 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62229 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62232 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62234 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62241 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62239 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:38:03,612 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62240 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62245 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62248 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62251 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:38:12,103 INFO clearmatch.extraction: model call ok: 39.0s, images=1, prompt_tokens=6234, answer_tokens=655, done=stop, format=schema
+←[32mINFO←[0m:     10.7.11.24:62255 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:38:14,795 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62264 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62262 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:38:18,529 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62263 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62276 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62278 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62281 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62283 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62289 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62287 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:38:33,503 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62288 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:38:34,360 INFO clearmatch.extraction: model call ok: 22.2s, images=1, prompt_tokens=6234, answer_tokens=672, done=stop, format=json
+←[32mINFO←[0m:     10.7.11.24:62292 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:38:37,033 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62295 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62298 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62300 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62306 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62304 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:38:48,462 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62305 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62310 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62312 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62315 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62317 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62324 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62322 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:39:03,616 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62323 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62327 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62329 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62331 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62333 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62341 - "←[1mGET /api/robot/runs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62339 - "←[1mGET /api/posting HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62340 - "←[1mGET /api/robot/status HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62342 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62347 - "←[1mGET /api/robot/runs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62348 - "←[1mGET /api/posting HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62349 - "←[1mGET /api/robot/status HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:39:17,594 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62343 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62355 - "←[1mGET /api/config HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62356 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62357 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62360 - "←[1mGET /api/config HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62362 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:39:18,748 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62358 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62390 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62396 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62400 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62402 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62409 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62407 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:39:33,451 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62408 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62413 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62418 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62423 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62425 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62432 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62430 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:39:48,513 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62431 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62436 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62439 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62442 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62445 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62452 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62450 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:40:03,626 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62451 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62458 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62462 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62466 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62468 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62475 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62473 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:40:18,471 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62474 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62487 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62489 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62496 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62499 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62505 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62503 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:40:34,060 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62504 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62509 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62512 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62515 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62517 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62524 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62522 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:40:49,024 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62523 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62528 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62540 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62541 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62542 - "←[1mGET /api/config HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62543 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62544 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62547 - "←[1mGET /api/config HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62549 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62551 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62559 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62560 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62563 - "←[1mGET /api/config HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62564 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62566 - "←[1mGET /api/config HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62565 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62568 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62570 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:40:53,837 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62545 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:40:54,200 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62561 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:40:55,057 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62577 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62581 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62584 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62590 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62592 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62598 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62599 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:41:08,964 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62600 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62604 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62606 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62610 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62616 - "←[1mGET /api/exceptions HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62622 - "←[1mGET /api/exceptions HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62619 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:41:19,251 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62620 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62630 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62633 - "←[1mGET /api/invoices?page=1&size=25 HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62635 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:41:20,291 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62631 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62642 - "←[1mGET /api/config HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62643 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62644 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62647 - "←[1mGET /api/config HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62649 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:41:21,362 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62645 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62652 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62658 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62660 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62664 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62671 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62669 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:41:36,337 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62670 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62675 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62679 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:41:41,894 INFO clearmatch.extraction: model call ok: 187.5s, images=1, prompt_tokens=6234, answer_tokens=6144, done=length, format=none
+2026-12-24 12:41:41,894 WARNING clearmatch.extraction: extraction attempt 'full' failed: ValueError: Ollama returned an empty response (done_reason=length)
+←[32mINFO←[0m:     10.7.11.24:62682 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:41:44,749 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62685 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62693 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62691 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:41:51,248 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62692 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62696 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62699 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62702 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62705 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62713 - "←[1mGET /api/robot/runs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62711 - "←[1mGET /api/posting HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62714 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62712 - "←[1mGET /api/robot/status HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62719 - "←[1mGET /api/posting HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62717 - "←[1mGET /api/robot/runs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62721 - "←[1mGET /api/robot/status HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62725 - "←[1mGET /api/sap-exceptions HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62726 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62728 - "←[1mGET /api/sap-exceptions HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:42:05,420 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62715 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62734 - "←[1mGET /api/exceptions HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62735 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62737 - "←[1mGET /api/exceptions HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62741 - "←[1mGET /api/invoices?page=1&size=25 HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62740 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62743 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:42:06,698 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62731 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:42:06,801 INFO clearmatch.extraction: model call ok: 24.9s, images=1, prompt_tokens=6252, answer_tokens=707, done=stop, format=schema
+←[32mINFO←[0m:     10.7.11.24:62751 - "←[1mGET /api/config HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62752 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62753 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62755 - "←[1mGET /api/config HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62757 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:42:08,154 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62746 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:42:09,403 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62760 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:42:10,451 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62763 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:42:10,493 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62771 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62777 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62780 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62792 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62799 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62797 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:42:23,957 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62798 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62804 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62809 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:42:30,156 INFO clearmatch.extraction: model call ok: 23.3s, images=1, prompt_tokens=6252, answer_tokens=646, done=stop, format=json
+←[32mINFO←[0m:     10.7.11.24:62814 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:42:33,194 INFO httpx: HTTP Request: POST http://localhost:11434/api/chat "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62817 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62825 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:42:39,092 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62823 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62824 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62833 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62835 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62839 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62841 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62843 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62845 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62847 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:42:57,738 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62837 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62850 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62853 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62856 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62863 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62861 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:43:08,963 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62862 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62867 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62869 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62871 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62898 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62906 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62904 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-24 12:43:23,410 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:62905 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62909 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:62915 - "←[1mGET /api/jobs HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     Shutting down
+←[32mINFO←[0m:     Waiting for application shutdown.
+←[32mINFO←[0m:     Application shutdown complete.
+←[32mINFO←[0m:     Finished server process [←[36m34120←[0m]
 
-C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot>
+(venv) C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend>
+(venv) C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend>
