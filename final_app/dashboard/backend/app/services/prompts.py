@@ -165,10 +165,13 @@ HEADER FIELDS
   IRN, ack or sales-order number.
 - invoice_date: the date of the invoice, exactly as printed.
 - po_number_raw: KTFL purchase order number(s) PRINTED beside a buyer-order label: "PO No", "Purchase Order",
-  "Customer PO", "Cust. PO No", "Buyer's Order No", "Your Order No", "Party Ref No". A KTFL PO is 10 digits; any
-  starting series is valid. It never starts 50 (that is a goods receipt). Several -> comma separated. Not a PO: phone
-  numbers, the vendor's own order / sales-order / delivery / shipment number, "Customer Ref No", e-way bill (12 digits),
-  LR or vehicle number, CIN, PAN, GSTIN. No printed PO -> null.
+  "Customer PO", "Cust. PO No", "Buyer's Order No", "Your Order No", "Party Ref No", "Your Ref". A KTFL PO is 10 digits;
+  any starting series is valid (51, 61, 83, etc.). It never starts 50 (that is a goods receipt). Several -> comma separated.
+  PRIORITY: prefer PO from the PRINTED header of the invoice (the original typed/printed PO label area on page 1) over
+  handwritten stamps on later pages. If you see a 10-digit PO beside "Party Ref No" or "Buyer's Order No" on the printed
+  header AND a different 10-digit number on a rubber stamp or sticker, use the PRINTED header PO.
+  Not a PO: phone numbers, the vendor's own order / sales-order / delivery / shipment number, "Customer Ref No",
+  e-way bill (12 digits), LR or vehicle number, CIN, PAN, GSTIN. No printed PO -> null.
 - handwritten_po_raw: a PO written BY HAND (usually after "PO", near the top right, a stamp, a margin or "Transporter
   Details"). Only digits you can actually see on this page, in the form written. Otherwise null.
 - vendor_code: only a value printed after "Vendor Code" / "Customer Code" / "Supplier Code".
@@ -193,6 +196,8 @@ LINE ITEMS (lines[])
 - item: the description with material code / part number and size, never the serial number.
 - quantity: the billed quantity beside the unit of measure. Never bundles, packages, boxes or piece counts when a
   weight is billed: if both pieces and KG are shown, use the KG figure with uom "KG". Gross and net weight -> NET.
+  When the rate is per KG (e.g. 412.22/KG), the quantity MUST be in KG, not NOS. Check: quantity x rate should
+  approximately equal the row amount. If the quantity in NOS gives a wrong amount but KG gives the right one, use KG.
 - Check the row: the quantity you report must be the one the rate applies to (quantity x rate is about the amount).
   If no printed quantity fits, report what is printed and add the row to unclear_fields.
 - uom: unit printed in the UOM column or beside the quantity, else null. rate, hsn_sac: as printed on the row.
@@ -207,6 +212,8 @@ TOTALS (from the printed summary only)
 - other_charges: charges added to the total outside the taxable value.
 - freight_charge, loading_packing_charge, insurance_charge: printed values of those columns / rows (a
   "Packing/Insurance" cell holds packing first, insurance second). Usually already inside the taxable value.
+  For raw material invoices with separate freight / packing columns in the item table, sum each column across
+  all rows. These are critical for SAP MIRO matching where they post as separate line items.
 - total: "Grand Total" / "Total Invoice Value" - the figure that the amount in words spells.
 
 UNCLEAR VALUES
