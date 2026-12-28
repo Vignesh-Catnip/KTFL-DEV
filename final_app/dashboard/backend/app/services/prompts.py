@@ -201,6 +201,13 @@ LINE ITEMS (lines[])
 - Check the row: the quantity you report must be the one the rate applies to (quantity x rate is about the amount).
   If no printed quantity fits, report what is printed and add the row to unclear_fields.
 - uom: unit printed in the UOM column or beside the quantity, else null. rate, hsn_sac: as printed on the row.
+- Raw material tables with columns "Material Amount", "Freight", "Packing/Insurance", "Amount": for each goods row
+  amount = Material Amount, freight_amount = Freight, packing_amount = the FIRST figure of the Packing/Insurance cell,
+  insurance_amount = the SECOND figure below it. Other invoices: these three stay null.
+- With two quantity columns (e.g. "Qty (Aum)" in NO and "Qty (Um)" in KG) use the KG column.
+- The "Total :" row of such a table is never a line. subtotal = the total of the right-most "Amount" column (it
+  includes freight, packing and insurance), not the total of "Material Amount". In "IGST 18.000 % 1,23,456.78" the
+  tax is the last figure and it is igst (cgst and sgst stay null).
 
 TOTALS (from the printed summary only)
 - subtotal: the value before GST ("Taxable Value", "Taxable Amount", "Assessable Value", "Total" above the tax rows).
@@ -231,7 +238,8 @@ One JSON object, no markdown, exactly these keys (null allowed everywhere except
  "handwritten_po_raw": null, "vendor_code": null, "plant_hint": null, "hsn_sac": null, "currency": null,
  "subtotal": null, "cgst": null, "sgst": null, "igst": null, "round_off": null, "other_charges": null,
  "freight_charge": null, "loading_packing_charge": null, "insurance_charge": null, "total": null,
- "lines": [{"item": null, "quantity": null, "uom": null, "rate": null, "hsn_sac": null, "amount": null}],
+ "lines": [{"item": null, "quantity": null, "uom": null, "rate": null, "hsn_sac": null, "amount": null,
+            "freight_amount": null, "packing_amount": null, "insurance_amount": null}],
  "handwritten_references": null, "unclear_fields": []}
 """
 
