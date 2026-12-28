@@ -315,7 +315,8 @@ def validate(h: dict, lines: list[dict]) -> dict:
 
     iss += check_hsn(h, lines)
     iss += check_subcontract(h)
-    for m in check_raw_charges(h, lines):                  # raw material freight / loading & packing (no-op without charges)
+    # qty x rate rule only when SAP was not checked; with SAP the EKBZ amounts decide (rawmaterial.check_sap_charges)
+    for m in ([] if h.get("sap_checked") else check_raw_charges(h, lines)):
         iss.append(issue(m["code"], RECON, "PRICE", m["message"], m["field"], m["invoice_value"], m["expected"]))
 
     # ---------------------------------------------------------------- arithmetic on the invoice
