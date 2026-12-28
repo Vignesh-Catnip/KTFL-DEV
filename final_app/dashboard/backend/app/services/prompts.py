@@ -322,6 +322,17 @@ Rules:
 - If a value is not printed use null. Do not calculate or guess: read."""
 
 
+# Raw material: focused read of the charge columns of the item table.
+CHARGES_PROMPT = """This is an Indian tax invoice with the item table columns Material Amount, Freight, Packing/Insurance and
+Amount. Read ONLY those columns. Each goods row prints TWO figures in the Packing/Insurance cell: packing on the first line,
+insurance below it. The "Total :" row prints the same two figures for the whole invoice.
+Return JSON only:
+{"rows": [{"quantity_kg": null, "material": null, "freight": null, "packing": null, "insurance": null}],
+ "total_freight": null, "total_packing": null, "total_insurance": null, "total_amount": null, "igst": null}
+- total_amount = total of the right-most Amount column. igst = the IGST amount in rupees (not the rate).
+- Copy digits exactly, remove thousand separators, keep decimals. Do not calculate or guess: unreadable -> null."""
+
+
 # Focused look for a handwritten PO (used only when no valid material PO was found by the main read).
 HANDWRITTEN_PO_PROMPT = """This is a page of an Indian tax invoice addressed to Kalyani Technoforge Ltd. Find the buyer's purchase order
 number that someone WROTE BY HAND (pen or pencil), usually after the letters "PO" or "P.O.", near the top right, a stamp,
