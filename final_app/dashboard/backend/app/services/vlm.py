@@ -560,6 +560,15 @@ class OllamaVlm:
             out = out or vals
         return out
 
+    def read_charges(self, images: list[str]) -> dict:
+        """Focused read of the freight / packing / insurance columns (raw material). {} on any error."""
+        from .prompts import CHARGES_PROMPT
+        try:
+            return self._ask(CHARGES_PROMPT, images, 1200) or {}
+        except Exception as exc:
+            log.warning("charge columns read failed: %s", exc)
+            return {}
+
     def health(self) -> tuple[bool, str]:
         try:
             r = httpx.get(f"{self.cfg.ollama_url.rstrip('/')}/api/tags", timeout=8, trust_env=False)
