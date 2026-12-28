@@ -409,6 +409,11 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
     for note in _reconcile_amounts(h, lines):
         h.setdefault("evidence_notes", []).append(note)
 
+    if hasattr(vlm, "read_charges") and any(float(h.get(k) or 0) > 0 for k in
+                                            ("freight_charge", "loading_packing_charge", "insurance_charge")):
+        from .rawcharges import apply_charge_read             # raw material: read the charge columns once more, focused
+        h.setdefault("evidence_notes", []).extend(apply_charge_read(h, vlm.read_charges(images[:1])))
+
     step("Checking SAP")
     notes = check_against_sap(db, h, lines, gateway)
 
