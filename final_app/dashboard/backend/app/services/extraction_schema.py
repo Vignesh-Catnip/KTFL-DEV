@@ -23,6 +23,9 @@ class LineItem(BaseModel):
     rate: float | None = None
     hsn_sac: str | None = None
     amount: float | None = None
+    freight_amount: float | None = None          # raw material: per-row Freight / Packing / Insurance columns
+    packing_amount: float | None = None
+    insurance_amount: float | None = None
 
 
 class UnclearField(BaseModel):
@@ -62,7 +65,7 @@ class InvoiceExtraction(BaseModel):
 
 _AMOUNTS = ("subtotal", "cgst", "sgst", "igst", "round_off", "other_charges", "freight_charge",
             "loading_packing_charge", "insurance_charge", "total")
-_LINE_AMOUNTS = ("quantity", "rate", "amount")
+_LINE_AMOUNTS = ("quantity", "rate", "amount", "freight_amount", "packing_amount", "insurance_amount")
 _CORE = ("vendor", "invoice_number", "total", "subtotal", "lines", "gstin")
 
 
