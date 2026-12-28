@@ -110,12 +110,36 @@ def amount_variants(h: dict, lines: list[dict]) -> list[list[float]]:
     return [out]
 
 
+_LINE_CHARGE_KEYS = ("freight_amount", "packing_amount", "insurance_amount")
+
+
+def take_line_charges(h: dict, lines: list[dict]) -> list[str]:
+    """Per-row Freight / Packing / Insurance read from the item table. Kept with the invoice (field_sources['_line_charges'],
+    the line table has no columns for them) and, when rows carry them, the header charges are the SUM of the rows."""
+    rows = []
+    for l in lines:
+        f, p, i = (_num(l.pop(k, 0)) for k in _LINE_CHARGE_KEYS)
+        if f or p or i:
+            rows.append({"qty": to_float(l.get("quantity")), "freight": f, "packing": p, "insurance": i})
+    if not rows:
+        return []
+    h.setdefault("field_sources", {})["_line_charges"] = rows
+    sums = {k: round(sum(r[k] for r in rows), 2) for k in ("freight", "packing", "insurance")}
+    if sums["freight"]:
+        h["freight_charge"] = sums["freight"]
+    if sums["packing"] or sums["insurance"]:
+        h["loading_packing_charge"], h["insurance_charge"] = round(sums["packing"] + sums["insurance"], 2), 0.0
+    return [f"Charges from the item rows: freight {sums['freight']:,.2f}, packing {sums['packing']:,.2f} + insurance "
+            f"{sums['insurance']:,.2f}"]
+
+
 def apply_raw_charges(h: dict, lines: list[dict]) -> list[str]:
     """Called once after the vision read (normalize). Returns notes (shown in the invoice's evidence notes)."""
     notes: list[str] = []
     for k in CHARGE_KEYS:
         h[k] = _num(h.get(k))
     notes += repair_totals(h, lines)
+    notes += take_line_charges(h, lines)
     notes += rebuild_absurd_totals(h, lines)
     if _num(h.get("insurance_charge")) > 0:                # packing + insurance are ONE total: Loading & Packing Charges
         pk, ins = _num(h.get("loading_packing_charge")), _num(h.get("insurance_charge"))
@@ -202,6 +226,16 @@ def repair_totals(h: dict, lines: list[dict]) -> list[str]:
                              f"added up) - not an item, removed.")
                 break
     sub = to_float(h.get("subtotal"))
+    live = [l for l in lines if to_float(l.get("amount")) > 0]
+    if sub > 0 and len(live) >= 3:
+        for l in live:                                   # total row with a misread amount: the OTHER rows already give the
+            others = [o for o in live if o is not l]     # taxable value and its quantity is at least all of theirs
+            sq = sum(to_float(o.get("quantity")) for o in others)
+            if abs(sum(to_float(o["amount"]) for o in others) - sub) <= 1.0 and sq > 0 and to_float(l.get("quantity")) >= sq:
+                lines.remove(l)
+                notes.append(f"Line '{str(l.get('item'))[:40]}' is a total row of the item table (the other rows already add "
+                             f"up to the taxable value) - removed.")
+                break
     tax = sum(to_float(h.get(k)) for k in ("cgst", "sgst", "igst"))
     amts = sum(to_float(l.get("amount")) for l in lines if to_float(l.get("amount")) > 0)
     if sub > 0 and tax > 0 and amts > 0 and abs(sub - amts) > _tol(sub, len(lines)) \
