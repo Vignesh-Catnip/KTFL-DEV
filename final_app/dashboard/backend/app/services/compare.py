@@ -73,9 +73,9 @@ def build_compare(inv: Invoice) -> dict:
                               cfg.loading_packing_rate_per_unit + cfg.insurance_rate_per_unit)):
         val = to_float(getattr(inv, key, 0))
         if charges and val > 0:
-            rule = f"{qty:g} x {rate:g} = {qty * rate:,.2f}" if rate > 0 and qty > 0 else ""
-            charge_rows.append(_row(key, label, f"{val:,.2f}", rule, "", st(key),
-                                    "Inside the taxable value (the SAP goods receipt value may hold them too); checked against quantity x rate. "
+            sap_val = (snap.get("charges") or {}).get("freight" if key == "freight_charge" else "packing")
+            charge_rows.append(_row(key, label, f"{val:,.2f}", f"{sap_val:,.2f}" if sap_val is not None else "", "", st(key),
+                                    "SAP value: EKBZ (ZFEQ freight, ZPKQ packing + insurance). "
                                     "Loading & packing = packing amount + insurance amount added together"))
     rows = [
         _row("vendor_code", "Vendor code", inv.vendor_code, str(po_hdr.get("LIFNR", "")).lstrip("0") or None,
