@@ -20,6 +20,15 @@ Contract changes vs the old file (update vlm.py accordingly):
 """
 
 # ---------------------------------------------------------------------------
+# Short system message for helper VLM calls (OCR / vision only)
+# ---------------------------------------------------------------------------
+SYSTEM_CORE = (
+    "You are a precise OCR / vision specialist. Read ONLY what is printed or handwritten on the image. "
+    "Never calculate, never guess, never fill from memory. Struck-through digits are cancelled: ignore them "
+    "and read the corrected digits written above or beside them. Return strictly valid JSON, no markdown."
+)
+
+# ---------------------------------------------------------------------------
 # Page classification prompt (run per page BEFORE extraction)
 # ---------------------------------------------------------------------------
 PAGE_CLASS_PROMPT = r"""
@@ -68,17 +77,17 @@ There are two places it can appear. Report each separately, exactly as you see i
    the printed header, often underlined with a date below it or after a slash. Report only the number, not the date.
    It may be written in a short form such as "5-XXXXXX" or "S-XXXXXX": copy it as written, do not expand it.
    On SERVICE invoices (transport, labour, MPI, shot blasting ...) it is written in the UPPER RIGHT area, beside or just below the
-   vendor's letterhead / e-mail line and above a handwritten "PO-7100..." - report that one here too. A number right at the very top
+   vendor's letterhead / e-mail line and above a handwritten PO number - report that one here too. A number right at the very top
    edge ("ORIGINAL FOR RECIPIENT" line) with a line through it is CANCELLED: ignore it and take the clean number below it.
-   Always return all 10 digits (5000xxxxxx). A 4 or 5 digit fragment is not a GRN: return "" instead.
+   Always return all 10 digits. A 4 or 5 digit fragment is not a GRN: return null instead.
 2. grn_stamp: the number on the "GRN NO" row (may be misprinted as "ORN NO" / "JRN NO") of the rubber receiving stamp
    ("KALYANI TECHNOFORGE" / "RECEIVED SUBJECT TO VERIFICATION"). That row sits directly BELOW the "SCROLL NO" row.
    Report only the number before the date.
 
-If a location has no GRN, return "" for it. Never copy a number from one location into the other.
+If a location has no GRN, return null for it. Never copy a number from one location into the other.
 
 Never report these as a GRN:
-- SCROLL NO (starts with "20", e.g. 200..., 202...).
+- SCROLL NO (starts with "20").
 - Gate numbers written as two numbers with a slash (e.g. 4 digits / 3-4 digits), usually in red at the top right.
 - Purchase order numbers (usually written after "PO").
 - E-way bill (12 digits), LR number, vehicle number, invoice number, dates.
@@ -100,7 +109,7 @@ adjacent digits, or running a digit of the date onto the end of the number.
 Every document has its own GRN: do not reuse a number you remember from another invoice.
 
 Return strictly valid JSON, no markdown:
-{"grn_top_margin": "", "grn_stamp": ""}
+{"grn_top_margin": null, "grn_stamp": null}
 """
 
 # ---------------------------------------------------------------------------
@@ -245,9 +254,9 @@ def build_user_prompt(seller_gstin: str = "", ocr_text: str = "") -> str:
 VENDOR_HINTS = {
     # SLR METALIKS (Karnataka) - prints NO KTFL PO; the PO is handwritten; letterhead carries phone numbers
     "29AAJCS4396P1Z9": r"""
-VENDOR NOTE (SLR Metaliks): this vendor does NOT print the KTFL purchase order. Leave po_number_raw "" - "Order No.: PS26Y-..."
-is SLR's own sales order, "Customer Ref No." is not a PO, and the numbers after "Mo. No." / "Ph. No." (839429...) are
-SLR's phone numbers, never a PO. The KTFL PO is written BY HAND in blue / black pen as "PO - 51XXXXXXXX", usually to the right
+VENDOR NOTE (SLR Metaliks): this vendor does NOT print the KTFL purchase order. Leave po_number_raw null - "Order No.: PS26Y-..."
+is SLR's own sales order, "Customer Ref No." is not a PO, and the numbers after "Mo. No." / "Ph. No." are
+SLR's phone numbers, never a PO. The KTFL PO is written BY HAND in blue / black pen after "PO -", usually to the right
 of the "Transporter Details" block or near the stamps: copy it into handwritten_po_raw. The goods go to Maharashtra from
 Karnataka, so the tax is IGST (cgst = sgst = 0). The "Total :" row under the item table shows net quantity, taxable value
 and IGST amount; "Total Invoice Value (INR)" at the bottom right is the total; "ROUND OFF" is a small signed amount.
@@ -271,8 +280,8 @@ are on the last page. subtotal is the printed Taxable Value box, even if item ro
 """,
     # EGEARZ
     "27AAFCE6816Q1Z0": r"""
-VENDOR NOTE (EGEARZ): the item table has a Box column and a Qty column and NO unit column: uom is "".
-"Total Weight (In Kg)" is not a quantity. Vendor Code prints "Na": return "".
+VENDOR NOTE (EGEARZ): the item table has a Box column and a Qty column and NO unit column: uom is null.
+"Total Weight (In Kg)" is not a quantity. Vendor Code prints "Na": return null.
 """,
 }
 
@@ -295,7 +304,7 @@ Rules:
 - other_charges = freight / packing / insurance / TCS added AFTER the taxable value (0 if none; 0 when they are already inside the taxable value). round_off = signed rounding (0 if none).
 - total = final payable amount ("Grand Total" / "Invoice Total" / "Net Amount"), the number in the box that is also written in words.
 - Copy digits exactly, remove thousand separators, keep decimals. Indian grouping 13,25,688.00 -> 1325688.00.
-- If a value is not printed use 0. Do not calculate or guess: read."""
+- If a value is not printed use null. Do not calculate or guess: read."""
 
 
 # Focused look for a handwritten PO (used only when no valid material PO was found by the main read).
@@ -305,9 +314,9 @@ a margin, "Transporter Details" or above the item table.
 A KTFL PO has 10 digits; any starting series is valid except 50. People sometimes write it in a short form: the two-digit
 series, a slash, then the last digits - return it exactly as written.
 Read digit by digit. Digits struck through with a line are cancelled: read the corrected ones.
-Return JSON only: {"handwritten_po": "", "where": ""}
+Return JSON only: {"handwritten_po": null, "where": null}
 Do NOT return printed numbers, phone numbers, e-way bill numbers, invoice numbers, dates, vehicle numbers, or the
-goods receipt number (starts 50). If no handwritten PO is visible on THIS page, return empty strings. Never guess."""
+goods receipt number (starts 50). If no handwritten PO is visible on THIS page, return null for both. Never guess."""
 
 # "Lens": the person drew a box around a number on the digital invoice; read what is inside it.
 LENS_PROMPT = """This image is a small crop of a document. Transcribe ONLY the number written or printed inside it, digit by digit,
