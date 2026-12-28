@@ -106,7 +106,9 @@ def normalize(data: dict, filename: str):
                       "rate": to_float(l.get("rate")),
                       "hsn_sac": re.sub(r"[^\d]", "", clean(l.get("hsn_sac"))) or hsn_inv,
                       "amount": amt, "po_number": "", "po_item": "", "plant_code": "",
-                      "source": "VISION"})
+                      "source": "VISION",
+                      **{k: to_float(l.get(k)) for k in ("freight_amount", "packing_amount", "insurance_amount")
+                         if to_float(l.get(k)) > 0}})
 
     lines = _drop_repeats(lines, sub)
 
