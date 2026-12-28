@@ -133,6 +133,34 @@ def take_line_charges(h: dict, lines: list[dict]) -> list[str]:
             f"{sums['insurance']:,.2f}"]
 
 
+def apply_charge_read(h: dict, data: dict) -> list[str]:
+    """The focused read of the charge columns replaces the first read ONLY when the invoice's own numbers agree: the rows add up
+    to the printed "Total :" row, for freight, packing AND insurance. Nothing is derived from SAP or from rates."""
+    rows = [r for r in (data or {}).get("rows") or [] if isinstance(r, dict) and _num(r.get("packing"))]
+    tot = {k: _num((data or {}).get("total_" + k)) for k in ("freight", "packing", "insurance")}
+    sums = {k: round(sum(_num(r.get(k)) for r in rows), 2) for k in tot}
+    if not rows or not tot["packing"] or any(abs(sums[k] - tot[k]) > 1.0 for k in tot):
+        return [f"Charge columns re-read is not consistent (rows {sums}, total row {tot}) - first read kept, please verify"]
+    h["freight_charge"] = tot["freight"]
+    h["loading_packing_charge"], h["insurance_charge"] = round(tot["packing"] + tot["insurance"], 2), 0.0
+    src = h.setdefault("field_sources", {})
+    src["_line_charges"] = [{"qty": to_float(r.get("quantity_kg")), "freight": _num(r.get("freight")),
+                             "packing": _num(r.get("packing")), "insurance": _num(r.get("insurance"))} for r in rows]
+    notes = [f"Charges: freight {tot['freight']:,.2f}, packing {tot['packing']:,.2f} + insurance {tot['insurance']:,.2f} "
+             f"(row by row, agrees with the printed total row)"]
+    # taxable value = total of the Amount column, only when material + charges of the rows prove it
+    amount = _num(data.get("total_amount"))
+    built = sum(_num(r.get("material")) for r in rows) + sum(sums.values())
+    if amount and abs(built - amount) <= 1.0:
+        h["subtotal"], src["subtotal"] = amount, "VISION_CHARGES"
+        igst, total, ro = _num(data.get("igst")), to_float(h.get("total")), to_float(h.get("round_off"))
+        if igst and total and abs(amount + igst + ro - total) <= 2.0:
+            h["igst"], h["cgst"], h["sgst"], h["total_tax"] = igst, 0.0, 0.0, igst
+            h["gst_rate_percent"] = round(igst / amount * 100)
+        notes.append(f"Taxable value {amount:,.2f} = material + freight + packing + insurance")
+    return notes
+
+
 def apply_raw_charges(h: dict, lines: list[dict]) -> list[str]:
     """Called once after the vision read (normalize). Returns notes (shown in the invoice's evidence notes)."""
     notes: list[str] = []
