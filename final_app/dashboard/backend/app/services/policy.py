@@ -105,6 +105,8 @@ def load_doc_type_map() -> dict | None:
     if not path:
         return None
     p = Path(path)
+    if not p.is_absolute() and not p.is_file():               # relative to the backend folder, wherever it was started from
+        p = Path(__file__).resolve().parents[2] / p
     if not p.is_file():
         log.warning("PO_DOC_TYPE_FILE %s not found - BSART check is OFF", path)
         return None

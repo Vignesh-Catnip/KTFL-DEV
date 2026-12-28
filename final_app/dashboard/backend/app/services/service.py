@@ -83,6 +83,8 @@ def enrich_service(gw, h: dict, lines: list[dict], allow_grn_switch: bool = True
         else:
             notes.append(f"GRN {why} and no EKBE goods receipt of PO {po} fits the invoice - not guessed")
     gr = [r for r in rows if clean(r.get("BELNR")) == grn and clean(r.get("BEWTP")).upper() == "E" and clean(r.get("BWART")) == "101"]
+    from .sapconfirm import own_rows
+    gr = own_rows(gr, inv)
     h["grn_in_sap"] = bool(gr)
     if rows:
         snap["po"] = {"EBELN": po}

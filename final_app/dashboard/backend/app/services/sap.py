@@ -400,6 +400,8 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
             h["plant_source"] = "SAP_MSEG"
             h["sap_plant"] = h["plant_code"]
         g = [r for r in own_gr if clean(r["MBLNR"]) == h["grn_number"]] or own_gr
+        from .sapconfirm import own_rows
+        g = own_rows(g, h.get("invoice_number"), "XBLNR_MKPF")
         if not h.get("invoice_number"):
             # invoice number not read from the PDF -> the vendor reference stored with the goods receipt
             refs = sorted({clean(r.get("XBLNR_MKPF")) for r in g if clean(r.get("XBLNR_MKPF"))})

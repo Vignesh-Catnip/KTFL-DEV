@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     model_vlm: str = "qwen3-vl:32b"
     num_ctx: int = 24576                     # 2 pages x ~4-5k image tokens (image_long_side 2400) + prompt + answer; lower image_long_side if the GPU is small
     num_predict: int = 6144
+    first_page_first: bool = True            # read page 1 alone; further pages only when the rows / totals are not complete
+    reread_unbalanced: bool = True           # one more read when the rows do not add up to the printed total
     vlm_timeout: int = 900
     main_pages: int = 2
     grn_pages: int = 3
@@ -78,7 +80,7 @@ class Settings(BaseSettings):
     service_po_series: str = "71,81,82"
     # ---- Dec-2026 SAP MIRO process rules ----
     currency_inr_only: bool = True                     # any currency other than INR -> exception folder, never posted
-    po_doc_type_file: str = ""                         # JSON written by scripts/import_po_doc_types.py (BSART mapping). Empty / missing = BSART check OFF
+    po_doc_type_file: str = "data/po_doc_types.json"   # BSART mapping (scripts/import_po_doc_types.py): ONLY these PO document types are processed
     ekbe_reversal_check: bool = True                   # EKBE LFBNR / BWART 102 rule for all invoice types
     blocked_po_series: str = ""
     raw_line_amount_tolerance_pct: float = 0.0003     # vendor rate rounding on a raw material line (0.03 % of the line amount)

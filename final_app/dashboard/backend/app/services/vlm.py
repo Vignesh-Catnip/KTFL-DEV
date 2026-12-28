@@ -25,7 +25,7 @@ xlog = logging.getLogger("clearmatch.extraction")
 # Prompts are managed in prompts.py — edit that file to tune extraction behaviour.
 # ---------------------------------------------------------------------------
 from .prompts import (COMPACT_HINT, CONTINUATION_PROMPT, GRN_PROMPT, GRN_RETRY_HINT, HEADER_ONLY_HINT,  # noqa: E402
-                      PAGE_CLASS_PROMPT, PROMPT, RETRY_HINT, UPRIGHT_PROMPT, VENDOR_HINTS, build_user_prompt)
+                      PAGE_CLASS_PROMPT, PROMPT, RETRY_HINT, UPRIGHT_PROMPT, REREAD_HINT, VENDOR_HINTS, build_user_prompt)
 
 # ---------------------------------------------------------------------------
 # NEW: the model now returns values AS PRINTED (see prompts.py). adapt_invoice() turns that into the keys the rest of
@@ -49,6 +49,22 @@ def _row_bad(l: dict) -> bool:
     return bool(q and r and abs(q * r - a) > max(1.0, 0.002 * abs(a)))
 
 
+def is_complete(d: dict) -> bool:
+    """The line rows and the printed total prove each other: nothing more has to be read."""
+    lines = d.get("lines") or []
+    total = to_float(d.get("total"))
+    if not lines or total <= 0:
+        return False
+    rows = sum(to_float(l.get("amount")) for l in lines if isinstance(l, dict))
+    sub, extra = to_float(d.get("subtotal")), to_float(d.get("round_off")) + to_float(d.get("other_charges"))
+    tax = sum(to_float(d.get(k)) for k in ("cgst", "sgst", "igst"))
+    tol = max(2.0, total * 0.0005)
+    charges = sum(to_float(d.get(k)) for k in ("freight_charge", "loading_packing_charge", "insurance_charge"))
+    if abs(rows + tax + extra - total) <= tol:
+        return True
+    return sub > 0 and abs(sub + tax + extra - total) <= tol and abs(rows + charges - sub) <= tol
+
+
 def adapt_invoice(d: dict) -> dict:
     d = dict(d or {})
     # PO candidates, best first: printed material PO (51/61) > handwritten material PO > printed service PO (81/82/83)
@@ -62,7 +78,7 @@ def adapt_invoice(d: dict) -> dict:
             po = clean_po(tok)
             if is_ktfl_po(po) and po not in bucket:
                 bucket.append(po)
-    for m in re.finditer(r"(?<!\d)((?:(?:51|61|81|82|83)\d{8}|7100\d{6}))(?!\d)", clean(d.get("handwritten_references"))):
+    for m in re.finditer(r"(?<!\d)((?:(?:51|61|81|82|83)\d{8}|(?!50)[1-9]\d00\d{6}))(?!\d)", clean(d.get("handwritten_references"))):
         if m.group(1) not in hand:
             hand.append(m.group(1))
     for m in re.finditer(r"(?<!\d)((?:51|61|81|82|83)\s*[/\\|-]\s*\d{3,6})(?!\d)", clean(d.get("handwritten_references"))):
@@ -257,6 +273,9 @@ class OllamaVlm:
         lines = list(data.get("lines") or [])
         number = re.sub(r"\W", "", clean(data.get("invoice_number"))).upper()
         for page_no, img in enumerate(images, first_page):
+            if is_complete(dict(data, lines=lines)):
+                xlog.info("page %d onwards not read: rows and totals are already complete", page_no)
+                break
             try:
                 page = self._ask(PAGE_CLASS_PROMPT, [img], 96)
                 seen = re.sub(r"\W", "", clean(page.get("invoice_number"))).upper()
@@ -264,7 +283,7 @@ class OllamaVlm:
                     xlog.info("page %d skipped (%s)", page_no, page.get("page_type"))
                     continue
                 more, more_flags, truncated = self._read_invoice(
-                    CONTINUATION_PROMPT.format(page=page_no), [img], self.cfg.num_predict)
+                    CONTINUATION_PROMPT.format(page=page_no), [img], min(3072, self.cfg.num_predict))
             except llm_client.ModelUnreachable:
                 raise
             except Exception as exc:
@@ -272,8 +291,9 @@ class OllamaVlm:
                 flags.append({"field": "lines", "reason": f"page {page_no} could not be read"})
                 continue
             flags += more_flags + more.get("unclear_fields", [])
-            if truncated:
-                flags.append({"field": "lines", "reason": f"page {page_no}: the model answer was cut off"})
+            if truncated:                       # a run-away answer (annexure / attendance sheet): its rows are not trustworthy
+                flags.append({"field": "lines", "reason": f"page {page_no}: the model answer was cut off - rows not used"})
+                continue
             lines += more["lines"]
             xlog.info("page %d: %d more line(s)", page_no, len(more["lines"]))
             for key in ("subtotal", "cgst", "sgst", "igst", "round_off", "other_charges", "total",
@@ -290,6 +310,25 @@ class OllamaVlm:
         data["lines"], data["review_flags"] = lines, flags
         return adapt_invoice(data)
 
+    def reread_unbalanced(self, images: list[str], text_layer: str, data: dict) -> dict:
+        """Rows and printed total disagree: read once more. The new read is used only when it proves itself."""
+        user = build_user_prompt(_guess_seller_gstin(text_layer), text_layer) + REREAD_HINT
+        try:
+            again, flags, truncated = self._read_invoice(user, images, self.cfg.num_predict)
+        except Exception as exc:
+            xlog.warning("second read failed: %s", exc)
+            return data
+        if truncated:
+            return data
+        again = self._finish(again, flags)
+        if not is_complete(again):
+            return data
+        for key, value in data.items():                     # values only the first read saw are kept
+            if again.get(key) in (None, "") and value not in (None, ""):
+                again[key] = value
+        xlog.info("second read used: rows and totals agree now")
+        return again
+
     def page_is_upright(self, image_b64: str) -> bool | None:
         """True / False = the model's yes/no on 'is the text upright?'; None = no usable answer."""
         try:
@@ -301,7 +340,7 @@ class OllamaVlm:
             v = v.strip().lower() in ("true", "yes")
         return bool(v) if v is not None else None
 
-    def read_grn_candidates(self, images: list[str], max_retry: int = 2) -> dict:
+    def read_grn_candidates(self, images: list[str], max_retry: int = 1) -> dict:
         """NEW: reads BOTH places a GRN can be (handwritten top margin, receiving stamp). Pages are scanned until both
         are found, so a top-margin GRN on page 1 and a stamp GRN on page 2 can be compared.
         Returns {"grn": chosen, "grn_top_margin": valid-or-"", "grn_stamp": valid-or-""}; top margin wins (as before)."""
@@ -332,11 +371,11 @@ class OllamaVlm:
                 k, raw, c = bad
                 where = "the top margin" if k == "grn_top_margin" else "the receiving stamp"
                 prompt = GRN_PROMPT + GRN_RETRY_HINT.format(location=where, bad=raw, n=len(c))
-            if all(found.values()):
+            if any(found.values()):
                 break
         return {"grn": found["grn_top_margin"] or found["grn_stamp"] or first_bad, **found}
 
-    def read_grn(self, images: list[str], max_retry: int = 2) -> str:
+    def read_grn(self, images: list[str], max_retry: int = 1) -> str:
         return self.read_grn_candidates(images, max_retry)["grn"]
 
     def read_handwritten_po(self, images: list[str]) -> str:
@@ -351,7 +390,7 @@ class OllamaVlm:
                 continue
             for k in ("handwritten_po", "po"):
                 po = clean_po(ans.get(k))
-                if is_material_po(po) or is_subcontract_po(po):
+                if is_ktfl_po(po):
                     return po
         return ""
 
@@ -393,7 +432,7 @@ class OllamaVlm:
         def good(n: str) -> bool:
             if expected_digits:                                   # the person said which field this is: just count the digits
                 return len(n) == expected_digits
-            return grn_is_valid(n) or is_material_po(n) or is_subcontract_po(n) or (is_valid_po(n) and is_service_po(n))
+            return grn_is_valid(n) or is_ktfl_po(n)
 
         nums: list[str] = []
         raws: list[str] = []

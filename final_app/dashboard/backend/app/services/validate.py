@@ -131,6 +131,29 @@ def check_hsn(h: dict, lines: list[dict]) -> list[dict]:
     return out
 
 
+_ABSENT = re.compile(r"not (explicitly )?(printed|present|visible on|shown|mentioned|found|applicable|available)|^no .*(printed|shown|found)|absent", re.I)
+
+
+def _flag_proven(field: str, reason: str, h: dict, lines: list[dict]) -> bool:
+    """A "please verify" raised by the model is dropped when the value is proven by something else."""
+    if _ABSENT.search(reason or ""):                     # a field that is simply not printed (mandatory checks handle it)
+        return True
+    if field == "po_number":
+        return bool(h.get("po_in_sap") and h.get("grn_in_sap"))
+    if field == "gstin":
+        return gstin_ok(h.get("gstin") or "")
+    total = float(h.get("total") or 0)
+    sub = float(h.get("subtotal") or 0)
+    amounts = sum(float(l.get("amount") or 0) for l in lines or [] if l.get("source", "VISION") == "VISION")
+    adds_up = total > 0 and sub > 0 and abs(sub + sum(float(h.get(k) or 0) for k in
+                                                       ("cgst", "sgst", "igst", "round_off", "other_charges")) - total) <= 2.0
+    if field in ("subtotal", "cgst", "sgst", "igst", "total"):
+        return adds_up and abs(amounts - sub) <= max(2.0, sub * 0.001)
+    if field == "lines":
+        return adds_up and "cut off" not in reason and "could not" not in reason and abs(amounts - sub) <= 2.0
+    return False
+
+
 def validate(h: dict, lines: list[dict]) -> dict:
     """Fills h['queue'], h['status'], h['issues'], h['validation_status'], h['validation_errors'],
     h['variance_amount']. Returns h."""
@@ -377,7 +400,8 @@ def validate(h: dict, lines: list[dict]) -> dict:
     # ---------------------------------------------------------------- values the extraction marked as unclear
     sources = h.get("field_sources") or {}
     for field, reason in (sources.get("_review") or {}).items():
-        if str(sources.get(field, "")) not in ("MANUAL", "VISION_TOTALS", "SAP_EKBE"):     # typed / confirmed since
+        if str(sources.get(field, "")) not in ("MANUAL", "VISION_TOTALS", "SAP_EKBE", "LINES_VERIFIED") \
+                and not _flag_proven(field, reason, h, lines):                    # typed / proven since
             iss.append(issue("EXTRACTION_REVIEW", RECON, "DATA", f"Please verify {field.replace('_', ' ')}: {reason}", field))
 
     # ---------------------------------------------------------------- an approved deviation waives RECON

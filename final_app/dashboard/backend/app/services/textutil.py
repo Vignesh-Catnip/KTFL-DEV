@@ -50,7 +50,7 @@ def po_hand_from_refs(text) -> list[str]:
     """KTFL POs written BY HAND on the invoice, read back from the saved 'handwritten references' note
     (10-digit '5100002223' or the short form '51/2223' / '51\\2223')."""
     t, out = clean(text), []
-    for m in re.finditer(r"(?<!\d)((?:(?:51|61|81|82|83)\d{8}|7100\d{6}))(?!\d)|(?<!\d)((?:51|61|81|82|83)\s*[/\\|-]\s*\d{3,6})(?!\d)", t):
+    for m in re.finditer(r"(?<!\d)((?:(?:51|61|81|82|83)\d{8}|(?!50)[1-9]\d00\d{6}))(?!\d)|(?<!\d)((?:51|61|81|82|83)\s*[/\\|-]\s*\d{3,6})(?!\d)", t):
         po = clean_po(re.sub(r"\s+", "", m.group(0)))
         if re.fullmatch(r"\d{10}", po) and po not in out:
             out.append(po)
@@ -76,9 +76,8 @@ def _plausible_po(po: str) -> bool:
     (50xxxxxxxx) or a document no. So: not a GRN (50), and not a phone-like number unless it is a known PO series."""
     if po[:2] == "50":
         return False
-    if po[:2] == "71":                                  # service PO series 7100xxxxxx only (71xxxxxxxx is a mobile number too)
-        return po[:4] == "7100"
-    return po[0] not in "6789" or po[:2] in KTFL_PO_PREFIXES
+    # mobile numbers start 6-9 (and 71): such a number is a PO only when it looks like a SAP range (XX00......) or a known series
+    return po[0] not in "6789" or po[2:4] == "00" or po[:2] in ("51", "61", "81", "82", "83")
 
 
 def is_ktfl_po(po: str) -> bool:

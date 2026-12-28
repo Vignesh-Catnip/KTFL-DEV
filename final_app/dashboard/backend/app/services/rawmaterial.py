@@ -226,7 +226,8 @@ def enrich_raw_material(gw, h: dict, lines: list[dict], allow_grn_switch: bool =
     if clean(h.get("grn_number")) in cancelled:
         notes.append(f"GRN {h['grn_number']} was cancelled in SAP (EKBE movement type 102) - invoice cannot be posted")
         gr_all = []
-    gr = gr_all
+    from .sapconfirm import own_rows
+    gr = own_rows(gr_all, h.get("invoice_number"))
     h["grn_in_sap"] = bool(gr)
     pos_all = sorted({clean(r["EBELN"]) for r in gr} | ({po} if is_valid_po(po) else set()))
     snap["pos"], h["po_list"] = pos_all, ", ".join(pos_all)

@@ -84,8 +84,7 @@ class MiroDb:
         doc_cols = self._doc_cols()
         # Optional single-invoice filter (used when dashboard re-queues one invoice)
         id_filter = "AND id = %(inv_id)s" if invoice_id is not None else ""
-        # Only PO series 51 / 61 (material) and 83 (subcontract) are processed (anything else is an exception, never touched by the robot)
-        id_filter += " AND (po_number LIKE '51%%' OR po_number LIKE '61%%' OR po_number LIKE '83%%')"
+        # any PO series: what may be processed is decided by the PO document type (EKKO.BSART) at extraction
 
         if mode == "CHECK":
             sql = f"""

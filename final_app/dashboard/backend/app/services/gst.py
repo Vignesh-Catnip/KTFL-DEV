@@ -170,6 +170,28 @@ def compute_gst(h: dict) -> None:
     h["gst_percent"], h["gst_percent_component"], h["gst_nature"] = pct, comp, nature
 
 
+def _sap_tax_fallback(db: Session, h: dict, notes: list) -> None:
+    """No tax code from the invoice: use SAP's (PO / GR tax code) - only when the invoice's taxable value agrees with the GR value."""
+    code, gr_value = str(h.get("sap_tax_code") or "").strip().upper(), float(h.get("grn_amount") or 0)
+    if h.get("gst_tax_code") or not code or gr_value <= 0:
+        return
+    sub = float(h.get("subtotal") or 0)
+    charges = sum(float(h.get(k) or 0) for k in ("freight_charge", "loading_packing_charge", "insurance_charge"))
+    tol = max(2.0, gr_value * 0.005)
+    if not any(v > 0 and abs(v - gr_value) <= tol for v in (sub, sub - charges, sub + charges)):
+        notes.append(f"SAP tax code {code} not used: taxable value {sub:,.2f} does not agree with the GR value {gr_value:,.2f}")
+        return
+    row = db.scalar(select(GstTaxCode).where(func.upper(GstTaxCode.tax_code) == code, GstTaxCode.tax_type == "V"))
+    h["gst_tax_code"], h["gst_tax_code_desc"] = code, row.description if row else ""
+    h.setdefault("field_sources", {})["gst_tax_code"] = "SAP_TAXCODE"
+    if row and not h.get("gst_percent"):
+        h["gst_percent"], h["gst_percent_component"] = row.rate, row.rate_component
+    if not h.get("tax_code"):
+        h["tax_code"] = code
+    h["tax_code_match"] = True
+    notes.append(f"Tax code {code} taken from SAP SQL (taxable value {sub:,.2f} agrees with GR value {gr_value:,.2f})")
+
+
 def apply_tax_code(db: Session, h: dict, notes: list) -> None:
     """GST % on the invoice -> tax code from the master -> h['gst_tax_code'], then compare with SAP's."""
     manual = (h.get("field_sources") or {}).get("gst_tax_code") == "MANUAL" and h.get("gst_tax_code")
@@ -194,6 +216,7 @@ def apply_tax_code(db: Session, h: dict, notes: list) -> None:
     h["tax_code_match"] = None
     if pct is None:
         notes.append("GST % could not be computed - tax code not mapped")
+        _sap_tax_fallback(db, h, notes)
         return
     shown = f"{comp}%+{comp}% (total {pct}%)" if nature == "CGST_SGST" else f"{pct}%"
     row = pick_tax_code(db, pct, comp, nature)
@@ -206,6 +229,7 @@ def apply_tax_code(db: Session, h: dict, notes: list) -> None:
         notes.append(f"GST {shown} {nature} -> tax code {row.tax_code} ({row.description})")
     else:
         notes.append(f"No input tax code in GST master for {shown} {nature}")
+        _sap_tax_fallback(db, h, notes)
 
     if h.get("sap_tax_code") and h["gst_tax_code"]:
         h["tax_code_match"] = h["sap_tax_code"].upper() == h["gst_tax_code"].upper()

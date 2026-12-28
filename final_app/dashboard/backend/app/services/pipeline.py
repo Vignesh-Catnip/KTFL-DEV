@@ -10,6 +10,7 @@ part after a person corrected data on the dashboard.
 from __future__ import annotations
 
 import logging
+import time
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -24,6 +25,8 @@ from .normalize import normalize
 from .persist import (apply_state, audit, find_duplicate, header_from_invoice, save_new_invoice,
                       sync_lines)
 from .sap import SapGateway, get_sap, sap_enrich
+from .sapconfirm import confirm_grn_po, confirmed_ref_grn, ref_grns
+from .vlm import is_complete
 from .textutil import (clean_grn, grn_is_valid, is_material_po, is_processable_po, is_service_po, is_subcontract_po,
                        is_valid_po, snap_gst_rate)
 from .textutil import GST_STANDARD_RATES
@@ -107,6 +110,37 @@ def _totals_suspicious(h: dict, lines: list[dict]) -> bool:
     amts = sum(float(l.get("amount") or 0) for l in lines or [])
     return amts > 0 and abs(amts - sub) > max(2.0, sub * 0.01) and abs(amts - sub) > float(h.get("freight_charge") or 0) + \
         float(h.get("loading_packing_charge") or 0) + float(h.get("insurance_charge") or 0) + 2.0
+
+
+def _reconcile_amounts(h: dict, lines: list[dict]) -> list[str]:
+    """Only corrections that the invoice's own numbers PROVE (rows + tax = printed total)."""
+    from ..config import get_settings
+    notes: list[str] = []
+    f = lambda k: float(h.get(k) or 0)
+    total, sub, other = f("total"), f("subtotal"), f("other_charges")
+    buyer = next((p[:2] for p in get_settings().gstin_prefixes if p), "")
+    seller = str(h.get("gstin") or "")[:2]
+    c, s, g, ro = f("cgst"), f("sgst"), f("igst"), f("round_off")
+    # seller of another state charges IGST: a CGST / SGST read there is the IGST amount put in the wrong box
+    if total > 0 and sub > 0 and buyer and seller.isdigit() and seller != buyer and g == 0 and (c > 0 or s > 0):
+        options = [(c, ro or s)] if 0 < s < 1 else []        # the round-off was read as SGST
+        options += [(c + s, ro), (c, ro), (s, ro)]
+        for tax, rnd in options:
+            if tax > 1 and abs(sub + tax + rnd + other - total) <= 2.0:
+                h["cgst"], h["sgst"], h["igst"], h["round_off"] = 0.0, 0.0, round(tax, 2), rnd
+                h["total_tax"] = round(tax, 2)
+                notes.append(f"Seller state {seller} is not {buyer}: tax {tax:,.2f} is IGST (was read as CGST / SGST)")
+                break
+    rows = round(sum(float(l.get("amount") or 0) for l in lines or []), 2)
+    tax = f("cgst") + f("sgst") + f("igst")
+    extra = f("round_off") + other
+    if rows > 0 and total > 0 and abs(rows + tax + extra - total) <= 2.0 and (sub <= 0 or abs(sub + tax + extra - total) > 2.0):
+        notes.append(f"Taxable value {sub:,.2f} -> {rows:,.2f}: line rows + tax = printed total {total:,.2f}")
+        h["subtotal"] = rows
+        h.setdefault("field_sources", {})["subtotal"] = "LINES_VERIFIED"
+    if notes and f("subtotal") > 0:
+        h["gst_rate_percent"] = snap_gst_rate((f("cgst") + f("sgst") + f("igst")) / f("subtotal") * 100)
+    return notes
 
 
 def _second_read_totals(vlm, path, h: dict, filename: str, lines: list[dict] | None = None) -> None:
@@ -254,17 +288,31 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
     layer = pdfio.text_layer(path)
     if not layer and ev.available:                             # sideways / image-only scan: the OCR text (upright) replaces it
         layer = ev.text
-    data = vlm.extract_invoice(images, layer)
     cfg_x = get_settings_x()
-    if hasattr(vlm, "extract_continuation") and cfg_x.max_invoice_pages > cfg_x.main_pages:
-        extra = pdfio.page_images(path, cfg_x.main_pages, cfg_x.max_invoice_pages)
-        if extra:
-            step("Reading further pages")
-            data = vlm.extract_continuation(extra, data, cfg_x.main_pages + 1)
+    started = time.monotonic()
+    first = images[:1] if cfg_x.first_page_first and hasattr(vlm, "extract_continuation") else images
+    data = vlm.extract_invoice(first, layer)                   # header + line items; page 1 usually holds everything
+    used = first
+    if hasattr(vlm, "extract_continuation") and not is_complete(data):
+        if len(first) < len(images) and not data.get("total") and (not data.get("lines") or not data.get("invoice_number")):
+            data, used = vlm.extract_invoice(images, layer), images          # page 1 was not the invoice
+        if not is_complete(data) and cfg_x.max_invoice_pages > len(used):
+            extra = pdfio.page_images(path, len(used), cfg_x.max_invoice_pages)
+            if extra:
+                step("Reading further pages")
+                data = vlm.extract_continuation(extra, data, len(used) + 1)
+        if cfg_x.reread_unbalanced and not is_complete(data) and data.get("lines") and data.get("total") \
+                and pdfio.page_count(path) == 1 and hasattr(vlm, "reread_unbalanced"):
+            step("Checking line items again")
+            data = vlm.reread_unbalanced(used, layer, data)
+    log.info("%s: invoice read in %.0fs", filename, time.monotonic() - started)
     h, lines = normalize(data, filename)
 
     step("Reading GRN stamp")
-    grn = clean_grn(vlm.read_grn(pdfio.grn_stamp_images(path)))
+    stem_grn = re.sub(r"[^\d]", "", Path(filename).stem)
+    grn = stem_grn if grn_is_valid(stem_grn) else confirmed_ref_grn(gateway, h, lines)     # file name / SAP-confirmed: no more model calls
+    if not grn:
+        grn = clean_grn(vlm.read_grn(pdfio.grn_stamp_images(path)))
     if not grn_is_valid(grn):                                  # not on the stamp: handwritten in the UPPER part of page 1 (service invoices)
         try:
             top = clean_grn(vlm.read_grn(pdfio.grn_top_images(path)))
@@ -274,7 +322,7 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
         if grn_is_valid(top):
             grn = top
     if not grn_is_valid(grn):                                  # the main pass often wrote the GRN into 'handwritten_references' (e.g. "5000343156 PO 7100017346")
-        refs = {m for m in re.findall(r"(?<!\d)5000\d{6}(?!\d)", h.get("handwritten_references") or "")}
+        refs = set(ref_grns(h))
         if len(refs) == 1:
             grn = refs.pop()
             h.setdefault("evidence_notes", []).append(f"GRN {grn} taken from the handwritten references of the invoice - please verify")
@@ -317,6 +365,13 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
     _regstin_by_model(vlm, path, h, _gs().gstin_prefixes, filename)
     _veto_service_po_by_model(vlm, images, h, ev, filename)
 
+    for note in _reconcile_amounts(h, lines):
+        h.setdefault("evidence_notes", []).append(note)
+    step("Confirming GRN / PO in SAP")
+    for note in confirm_grn_po(gateway, h, lines):
+        log.info("%s: %s", filename, note)
+        h.setdefault("evidence_notes", []).append(note)
+
     # No material PO yet -> many vendors (SLR ...) print none and the PO is handwritten: look for it once, focused.
     if not is_processable_po(h.get("po_number") or "") and hasattr(vlm, "read_handwritten_po"):
         step("Looking for a handwritten PO")
@@ -351,6 +406,8 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
         return PipelineResult("EXCEPTION", None, None, [exc[1]], reason=exc[0], message=exc[1])
 
     _second_read_totals(vlm, path, h, filename, lines)
+    for note in _reconcile_amounts(h, lines):
+        h.setdefault("evidence_notes", []).append(note)
 
     step("Checking SAP")
     notes = check_against_sap(db, h, lines, gateway)
@@ -369,6 +426,7 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
         audit(db, "EXCEPTION_" + exc[0].upper(), None, {"file": filename, "reason": exc[1]}, actor or "EXTRACTOR")
         return PipelineResult("EXCEPTION", None, None, notes + [exc[1]], reason=exc[0], message=exc[1])
 
+    log.info("%s: extraction and SAP check took %.0fs", filename, time.monotonic() - started)
     step("Saving")
     dup = find_duplicate(db, h)
     if dup is not None:
