@@ -9,15 +9,23 @@ import logging
 import re
 
 from ..config import get_settings
-from .rawmaterial import _ekbe_by_grn, _ekpo
+from .rawmaterial import _ekbe_by_grn, _ekbe_by_inv, _ekpo
 from .textutil import clean, grn_is_valid, is_valid_po, norm_key, to_float
 
 log = logging.getLogger("clearmatch.sapconfirm")
 
 
 def ref_grns(h: dict) -> list[str]:
-    """10-digit GRN numbers (5000xxxxxx) in the handwritten notes of the invoice."""
-    return list(dict.fromkeys(re.findall(r"(?<!\d)5000\d{6}(?!\d)", str(h.get("handwritten_references") or ""))))
+    """10-digit GRN numbers (5000xxxxxx) in the handwritten notes of the invoice.
+    Also tries to fix 9-digit near-misses where one '0' was dropped from '5000' (e.g. '500364007' -> '5000364007')."""
+    text = str(h.get("handwritten_references") or "")
+    exact = re.findall(r"(?<!\d)5000\d{6}(?!\d)", text)
+    # 9-digit near-miss: '500' followed by 6 digits (the second '0' of '5000' was missed by the VLM)
+    for m in re.findall(r"(?<!\d)500([1-9]\d{5})(?!\d)", text):
+        candidate = "5000" + m          # insert the missing 0
+        if candidate not in exact:
+            exact.append(candidate)
+    return list(dict.fromkeys(exact))
 
 
 def _near(a: float, b: float) -> bool:
@@ -87,6 +95,25 @@ def confirm_grn_po(gw, h: dict, lines: list[dict]) -> list[str]:
             notes.append(f"GRN {grn or '(blank)'} is not in SAP - GRN {other} (also written on the invoice, confirmed by EKBE) is used")
             h["grn_number"], src["grn_number"], grn = other, "SAP_EKBE", other
             rows = grn_rows(gw, grn)
+    # ---- XBLNR fallback: when GRN gives nothing, search EKBE by vendor invoice number --------------------------
+    if not rows:
+        inv = clean(h.get("invoice_number"))
+        if inv:
+            try:
+                inv_rows = _ekbe_by_inv(gw, inv)
+                if inv_rows:
+                    inv_grns = sorted({clean(r["BELNR"]) for r in inv_rows if clean(r.get("BELNR"))})
+                    for ig in inv_grns:
+                        if ig == grn:
+                            continue
+                        ig_rows = grn_rows(gw, ig)
+                        if ig_rows and score(ig_rows, h, lines) >= 4:
+                            notes.append(f"GRN {grn or '(blank)'} not in SAP — GRN {ig} found by invoice no {inv} in EKBE (XBLNR match)")
+                            h["grn_number"], src["grn_number"], grn = ig, "SAP_EKBE", ig
+                            rows = ig_rows
+                            break
+            except Exception as exc:
+                log.warning("EKBE XBLNR lookup for invoice %s failed: %s", inv, exc)
     if not rows:
         return notes
     by_po: dict[str, list[dict]] = {}
