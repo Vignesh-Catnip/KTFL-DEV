@@ -61,7 +61,7 @@ def _ekbe_by_po(gw, po: str) -> list[dict]:
 
 _FREIGHT_PACKING_KSCHL = ("ZFEQ", "ZPKQ")       # ZFEQ = freight, ZPKQ = packing & insurance
 
-_EKBZ_COLS = ("e.EBELN, e.EBELP, e.BELNR, e.BEWTP, e.BUDAT, e.MENGE, e.DMBTR, e.WRBTR, e.SHKZG, e.XBLNR, e.KSCHL")
+_EKBZ_COLS = ("e.EBELN, e.EBELP, e.BELNR, e.BUZEI, e.BEWTP, e.BUDAT, e.MENGE, e.DMBTR, e.WRBTR, e.SHKZG, e.XBLNR, e.KSCHL")
 
 
 def _ekbz_freight_packing(gw, po: str) -> list[dict]:
@@ -88,7 +88,7 @@ def has_freight_packing(gw, po: str) -> bool:
 def freight_packing_amounts(gw, po: str, grn: str, inv: str) -> dict:
     """SAP freight (ZFEQ) and packing / insurance (ZPKQ) of THIS delivery: EKBZ rows of the PO, narrowed by GRN (BELNR) and
     vendor invoice no (XBLNR). Amount = DMBTR (netted over SHKZG H / S), quantity = MENGE. One entry per PO item."""
-    out = {"freight": 0.0, "packing": 0.0, "items": {}}
+    out = {"freight": 0.0, "packing": 0.0, "items": {}, "rows": {}}
     ten = bool(re.fullmatch(r"\d{10}", grn or ""))
     if gw is None or not po or not (ten or inv):
         return out
@@ -104,7 +104,10 @@ def freight_packing_amounts(gw, po: str, grn: str, inv: str) -> dict:
         it[key] = round(it[key] + sign * to_float(r.get("DMBTR")), 2)
         it[key + "_qty"] = round(it[key + "_qty"] + sign * to_float(r.get("MENGE")), 3)
         out[key] = round(out[key] + sign * to_float(r.get("DMBTR")), 2)
-    for d in (out, *out["items"].values()):                # net value, whichever side the reversal is booked on
+        row = out["rows"].setdefault(f"{clean(r.get('EBELP'))}/{clean(r.get('BUZEI'))}",   # one delivery line = one BUZEI
+                                     {"qty": to_float(r.get("MENGE")), "freight": 0.0, "packing": 0.0})
+        row[key] = round(row[key] + sign * to_float(r.get("DMBTR")), 2)
+    for d in (out, *out["items"].values(), *out["rows"].values()):                # net value, whichever side the reversal is booked on
         for k in ("freight", "packing", "freight_qty", "packing_qty"):
             if k in d:
                 d[k] = abs(d[k])
@@ -112,33 +115,55 @@ def freight_packing_amounts(gw, po: str, grn: str, inv: str) -> dict:
 
 
 def check_sap_charges(gw, h: dict, snap: dict) -> list[str]:
-    """Raw material only: invoice freight / packing+insurance against EKBZ. A difference goes to h['sap_mismatches'] (RECONCILE)."""
+    """Raw material only: freight and packing + insurance of the invoice against EKBZ - totals and row by row.
+    Nothing is multiplied: invoice values are compared with the SAP amounts. A difference -> h['sap_mismatches'] (RECONCILE)."""
     plant = clean(h.get("plant_code"))
     if plant and plant not in raw_plants() and not h.get("_zsub_raw_material"):
         return []                                        # not a raw material invoice: EKBZ is not read
+    inv_f = round(to_float(h.get("freight_charge")), 2)
+    inv_p = round(to_float(h.get("loading_packing_charge")) + to_float(h.get("insurance_charge")), 2)
+    tol = max(get_settings().round_tolerance, 1.0)
+
+    def mismatch(key: str, msg: str, inv_amt: float, sap_amt: float):
+        h["sap_mismatches"].append({"code": f"SAP_{key.upper()}_MISMATCH", "message": msg,
+                                    "field": "freight_charge" if key == "freight" else "loading_packing_charge",
+                                    "invoice_value": f"{inv_amt:,.2f}", "sap_value": f"{sap_amt:,.2f}"})
+        notes.append("MISMATCH " + msg)
+
+    notes: list[str] = []
     try:
         sap = freight_packing_amounts(gw, clean(h.get("po_number")), clean(h.get("grn_number")), clean(h.get("invoice_number")))
     except Exception as exc:
         log.warning("EKBZ freight/packing read failed: %s", exc)
-        return [f"Freight / packing could not be read from EKBZ: {type(exc).__name__}"]
-    if not sap["items"]:
+        if inv_f or inv_p:
+            mismatch("freight", f"Freight / packing could not be checked: EKBZ read failed ({type(exc).__name__})", inv_f, 0.0)
+        return notes
+    if not sap["items"] and not (inv_f or inv_p):
         return []
     snap["charges"] = sap
-    notes = []
-    checks = (("Freight", "freight", "freight_charge", to_float(h.get("freight_charge"))),
-              ("Packing / insurance", "packing", "loading_packing_charge",
-               to_float(h.get("loading_packing_charge")) + to_float(h.get("insurance_charge"))))
-    for label, key, field, inv_amt in checks:
-        sap_amt = sap[key]
-        if abs(inv_amt - sap_amt) <= max(get_settings().round_tolerance, 1.0):
-            notes.append(f"{label} {inv_amt:,.2f} matches SAP (EKBZ) {sap_amt:,.2f}")
+    for label, key, inv_amt in (("Freight", "freight", inv_f), ("Packing + insurance", "packing", inv_p)):
+        if abs(inv_amt - sap[key]) <= tol:
+            notes.append(f"{label} {inv_amt:,.2f} matches SAP (EKBZ) {sap[key]:,.2f}")
+        else:
+            mismatch(key, f"{label}: invoice {inv_amt:,.2f} vs SAP (EKBZ) {sap[key]:,.2f}", inv_amt, sap[key])
+    # row by row, matched on the quantity - only while the rows still add up to the header (not after a manual edit)
+    rows = (h.get("field_sources") or {}).get("_line_charges") or []
+    consistent = rows and abs(sum(r["freight"] for r in rows) - inv_f) <= tol and \
+        abs(sum(r["packing"] + r["insurance"] for r in rows) - inv_p) <= tol
+    free = list(sap["rows"].values())
+    for n, r in enumerate(rows if consistent else [], 1):
+        hit = next((x for x in free if abs(x["qty"] - r["qty"]) <= get_settings().qty_tolerance), None)
+        if hit is None:
+            notes.append(f"Row {n}: no EKBZ charge row with quantity {r['qty']:g}")
             continue
-        msg = f"{label}: invoice {inv_amt:,.2f} vs SAP (EKBZ) {sap_amt:,.2f}"
-        h["sap_mismatches"].append({"code": f"SAP_{key.upper()}_MISMATCH", "field": field, "message": msg,
-                                    "invoice_value": f"{inv_amt:,.2f}", "sap_value": f"{sap_amt:,.2f}"})
-        notes.append("MISMATCH " + msg)
-    for item, v in sorted(sap["items"].items()):
-        notes.append(f"PO item {item}: freight {v['freight']:,.2f}, packing / insurance {v['packing']:,.2f} (EKBZ)")
+        free.remove(hit)
+        for label, key, inv_amt in (("freight", "freight", r["freight"]),
+                                    ("packing + insurance", "packing", round(r["packing"] + r["insurance"], 2))):
+            if abs(inv_amt - hit[key]) <= tol:
+                notes.append(f"Row {n} (qty {r['qty']:g}): {label} {inv_amt:,.2f} = SAP")
+            else:
+                mismatch(key, f"Row {n} (qty {r['qty']:g}): {label} invoice {inv_amt:,.2f} vs SAP (EKBZ) {hit[key]:,.2f}",
+                         inv_amt, hit[key])
     return notes
 
 
