@@ -53,7 +53,9 @@ def is_raw_material_h(h: dict) -> bool:
 
 def resolve_type(gw, h: dict) -> None:
     """Reads EKKO.BSART of the PO and sets h['po_doc_type'] and h['invoice_type'] (from the mapping's 'type'). Runs BEFORE the SAP
-    enrichment so that the right flow (material / subcontract / service) is used. Unreadable -> '' (PO series fallback)."""
+    enrichment so that the right flow (material / subcontract / service) is used. Unreadable -> '' (PO series fallback).
+    OVERRIDE: when BSART maps to SUBCONTRACT but EKBZ has freight/packing condition rows (ZFEQ/ZPKQ), the invoice
+    is raw material → type is set to MATERIAL and h['_zsub_raw_material'] = True."""
     h["invoice_type"], h["po_doc_type"] = "", ""
     po = clean(h.get("po_number"))
     if gw is None or not is_valid_po(po):
@@ -68,6 +70,16 @@ def resolve_type(gw, h: dict) -> None:
     t = clean((mp or {}).get(bs, {}).get("type")).upper() if bs else ""
     if t in ("SUBCONTRACT", "SERVICE", "MATERIAL"):
         h["invoice_type"] = t
+    # --- Override: ZSUB with freight/packing in EKBZ = raw material, not subcontract ---
+    if h["invoice_type"] == "SUBCONTRACT":
+        try:
+            from .rawmaterial import has_freight_packing
+            if has_freight_packing(gw, po):
+                log.info("PO %s BSART=%s is SUBCONTRACT but has freight/packing in EKBZ — overriding to MATERIAL (raw material)", po, bs)
+                h["invoice_type"] = "MATERIAL"
+                h["_zsub_raw_material"] = True      # signal for downstream: skip default HSN 998898
+        except Exception as exc:
+            log.warning("freight/packing override check failed for PO %s: %s", po, exc)
 
 
 def is_service_h(h: dict) -> bool:
