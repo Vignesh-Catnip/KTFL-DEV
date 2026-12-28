@@ -56,6 +56,92 @@ def _ekbe_by_po(gw, po: str) -> list[dict]:
     return gw.rows(f"SELECT {_EKBE_COLS} FROM dbo.EKBE e WHERE e.EBELN = :po" + gw.mandt("e"), po=po)
 
 
+# ---- freight / packing amounts: table EKBZ (delivery cost history), KSCHL ZFEQ / ZPKQ --------------------------------
+# EKBE stays the source for the material line amounts; freight and packing / insurance exist ONLY in EKBZ.
+
+_FREIGHT_PACKING_KSCHL = ("ZFEQ", "ZPKQ")       # ZFEQ = freight, ZPKQ = packing & insurance
+
+_EKBZ_COLS = ("e.EBELN, e.EBELP, e.BELNR, e.BEWTP, e.BUDAT, e.MENGE, e.DMBTR, e.WRBTR, e.SHKZG, e.XBLNR, e.KSCHL")
+
+
+def _ekbz_freight_packing(gw, po: str) -> list[dict]:
+    """EKBZ rows (BEWTP='F') with the freight / packing condition types of a PO."""
+    return gw.rows(
+        f"SELECT {_EKBZ_COLS} FROM dbo.EKBZ e "
+        f"WHERE e.EBELN = :po AND e.BEWTP = 'F' AND e.KSCHL IN ('ZFEQ','ZPKQ')" + gw.mandt("e"),
+        po=po,
+    )
+
+
+def has_freight_packing(gw, po: str) -> bool:
+    """True when this PO has freight (ZFEQ) or packing (ZPKQ) condition rows in EKBE — a strong signal
+    that the invoice is raw material even when the PO doc type is ZSUB."""
+    if gw is None or not po:
+        return False
+    try:
+        return bool(_ekbz_freight_packing(gw, po))
+    except Exception as exc:
+        log.warning("EKBZ freight/packing check for PO %s failed: %s", po, exc)
+        return False
+
+
+def freight_packing_amounts(gw, po: str, grn: str, inv: str) -> dict:
+    """SAP freight (ZFEQ) and packing / insurance (ZPKQ) of THIS delivery: EKBZ rows of the PO, narrowed by GRN (BELNR) and
+    vendor invoice no (XBLNR). Amount = DMBTR (netted over SHKZG H / S), quantity = MENGE. One entry per PO item."""
+    out = {"freight": 0.0, "packing": 0.0, "items": {}}
+    ten = bool(re.fullmatch(r"\d{10}", grn or ""))
+    if gw is None or not po or not (ten or inv):
+        return out
+    rows = _ekbz_freight_packing(gw, po)
+    if ten:
+        rows = [r for r in rows if clean(r.get("BELNR")) == grn]
+    mine = [r for r in rows if inv and norm_key(clean(r.get("XBLNR"))) == norm_key(inv)]
+    rows = mine if (mine or not ten) else rows          # without a GRN the invoice number must match
+    for r in rows:
+        key = "freight" if clean(r.get("KSCHL")).upper() == "ZFEQ" else "packing"
+        sign = -1 if clean(r.get("SHKZG")).upper() == "S" else 1     # normal delivery-cost rows are H; S offsets them
+        it = out["items"].setdefault(clean(r.get("EBELP")), {"freight": 0.0, "freight_qty": 0.0, "packing": 0.0, "packing_qty": 0.0})
+        it[key] = round(it[key] + sign * to_float(r.get("DMBTR")), 2)
+        it[key + "_qty"] = round(it[key + "_qty"] + sign * to_float(r.get("MENGE")), 3)
+        out[key] = round(out[key] + sign * to_float(r.get("DMBTR")), 2)
+    for d in (out, *out["items"].values()):                # net value, whichever side the reversal is booked on
+        for k in ("freight", "packing", "freight_qty", "packing_qty"):
+            if k in d:
+                d[k] = abs(d[k])
+    return out
+
+
+def check_sap_charges(gw, h: dict, snap: dict) -> list[str]:
+    """Raw material only: invoice freight / packing+insurance against EKBZ. A difference goes to h['sap_mismatches'] (RECONCILE)."""
+    plant = clean(h.get("plant_code"))
+    if plant and plant not in raw_plants() and not h.get("_zsub_raw_material"):
+        return []                                        # not a raw material invoice: EKBZ is not read
+    try:
+        sap = freight_packing_amounts(gw, clean(h.get("po_number")), clean(h.get("grn_number")), clean(h.get("invoice_number")))
+    except Exception as exc:
+        log.warning("EKBZ freight/packing read failed: %s", exc)
+        return [f"Freight / packing could not be read from EKBZ: {type(exc).__name__}"]
+    if not sap["items"]:
+        return []
+    snap["charges"] = sap
+    notes = []
+    checks = (("Freight", "freight", "freight_charge", to_float(h.get("freight_charge"))),
+              ("Packing / insurance", "packing", "loading_packing_charge",
+               to_float(h.get("loading_packing_charge")) + to_float(h.get("insurance_charge"))))
+    for label, key, field, inv_amt in checks:
+        sap_amt = sap[key]
+        if abs(inv_amt - sap_amt) <= max(get_settings().round_tolerance, 1.0):
+            notes.append(f"{label} {inv_amt:,.2f} matches SAP (EKBZ) {sap_amt:,.2f}")
+            continue
+        msg = f"{label}: invoice {inv_amt:,.2f} vs SAP (EKBZ) {sap_amt:,.2f}"
+        h["sap_mismatches"].append({"code": f"SAP_{key.upper()}_MISMATCH", "field": field, "message": msg,
+                                    "invoice_value": f"{inv_amt:,.2f}", "sap_value": f"{sap_amt:,.2f}"})
+        notes.append("MISMATCH " + msg)
+    for item, v in sorted(sap["items"].items()):
+        notes.append(f"PO item {item}: freight {v['freight']:,.2f}, packing / insurance {v['packing']:,.2f} (EKBZ)")
+    return notes
+
+
 def _ekpo(gw, pos: list[str]) -> list[dict]:
     hc = gw.hsn_columns().get("EKPO", [])
     cols = "".join(f", p.{c} AS HSNP_{c}" for c in hc)
@@ -351,6 +437,8 @@ def enrich_raw_material(gw, h: dict, lines: list[dict], allow_grn_switch: bool =
             vs = sorted({norm_hsn(r.get(f"HSNP_{c}")) for r in own for c in hc if norm_hsn(r.get(f"HSNP_{c}"))})
             h["sap_hsn"] = ", ".join(vs)
             snap["po_items"] = json_safe(own)
+    if is_valid_po(po):
+        notes += check_sap_charges(gw, h, snap)
     h["sap_snapshot"] = json_safe(snap)
     notes.insert(0, "SAP checked with EKBE + EKPO only (plant %s)" % (h.get("plant_code") or "?"))
     return notes
