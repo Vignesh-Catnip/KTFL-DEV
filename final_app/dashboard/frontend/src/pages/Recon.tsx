@@ -593,9 +593,8 @@ export default function Recon() {
     if (q) toast('Changes saved', q === 'MATCHED' ? 'Everything now agrees with SAP' : `Invoice is in the ${q.toLowerCase()} queue`)
   }
   const onPush = async () => {
-    const q = await save()
-    if (!q) return
-    if (q !== 'MATCHED') return toast('Cannot push yet', 'Resolve the open issues first - only matched invoices go to SAP', true)
+    // Push never saves: Save changes first, check that it is MATCHED, then Push
+    if (d.queue !== 'MATCHED') return toast('Cannot push yet', 'Save first - only matched invoices go to SAP', true)
     try {
       const r = await api.push(iid)
       toast('Sent to MIRO robot', r.message)
@@ -799,7 +798,7 @@ export default function Recon() {
             {d.resolved_by && <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Last resolved by {d.resolved_by} · {dt(d.resolved_at)}</div>}
             <div className="acts">
               <button className="btn" onClick={onSave} disabled={!writable || busy || (!Object.keys(edits).length && !reso)}>Save changes</button>
-              <button className="btn primary lg" onClick={onPush} disabled={!writable || busy || (!confirmed && !approve && !Object.keys(edits).length)} data-testid="push">
+              <button className="btn primary lg" onClick={onPush} disabled={!writable || busy || !confirmed || !!Object.keys(edits).length} data-testid="push">
                 Push to SAP MIRO<Icon d={ICONS.arrow} size={15} />
               </button>
             </div>
