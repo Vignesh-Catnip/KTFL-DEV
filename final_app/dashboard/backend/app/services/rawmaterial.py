@@ -146,24 +146,31 @@ def check_sap_charges(gw, h: dict, snap: dict) -> list[str]:
             notes.append(f"{label} {inv_amt:,.2f} matches SAP (EKBZ) {sap[key]:,.2f}")
         else:
             mismatch(key, f"{label}: invoice {inv_amt:,.2f} vs SAP (EKBZ) {sap[key]:,.2f}", inv_amt, sap[key])
-    # row by row, matched on the quantity - only while the rows still add up to the header (not after a manual edit)
+    # line by line against EKBZ DMBTR (ZFEQ = freight, ZPKQ = packing + insurance) - only while the invoice lines
+    # still add up to the header (not after a manual edit). A line is paired with the SAP item having the same amounts.
     rows = (h.get("field_sources") or {}).get("_line_charges") or []
     consistent = rows and abs(sum(r["freight"] for r in rows) - inv_f) <= tol and \
         abs(sum(r["packing"] + r["insurance"] for r in rows) - inv_p) <= tol
     free = list(sap["rows"].values())
     for n, r in enumerate(rows if consistent else [], 1):
-        hit = next((x for x in free if abs(x["qty"] - r["qty"]) <= get_settings().qty_tolerance), None)
+        f, p = r["freight"], round(r["packing"] + r["insurance"], 2)
+        same_f = lambda x: abs(x["freight"] - f) <= tol
+        same_p = lambda x: abs(x["packing"] - p) <= tol
+        same_q = lambda x: abs(x["qty"] - r["qty"]) <= get_settings().qty_tolerance
+        hit = None
+        for test in (lambda x: same_f(x) and same_p(x), same_q, same_f, same_p):
+            hit = next((x for x in free if test(x)), None)
+            if hit is not None:
+                break
         if hit is None:
-            notes.append(f"Row {n}: no EKBZ charge row with quantity {r['qty']:g}")
+            mismatch("freight", f"Line {n}: no EKBZ charge item for freight {f:,.2f}", f, 0.0)
             continue
         free.remove(hit)
-        for label, key, inv_amt in (("freight", "freight", r["freight"]),
-                                    ("packing + insurance", "packing", round(r["packing"] + r["insurance"], 2))):
+        for label, key, inv_amt in (("freight", "freight", f), ("packing + insurance", "packing", p)):
             if abs(inv_amt - hit[key]) <= tol:
-                notes.append(f"Row {n} (qty {r['qty']:g}): {label} {inv_amt:,.2f} = SAP")
+                notes.append(f"Line {n}: {label} {inv_amt:,.2f} = SAP")
             else:
-                mismatch(key, f"Row {n} (qty {r['qty']:g}): {label} invoice {inv_amt:,.2f} vs SAP (EKBZ) {hit[key]:,.2f}",
-                         inv_amt, hit[key])
+                mismatch(key, f"Line {n}: {label} invoice {inv_amt:,.2f} vs SAP (EKBZ) {hit[key]:,.2f}", inv_amt, hit[key])
     return notes
 
 
