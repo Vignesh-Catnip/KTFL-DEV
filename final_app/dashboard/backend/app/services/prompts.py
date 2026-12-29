@@ -328,8 +328,11 @@ Amount. Read ONLY those columns. Each goods row prints TWO figures in the Packin
 insurance below it. The "Total :" row prints the same two figures for the whole invoice.
 Return JSON only:
 {"rows": [{"quantity_kg": null, "material": null, "freight": null, "packing": null, "insurance": null}],
- "total_freight": null, "total_packing": null, "total_insurance": null, "total_amount": null, "igst": null}
-- total_amount = total of the right-most Amount column. igst = the IGST amount in rupees (not the rate).
+ "total_material": null, "total_freight": null, "total_packing": null, "total_insurance": null, "total_amount": null,
+ "igst": null, "round_off": null, "grand_total": null}
+- total_material / total_amount = the "Total :" row under Material Amount and under the right-most Amount column.
+  igst = the IGST amount in rupees (not the rate). grand_total = "Total Invoice Value".
+- Read every digit: a KG figure such as 3,677.00 has four digits before the point.
 - Copy digits exactly, remove thousand separators, keep decimals. Do not calculate or guess: unreadable -> null."""
 
 
