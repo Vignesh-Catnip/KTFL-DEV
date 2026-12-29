@@ -50,16 +50,14 @@ class MiroDb:
         self.conn.commit()
 
     def _doc_cols(self) -> str:
-        """', doc_type, doc_type_desc, freight_charge ...' for the optional invoices columns the dashboard has added
-        (Details-tab Doc. Type; raw material freight / loading & packing / insurance)."""
+        """', doc_type, doc_type_desc' when the dashboard has added these columns to invoices (Details-tab Doc. Type)."""
         if getattr(self, "_doc_cols_cache", None) is None:
             with self._cur() as cur:
                 cur.execute("""SELECT column_name FROM information_schema.columns
-                                WHERE table_name = 'invoices' AND column_name IN
-                                ('doc_type', 'doc_type_desc', 'freight_charge', 'loading_packing_charge', 'insurance_charge', 'service_entry_sheet', 'po_doc_type', 'invoice_type')""")
+                                WHERE table_name = 'invoices' AND column_name IN ('doc_type', 'doc_type_desc')""")
                 have = {r["column_name"] for r in cur.fetchall()}
             self.conn.commit()
-            self._doc_cols_cache = "".join(f", {c}" for c in ("doc_type", "doc_type_desc", "freight_charge", "loading_packing_charge", "insurance_charge", "service_entry_sheet", "po_doc_type", "invoice_type") if c in have)
+            self._doc_cols_cache = "".join(f", {c}" for c in ("doc_type", "doc_type_desc") if c in have)
         return self._doc_cols_cache
 
 
@@ -84,8 +82,10 @@ class MiroDb:
         doc_cols = self._doc_cols()
         # Optional single-invoice filter (used when dashboard re-queues one invoice)
         id_filter = "AND id = %(inv_id)s" if invoice_id is not None else ""
-        # any PO series: what may be processed is decided by the PO document type (EKKO.BSART) at extraction
+        # Only PO series 51 / 61 (material) and 83 (subcontract) are processed (anything else is an exception, never touched by the robot)
+        id_filter += " AND (po_number LIKE '51%%' OR po_number LIKE '61%%' OR po_number LIKE '83%%')"
 
+        pushed_filter = "" if invoice_id is not None else "AND pushed_at IS NOT NULL"    # only after Push to SAP MIRO
         if mode == "CHECK":
             sql = f"""
             SELECT id, invoice_number, invoice_date, po_number, grn_number, vendor, vendor_code,
@@ -96,6 +96,7 @@ class MiroDb:
              WHERE status = %(st)s
                AND COALESCE(miro_status, '') NOT IN ('POSTED', 'PARKED', 'UNKNOWN', 'IN_PROGRESS')
                {id_filter}
+               {pushed_filter}
              ORDER BY id
              LIMIT %(lim)s"""
             with self._cur() as cur:
@@ -116,6 +117,7 @@ class MiroDb:
                     OR (miro_status = ANY(%(redo)s) AND COALESCE(miro_attempts, 0) < %(max)s)
                     OR (miro_status = 'CHECKED' AND %(mode)s <> 'CHECK'))
                {id_filter}
+               {pushed_filter}
              ORDER BY id
              LIMIT %(lim)s"""
         with self._cur() as cur:
