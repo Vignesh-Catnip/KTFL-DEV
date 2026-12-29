@@ -146,6 +146,19 @@ def apply_charge_read(h: dict, data: dict) -> tuple[bool, list[str]]:
     src["_charge_read"] = {"total": tot, "rows": sums, "material": material, "amount": amount}     # seen in the CSV export
     rows_ok = bool(rows) and all(abs(sums[k] - tot[k]) <= 1.0 for k in tot)
     total_ok = bool(amount and material) and abs(material + sum(tot.values()) - amount) <= 1.0
+    # Line proof from the invoice's own columns: line Amount - Material - Freight = that line's packing + insurance.
+    # Used only when a packing digit was misread AND the three lines then add up to the printed totals.
+    extra = tot["packing"] + tot["insurance"]
+    if amount and material and not total_ok:
+        extra = round(amount - material - tot["freight"], 2)
+    proof = [round(_num(r.get("amount")) - _num(r.get("material")) - _num(r.get("freight")), 2)
+             if _num(r.get("amount")) and _num(r.get("material")) else 0.0 for r in rows]
+    from_lines = bool(not rows_ok and rows and all(v > 0 for v in proof) and extra > 0
+                      and abs(sum(proof) - extra) <= 1.0 and abs(sums["freight"] - tot["freight"]) <= 1.0)
+    if from_lines:
+        rows = [dict(r, packing=v, insurance=0) for r, v in zip(rows, proof)]
+        tot["packing"], tot["insurance"] = round(sum(proof), 2), 0.0
+        rows_ok = True
     if not tot["packing"] or not (rows_ok or total_ok):
         return False, [f"Charge columns re-read not proven (total row {tot}, item rows {sums}) - please verify"]
     h["freight_charge"] = tot["freight"]
@@ -156,7 +169,7 @@ def apply_charge_read(h: dict, data: dict) -> tuple[bool, list[str]]:
     else:
         src.pop("_line_charges", None)                   # misread rows must not be compared line by line
     notes = [f"Charges: freight {tot['freight']:,.2f}, packing {tot['packing']:,.2f} + insurance {tot['insurance']:,.2f} "
-             f"(from the invoice's total row)"]
+             f"({'worked out from each line: Amount - Material - Freight' if from_lines else 'from the invoice total row'})"]
     if total_ok:
         h["subtotal"], src["subtotal"] = amount, "VISION_CHARGES"
         igst, grand = _num(data.get("igst")), _num(data.get("grand_total"))
