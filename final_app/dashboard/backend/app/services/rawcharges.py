@@ -133,7 +133,7 @@ def take_line_charges(h: dict, lines: list[dict]) -> list[str]:
             f"{sums['insurance']:,.2f}"]
 
 
-def apply_charge_read(h: dict, data: dict) -> tuple[bool, list[str]]:
+def apply_charge_read(h: dict, data: dict, lines: list[dict] | None = None) -> tuple[bool, list[str]]:
     """Focused read of the charge columns. Accepted ONLY when the invoice's own printed numbers prove it: the "Total :" row
     adds up (material + freight + packing + insurance = Amount), or the item rows add up to the "Total :" row.
     Returns (accepted, notes). Nothing is taken from SAP or from rates."""
@@ -162,8 +162,20 @@ def apply_charge_read(h: dict, data: dict) -> tuple[bool, list[str]]:
         rows_ok = True
     # Total proof: packing digits unreadable, but Material (= the item lines already read), Freight and Amount are
     # printed and agree with the first read -> Amount - Material - Freight = packing + insurance of the invoice.
+    # Freight proof: the Freight cell prints 0.00 (fabrication) above the freight figure and only the 0.00 was read.
+    # Material, Packing, Insurance and Amount are printed -> Freight = Amount - Material - Packing - Insurance.
+    if rows_ok and not total_ok and not tot["freight"] and amount and material:
+        rest = round(amount - material - tot["packing"] - tot["insurance"], 2)
+        per = [round(_num(r.get("amount")) - _num(r.get("material")) - _num(r.get("packing")) - _num(r.get("insurance")), 2)
+               if _num(r.get("amount")) and _num(r.get("material")) else 0.0 for r in rows]
+        if len(rows) == 1:
+            per = [rest]
+        if rest > 0 and all(v > 0 for v in per) and abs(sum(per) - rest) <= 1.0:
+            rows = [dict(r, freight=v) for r, v in zip(rows, per)]
+            tot["freight"] = sums["freight"] = rest
+            total_ok = True
     if not (rows_ok or (tot["packing"] and total_ok)):
-        lines_sum = round(sum(_num(l.get("amount")) for l in h.get("lines") or []), 2)
+        lines_sum = round(sum(_num(l.get("amount")) for l in lines or []), 2)
         rest = round(amount - material - tot["freight"], 2) if amount and material else 0.0
         if rest > 0 and tot["freight"] and abs(material - lines_sum) <= 1.0 \
                 and abs(tot["freight"] - _num(h.get("freight_charge"))) <= 1.0:
@@ -180,6 +192,19 @@ def apply_charge_read(h: dict, data: dict) -> tuple[bool, list[str]]:
         src.pop("_line_charges", None)                   # misread rows must not be compared line by line
     notes = [f"Charges: freight {tot['freight']:,.2f}, packing {tot['packing']:,.2f} + insurance {tot['insurance']:,.2f} "
              f"({'worked out from each line: Amount - Material - Freight' if from_lines else 'worked out from the total row: Amount - Material - Freight' if from_total else 'from the invoice total row'})"]
+    # One item line: its value is the Material Amount, not the right-most Amount (which already includes the charges)
+    if total_ok and lines and len(lines) == 1 and abs(_num(lines[0].get("amount")) - material) > 1.0:
+        l, rate = lines[0], _num(lines[0].get("rate"))
+        fits = lambda q: q > 0 and rate > 0 and abs(q * rate - material) <= max(1.0, 0.002 * material)
+        qty = next((q for q in (_num(data.get("total_quantity_kg")), _num(rows[0].get("quantity_kg")) if len(rows) == 1 else 0.0,
+                                _num(l.get("quantity")), round(material / rate) if rate else 0.0) if fits(q)), 0.0)
+        l["amount"] = material
+        if qty:
+            l["quantity"] = qty
+            (src.get("_review") or {}).pop("lines", None)
+            if src.get("_line_charges"):
+                src["_line_charges"][0]["qty"] = qty
+            notes.append(f"Line 1: value {material:,.2f} (Material Amount), quantity {qty:g}")
     if total_ok:
         h["subtotal"], src["subtotal"] = amount, "VISION_CHARGES"
         igst, grand = _num(data.get("igst")), _num(data.get("grand_total"))
