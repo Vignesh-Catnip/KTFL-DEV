@@ -225,6 +225,7 @@ def _regstin_by_model(vlm, path, h: dict, buyer_prefixes: tuple[str, ...], filen
         pick = next((f["gstin"] for f in found if f["role"] == "seller" and f["gstin"] in sellers),
                     sellers[0] if len(sellers) == 1 else "")
         if pick:
+            h["_page_turn"] = turn           # the page reads at this angle: later crops start here
             break
     if pick:
         log.info("%s: GSTIN %s -> %s (header re-read)", filename, h.get("gstin"), pick)
@@ -419,7 +420,8 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
         from .rawcharges import apply_charge_read             # raw material: read the charge columns once more, focused
         cnotes: list[str] = []
         proven = False
-        for turn in (0, 90, 270):          # item table enlarged; a sideways scan is also tried turned both ways
+        first_turn = h.get("_page_turn", 0)
+        for turn in sorted((0, 90, 270), key=lambda t: t != first_turn):   # item table enlarged; known angle first
             try:
                 pics = pdfio.band_images(path, 0.30, 0.80, 3200, rotate=turn)[:1]
                 ok, notes_c = apply_charge_read(h, vlm.read_charges(pics), lines)
