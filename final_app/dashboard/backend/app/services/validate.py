@@ -427,6 +427,15 @@ def validate(h: dict, lines: list[dict]) -> dict:
             i["severity"] = RECON
             i["message"] += f" ({int(h['completeness'] * 100)}% of the invoice was read - please complete it)"
 
+    # Raw material: PO, GRN, lines and freight / packing all agree with SAP -> reading doubts do not hold the invoice
+    open_ = [i for i in iss if i["severity"] in (BLOCK, RECON)]
+    bad_gstin = any(i["code"] == "GSTIN_CHECKSUM" for i in open_)
+    soft = lambda i: (i["code"] in ("GSTIN_CHECKSUM", "LOW_CONFIDENCE") or (i["code"] == "TAX_TYPE_MISMATCH" and bad_gstin)
+                      or (i["code"] == "EXTRACTION_REVIEW" and i.get("field") == "lines"))
+    if h.get("_sap_charges_matched") and h.get("sap_checked") and h.get("grn_in_sap") and all(soft(i) for i in open_):
+        for i in open_:
+            i["severity"] = WAIVED
+
     blocked = any(i["severity"] == BLOCK for i in iss)
     recon = any(i["severity"] == RECON for i in iss)
     queue = QUEUE_BLOCKED if blocked else (QUEUE_RECONCILE if recon else QUEUE_MATCHED)
