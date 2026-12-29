@@ -106,7 +106,7 @@ def pending_count(db, mode: str | None = None) -> int:
         cond = or_(cond, Invoice.miro_status == "CHECKED",
                    (Invoice.miro_status == "FAILED") & (func.coalesce(Invoice.miro_attempts, 0) < 3))
     # any PO series: what may be processed is decided by the PO document type (EKKO.BSART) at extraction
-    q = select(Invoice).where(Invoice.status == "MATCHED", Invoice.queue == "MATCHED", cond)
+    q = select(Invoice).where(Invoice.status == "MATCHED", Invoice.queue == "MATCHED", Invoice.pushed_at.is_not(None), cond)
     n = 0
     checked: dict[int, datetime] = {}
     if mode == "CHECK":
