@@ -146,6 +146,7 @@ def check_sap_charges(gw, h: dict, snap: dict) -> list[str]:
             notes.append(f"{label} {inv_amt:,.2f} matches SAP (EKBZ) {sap[key]:,.2f}")
         else:
             mismatch(key, f"{label}: invoice {inv_amt:,.2f} vs SAP (EKBZ) {sap[key]:,.2f}", inv_amt, sap[key])
+    h["_sap_charges_matched"] = bool(sap["items"]) and abs(inv_f - sap["freight"]) <= tol and abs(inv_p - sap["packing"]) <= tol
     # line by line against EKBZ DMBTR (ZFEQ = freight, ZPKQ = packing + insurance) - only while the invoice lines
     # still add up to the header (not after a manual edit). A line is paired with the SAP item having the same amounts.
     rows = (h.get("field_sources") or {}).get("_line_charges") or []
