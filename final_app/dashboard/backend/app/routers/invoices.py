@@ -176,6 +176,7 @@ def edit(invoice_id: int, body: dict, db: Session = Depends(get_db),
         db.rollback()
         raise HTTPException(409, "Another invoice with the same invoice number and PO already exists")
 
+    inv.pushed_by = inv.pushed_at = None          # an edited invoice must be pushed again
     recheck_invoice(db, inv, actor=user.username, manual_fields=set(changes), action="EDITED")
     if line_before:
         audit(db, "LINES_EDITED", inv.id, {"before": line_before, "lines": {str(k): v for k, v in line_changes.items()}}, user.username)
