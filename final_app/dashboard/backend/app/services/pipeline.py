@@ -214,13 +214,18 @@ def _regstin_by_model(vlm, path, h: dict, buyer_prefixes: tuple[str, ...], filen
     from .textutil import gstin_ok
     if gstin_ok(h.get("gstin") or "") or not hasattr(vlm, "read_seller_gstins"):
         return
-    try:
-        found = vlm.read_seller_gstins(pdfio.band_images(path, 0.0, 0.45))
-    except Exception:
-        log.exception("%s: GSTIN re-read failed", filename)
-        return
-    sellers = [f["gstin"] for f in found if not any(f["gstin"].startswith(p) for p in buyer_prefixes)]
-    pick = next((f["gstin"] for f in found if f["role"] == "seller" and f["gstin"] in sellers), sellers[0] if len(sellers) == 1 else "")
+    pick = ""
+    for turn in (0, 90, 270):                # a sideways scan: the header is also read turned both ways
+        try:
+            found = vlm.read_seller_gstins(pdfio.band_images(path, 0.0, 0.45, rotate=turn))
+        except Exception:
+            log.exception("%s: GSTIN re-read failed", filename)
+            return
+        sellers = [f["gstin"] for f in found if gstin_ok(f["gstin"]) and not any(f["gstin"].startswith(p) for p in buyer_prefixes)]
+        pick = next((f["gstin"] for f in found if f["role"] == "seller" and f["gstin"] in sellers),
+                    sellers[0] if len(sellers) == 1 else "")
+        if pick:
+            break
     if pick:
         log.info("%s: GSTIN %s -> %s (header re-read)", filename, h.get("gstin"), pick)
         h.setdefault("evidence_notes", []).append(f"GSTIN {h.get('gstin') or '(empty)'} -> {pick} (header re-read)")
@@ -417,7 +422,7 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
         for turn in (0, 90, 270):          # item table enlarged; a sideways scan is also tried turned both ways
             try:
                 pics = pdfio.band_images(path, 0.30, 0.80, 3200, rotate=turn)[:1]
-                ok, notes_c = apply_charge_read(h, vlm.read_charges(pics))
+                ok, notes_c = apply_charge_read(h, vlm.read_charges(pics), lines)
             except Exception:
                 log.exception("%s: charge column read failed (turned %s)", filename, turn)
                 continue
