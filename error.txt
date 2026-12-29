@@ -19,3 +19,47 @@ DMBTR
 4412.40
 10159.20
 6344.40
+
+
+
+(venv) C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend>uvicorn app.main:app --host 0.0.0.0 --port 7000
+←[32mINFO←[0m:     Started server process [←[36m35100←[0m]
+←[32mINFO←[0m:     Waiting for application startup.
+2026-12-29 15:19:41,434 INFO clearmatch: GST master loaded: 61 codes
+2026-12-29 15:19:41,461 INFO clearmatch: Document type master: 0 rows added
+2026-12-29 15:19:41,476 INFO clearmatch.worker: PDF folders: {'input': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\Input-pdf', 'processing': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\processing', 'output': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\output', 'exception': 'C:\\Users\\ckts00126\\Desktop\\KTFL-EXTRACTION\\final_app\\exception'}
+2026-12-29 15:19:41,498 INFO clearmatch.robot: robot: processes PO series 51 / 61 / 83 (code version with subcontract support)
+2026-12-29 15:19:41,541 INFO clearmatch.robot: Robot ready (mode CHECK, folder C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\robot_framework\miro_robot)
+←[32mINFO←[0m:     Application startup complete.
+←[32mINFO←[0m:     Uvicorn running on ←[1mhttp://0.0.0.0:7000←[0m (Press CTRL+C to quit)
+←[32mINFO←[0m:     10.7.11.24:59613 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-29 15:19:43,121 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:59614 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:59634 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:59635 - "←[1mGET /api/auth/me HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:59638 - "←[1mGET /api/invoices?page=1&size=25 HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:59636 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:59639 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:59641 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-29 15:19:47,095 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:59637 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-29 15:19:48,113 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:59644 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:59681 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-29 15:20:03,172 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:59683 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:59708 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-29 15:20:17,915 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:59709 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:59735 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-29 15:20:32,920 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:59736 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:59763 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-29 15:20:47,926 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:59764 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:59785 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-29 15:21:03,187 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+←[32mINFO←[0m:     10.7.11.24:59786 - "←[1mGET /api/health HTTP/1.1←[0m" ←[32m200 OK←[0m
+←[32mINFO←[0m:     10.7.11.24:59806 - "←[1mGET /api/stats HTTP/1.1←[0m" ←[32m200 OK←[0m
+2026-12-29 15:21:32,978 INFO httpx: HTTP Request: GET http://localhost:11434/api/tags "HTTP/1.1 200 OK"
+(venv) C:\Users\ckts00126\Desktop\KTFL-EXTRACTION\final_app\dashboard\backend>2
