@@ -144,6 +144,7 @@ def apply_charge_read(h: dict, data: dict) -> tuple[bool, list[str]]:
     amount, material = _num(data.get("total_amount")), _num(data.get("total_material"))
     src = h.setdefault("field_sources", {})
     src["_charge_read"] = {"total": tot, "rows": sums, "material": material, "amount": amount}     # seen in the CSV export
+    from_total = False
     rows_ok = bool(rows) and all(abs(sums[k] - tot[k]) <= 1.0 for k in tot)
     total_ok = bool(amount and material) and abs(material + sum(tot.values()) - amount) <= 1.0
     # Line proof from the invoice's own columns: line Amount - Material - Freight = that line's packing + insurance.
@@ -159,6 +160,15 @@ def apply_charge_read(h: dict, data: dict) -> tuple[bool, list[str]]:
         rows = [dict(r, packing=v, insurance=0) for r, v in zip(rows, proof)]
         tot["packing"], tot["insurance"] = round(sum(proof), 2), 0.0
         rows_ok = True
+    # Total proof: packing digits unreadable, but Material (= the item lines already read), Freight and Amount are
+    # printed and agree with the first read -> Amount - Material - Freight = packing + insurance of the invoice.
+    if not (rows_ok or (tot["packing"] and total_ok)):
+        lines_sum = round(sum(_num(l.get("amount")) for l in h.get("lines") or []), 2)
+        rest = round(amount - material - tot["freight"], 2) if amount and material else 0.0
+        if rest > 0 and tot["freight"] and abs(material - lines_sum) <= 1.0 \
+                and abs(tot["freight"] - _num(h.get("freight_charge"))) <= 1.0:
+            tot["packing"], tot["insurance"], rows = rest, 0.0, []
+            total_ok = from_total = True
     if not tot["packing"] or not (rows_ok or total_ok):
         return False, [f"Charge columns re-read not proven (total row {tot}, item rows {sums}) - please verify"]
     h["freight_charge"] = tot["freight"]
@@ -169,7 +179,7 @@ def apply_charge_read(h: dict, data: dict) -> tuple[bool, list[str]]:
     else:
         src.pop("_line_charges", None)                   # misread rows must not be compared line by line
     notes = [f"Charges: freight {tot['freight']:,.2f}, packing {tot['packing']:,.2f} + insurance {tot['insurance']:,.2f} "
-             f"({'worked out from each line: Amount - Material - Freight' if from_lines else 'from the invoice total row'})"]
+             f"({'worked out from each line: Amount - Material - Freight' if from_lines else 'worked out from the total row: Amount - Material - Freight' if from_total else 'from the invoice total row'})"]
     if total_ok:
         h["subtotal"], src["subtotal"] = amount, "VISION_CHARGES"
         igst, grand = _num(data.get("igst")), _num(data.get("grand_total"))
