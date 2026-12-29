@@ -412,17 +412,21 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
     if hasattr(vlm, "read_charges") and any(float(h.get(k) or 0) > 0 for k in
                                             ("freight_charge", "loading_packing_charge", "insurance_charge")):
         from .rawcharges import apply_charge_read             # raw material: read the charge columns once more, focused
-        for crop in (True, False):                            # the item table enlarged first, then the whole page
+        cnotes: list[str] = []
+        proven = False
+        for turn in (0, 90, 270):          # item table enlarged; a sideways scan is also tried turned both ways
             try:
-                pics = pdfio.band_images(path, 0.30, 0.80, 3200)[:1] if crop else images[:1]
+                pics = pdfio.band_images(path, 0.30, 0.80, 3200, rotate=turn)[:1]
+                ok, notes_c = apply_charge_read(h, vlm.read_charges(pics))
             except Exception:
-                log.exception("%s: table crop failed", filename)
+                log.exception("%s: charge column read failed (turned %s)", filename, turn)
                 continue
-            ok, cnotes = apply_charge_read(h, vlm.read_charges(pics))
-            log.info("%s: charge columns (%s) %s %s", filename, "table crop" if crop else "full page",
-                     h["field_sources"].get("_charge_read"), "accepted" if ok else "not proven")
-            if ok:
-                break
+            log.info("%s: charge columns (turned %s) %s %s", filename, turn, h["field_sources"].get("_charge_read"),
+                     "accepted" if ok else "not proven")
+            if ok or not proven:
+                cnotes, proven = notes_c, proven or ok
+            if ok and h["field_sources"].get("_line_charges"):
+                break                       # proven line by line - nothing more to gain
         h.setdefault("evidence_notes", []).extend(cnotes)
 
     step("Checking SAP")
