@@ -412,7 +412,18 @@ def process_pdf(db: Session, path: str | Path, filename: str | None = None, *,
     if hasattr(vlm, "read_charges") and any(float(h.get(k) or 0) > 0 for k in
                                             ("freight_charge", "loading_packing_charge", "insurance_charge")):
         from .rawcharges import apply_charge_read             # raw material: read the charge columns once more, focused
-        h.setdefault("evidence_notes", []).extend(apply_charge_read(h, vlm.read_charges(images[:1])))
+        for crop in (True, False):                            # the item table enlarged first, then the whole page
+            try:
+                pics = pdfio.band_images(path, 0.30, 0.80, 3200)[:1] if crop else images[:1]
+            except Exception:
+                log.exception("%s: table crop failed", filename)
+                continue
+            ok, cnotes = apply_charge_read(h, vlm.read_charges(pics))
+            log.info("%s: charge columns (%s) %s %s", filename, "table crop" if crop else "full page",
+                     h["field_sources"].get("_charge_read"), "accepted" if ok else "not proven")
+            if ok:
+                break
+        h.setdefault("evidence_notes", []).extend(cnotes)
 
     step("Checking SAP")
     notes = check_against_sap(db, h, lines, gateway)
