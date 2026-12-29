@@ -72,13 +72,15 @@ def page_images(path: str | Path, start: int, stop: int) -> list[str]:
     return out
 
 
-def band_images(path: str | Path, y0: float, y1: float, width_px: int = 2400) -> list[str]:
+def band_images(path: str | Path, y0: float, y1: float, width_px: int = 2400, rotate: int = 0) -> list[str]:
     """A horizontal band (fractions of the page height) of the invoice pages at high resolution, base64 images."""
     cfg = get_settings()
     out = []
     with _open(path) as doc:
         for i in range(min(doc.page_count, cfg.main_pages)):
             pg = doc[i]
+            if rotate:                                       # in memory only - the stored file is not changed
+                pg.set_rotation((pg.rotation + rotate) % 360)
             r = pg.rect
             clip = pymupdf.Rect(0, r.height * y0, r.width, r.height * y1)
             z = max(cfg.image_zoom, width_px / r.width)
