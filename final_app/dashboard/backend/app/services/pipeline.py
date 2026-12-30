@@ -131,6 +131,20 @@ def _reconcile_amounts(h: dict, lines: list[dict]) -> list[str]:
                 h["total_tax"] = round(tax, 2)
                 notes.append(f"Seller state {seller} is not {buyer}: tax {tax:,.2f} is IGST (was read as CGST / SGST)")
                 break
+    # Raw material: the Material Amount was read as the taxable value. When material + freight + packing + insurance +
+    # tax is exactly the printed total, the invoice itself proves the taxable value - no second model read is needed.
+    from .rawcharges import charges_total
+    charges, base = charges_total(h), f("subtotal")
+    if total > 0 and base > 0 and charges > 0 and not _totals_ok(h):
+        tax_now, taxable = f("cgst") + f("sgst") + f("igst"), round(base + charges, 2)
+        rate = tax_now / taxable * 100
+        if tax_now > 1 and abs(taxable + tax_now + f("round_off") + other - total) <= 2.0 \
+                and snap_gst_rate(rate) in GST_STANDARD_RATES and abs(snap_gst_rate(rate) - rate) <= 0.4:
+            h["subtotal"], h["total_tax"] = taxable, round(tax_now, 2)
+            h["gst_rate_percent"] = snap_gst_rate(rate)
+            h.setdefault("field_sources", {})["subtotal"] = "CHARGES_VERIFIED"
+            notes.append(f"Taxable value {base:,.2f} -> {taxable:,.2f}: material + charges {charges:,.2f} + tax = printed total {total:,.2f}")
+            sub = taxable
     rows = round(sum(float(l.get("amount") or 0) for l in lines or []), 2)
     tax = f("cgst") + f("sgst") + f("igst")
     extra = f("round_off") + other
@@ -157,6 +171,12 @@ def _second_read_totals(vlm, path, h: dict, filename: str, lines: list[dict] | N
         return
     cand = dict(h)
     cand.update({k: t.get(k, 0.0) for k in ("subtotal", "cgst", "sgst", "igst", "round_off", "other_charges", "total")})
+    # never accept a re-read that contradicts the item rows when the rows back the first read (misread box, e.g. 71,84,907 -> 1,74,30,000)
+    rows = sum(float(l.get("amount") or 0) for l in lines or [])
+    near = lambda v: rows > 0 and abs(float(v or 0) - rows) <= rows * 0.05
+    if near(h.get("subtotal")) and not near(cand["subtotal"]):
+        log.info("%s: totals re-read ignored (%s does not agree with the item rows %.2f)", filename, cand["subtotal"], rows)
+        return
     if _totals_ok(cand) and not (suspicious and _totals_suspicious(cand, lines or [])):
         log.info("%s: amounts re-read from the totals box (%s -> %s)", filename,
                  (h.get("subtotal"), h.get("total")), (cand["subtotal"], cand["total"]))
