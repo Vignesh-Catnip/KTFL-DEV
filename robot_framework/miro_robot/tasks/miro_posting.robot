@@ -71,6 +71,7 @@ Process Single Requeue
     FOR    ${invoice}    IN    @{invoices}
         Process One Invoice    ${invoice}
     END
+    Stay Open Then Close SAP
 
 Run Invoice Loop
     [Documentation]    Normal run: process all MATCHED invoices.
@@ -87,6 +88,21 @@ Run Invoice Loop
     FOR    ${invoice}    IN    @{invoices}
         Process One Invoice    ${invoice}
     END
+    Stay Open Then Close SAP
+
+Stay Open Then Close SAP
+    [Documentation]    Wait MIRO_IDLE_CLOSE_MINUTES (default 5) for new invoices with SAP open. New ones are
+    ...    processed in the same session; none = SAP is closed completely and the robot ends.
+    WHILE    ${TRUE}    limit=NONE
+        ${invoices}=    Wait For New Invoices
+        IF    not ${invoices}    BREAK
+        ${ok}=    Ensure SAP Responding
+        IF    not ${ok}    Fatal Error    SAP could not be recovered - run stopped. Remaining invoices were not touched.
+        FOR    ${invoice}    IN    @{invoices}
+            Process One Invoice    ${invoice}
+        END
+    END
+    Shut Down SAP
 
 Wait And Check For Invoices
     [Documentation]    No MATCHED invoices: wait, check again, reopen SAP if any found.
