@@ -74,10 +74,10 @@ class MiroDb:
     # ------------------------------------------------------------ reading
     def pending_invoices(self, source_status: str, mode: str, max_attempts: int, limit: int,
                          invoice_id: int | None = None) -> list[dict]:
-        """MATCHED invoices that still need MIRO work in this mode.
+        """MATCHED invoices that still need MIRO work in this mode (only the ones queued for the robot: pushed_at).
 
-        CHECK mode is a dry run: it takes EVERY MATCHED invoice on every run (no reset needed),
-        except ones already saved in SAP (POSTED / PARKED) or in doubt (UNKNOWN / IN_PROGRESS)."""
+        CHECK mode is a dry run: each invoice is checked ONCE (its result is in audit_logs); it is taken again only
+        when it was changed or pushed again since."""
 
         doc_cols = self._doc_cols()
         # Optional single-invoice filter (used when dashboard re-queues one invoice)
@@ -85,11 +85,14 @@ class MiroDb:
         # Only PO series 51 / 61 (material) and 83 (subcontract) are processed (anything else is an exception, never touched by the robot)
         id_filter += " AND (po_number LIKE '51%%' OR po_number LIKE '61%%' OR po_number LIKE '83%%')"
 
-        pushed_filter = "" if invoice_id is not None else "AND pushed_at IS NOT NULL"    # only after Push to SAP MIRO
+        pushed_filter = "" if invoice_id is not None else "AND pushed_at IS NOT NULL"
+        checked_filter = "" if invoice_id is not None else """AND NOT EXISTS (
+                   SELECT 1 FROM audit_logs a WHERE a.invoice_id = invoices.id AND a.action LIKE 'MIRO_CHECK_%%'
+                      AND a.created_at >= COALESCE(invoices.updated_at, '-infinity'::timestamptz) - INTERVAL '3 seconds')"""
         if mode == "CHECK":
             sql = f"""
             SELECT id, invoice_number, invoice_date, po_number, grn_number, vendor, vendor_code,
-                   currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
+                   updated_at, currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
 
                    COALESCE(miro_status, '') AS miro_status, COALESCE(miro_attempts, 0) AS miro_attempts
               FROM invoices
@@ -97,6 +100,7 @@ class MiroDb:
                AND COALESCE(miro_status, '') NOT IN ('POSTED', 'PARKED', 'UNKNOWN', 'IN_PROGRESS')
                {id_filter}
                {pushed_filter}
+               {checked_filter}
              ORDER BY id
              LIMIT %(lim)s"""
             with self._cur() as cur:
@@ -109,7 +113,7 @@ class MiroDb:
                                              # dashboard "Re-queue" (which clears the status) sends it back. CHECKED is re-picked in PARK/POST.
         sql = f"""
             SELECT id, invoice_number, invoice_date, po_number, grn_number, vendor, vendor_code,
-                   currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
+                   updated_at, currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
                    COALESCE(miro_status, '') AS miro_status, COALESCE(miro_attempts, 0) AS miro_attempts
               FROM invoices
              WHERE status = %(st)s
