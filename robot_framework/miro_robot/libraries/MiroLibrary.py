@@ -24,7 +24,7 @@ from miro.db import MiroDb                         # noqa: E402
 from miro.matching import (MiroDataError, extract_journal_number, is_duplicate_message, is_subcontract, plan_hsn, plan_selection,   # noqa: E402
                            with_default_hsn)   # noqa: E402
 from miro.miro_screen import MiroScreen, connect_sap       # noqa: E402
-from miro.sapgui import (SapError, SapTimeoutError, SapWatchdog, dismiss_crash_dialogs, kill_sap,   # noqa: E402
+from miro.sapgui import (SapError, SapLogonError, SapTimeoutError, SapWatchdog, dismiss_crash_dialogs, kill_sap,   # noqa: E402
                          sap_not_responding)
 
 
@@ -84,6 +84,8 @@ class MiroLibrary:
         self._no_retry = False
         self._sap_timeout = False
         self._plan = None
+        self._done: set = set()             # (id, updated_at) already taken in this run - never twice
+        self._started = time.time()
         self._run_stats = {"CHECKED": 0, "PARKED": 0, "POSTED": 0, "REVIEW": 0,
                            "FAILED": 0, "UNKNOWN": 0, "SKIPPED": 0}
 
@@ -116,10 +118,54 @@ class MiroLibrary:
         rows = self.db.pending_invoices(self.cfg.source_status, self.cfg.mode,
                                         self.cfg.max_attempts, self.cfg.batch_limit,
                                         invoice_id=invoice_id)
+        rows = [r for r in rows if self._key(r) not in self._done]
         logger.info(f"{len(rows)} invoice(s) with status {self.cfg.source_status} waiting for MIRO"
                     + (f" (invoice_id={invoice_id})" if invoice_id else ""),
                     also_console=True)
         return rows
+
+    @staticmethod
+    def _key(invoice) -> tuple:
+        return int(invoice["id"]), str(invoice.get("updated_at") or "")
+
+    @keyword("Wait For New Invoices")
+    def wait_for_new(self) -> list:
+        """SAP stays open and idle: look for new invoices for MIRO_IDLE_CLOSE_MINUTES. Empty list = time to close SAP."""
+        minutes = self.cfg.idle_close_minutes
+        if self.cfg.sap_backend != "gui" or minutes <= 0:
+            return []
+        if time.time() - self._started > 90 * 60:       # the dashboard stops a run after 120 minutes: end before that
+            return []
+        logger.console(f"No more invoices - waiting {minutes:g} minute(s) before closing SAP")
+        deadline = time.time() + minutes * 60
+        while time.time() < deadline:
+            time.sleep(min(10.0, max(0.1, deadline - time.time())))
+            rows = self.db.pending_invoices(self.cfg.source_status, self.cfg.mode,
+                                            self.cfg.max_attempts, self.cfg.batch_limit)
+            rows = [r for r in rows if self._key(r) not in self._done]
+            if rows:
+                logger.info(f"{len(rows)} new invoice(s) - SAP is still open", also_console=True)
+                return rows
+        return []
+
+    @keyword("Shut Down SAP")
+    def shut_down_sap(self):
+        """Nothing came in for the idle time: close SAP completely (SAP left open overnight crashes the next day)."""
+        if self.cfg.sap_backend != "gui" or self.cfg.idle_close_minutes <= 0:
+            return
+        wd = getattr(self, "_watchdog", None)
+        if wd is not None:
+            wd.stop()
+        try:
+            from miro.miro_screen import close_sap
+            close_sap(self.sap)
+        except Exception as exc:
+            logger.warn(f"SAP close: {exc}")
+        self.sap, self.miro = None, None
+        if kill_sap():
+            logger.info("SAP Logon / SAP GUI closed completely", also_console=True)
+        else:
+            logger.warn("SAP processes are still running after the close")
 
     @keyword("Has Pending Invoices")
     def has_pending(self) -> bool:
@@ -151,7 +197,17 @@ class MiroLibrary:
     @keyword("Connect To SAP")
     @_track
     def connect_to_sap(self):
-        self.sap = connect_sap(self.cfg)
+        try:
+            self.sap = connect_sap(self.cfg)
+        except SapLogonError:
+            raise                                      # wrong password / locked user: never try twice
+        except Exception as exc:
+            if not (self.cfg.sap_hard_restart and self.cfg.sap_backend == "gui"):
+                raise
+            logger.warn(f"SAP did not open ({exc}) - closing SAP completely and opening it again")
+            kill_sap()
+            time.sleep(3)
+            self.sap = connect_sap(self.cfg)
         self.sap.say = self._say
         self.miro = MiroScreen(self.sap, self.cfg)
         self._start_watchdog()
@@ -181,6 +237,7 @@ class MiroLibrary:
         self._sel_txt = ""
         if self.miro:
             self.miro.log = []
+        self._done.add(self._key(invoice))
         ok = self.db.claim(int(invoice["id"]), self.cfg.mode, self.cfg.max_attempts)
         if not ok:
             self._run_stats["SKIPPED"] += 1
