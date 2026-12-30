@@ -41,6 +41,7 @@ _thread: threading.Thread | None = None
 _stopped_by_user = False
 _fail_streak = 0                 # consecutive runs that did nothing (SAP / robot not usable)
 _backoff_until = 0.0             # automatic starts wait until then; "Run robot now" ignores it
+_idle_set: list | None = None    # waiting invoices for which the robot found nothing to do
 
 
 def now() -> datetime:
@@ -95,7 +96,7 @@ def robot_mode() -> str:
     return os.environ.get("MIRO_MODE", "CHECK").upper()
 
 
-def pending_count(db, mode: str | None = None) -> int:
+def _waiting(db, mode: str | None = None) -> list[tuple]:
     """Matched invoices the robot still has to handle in the current mode.
     CHECK mode (dry run) never writes invoices.miro_status - its result is only in audit_logs (MIRO_CHECK_*).
     An invoice that already has such a result (and was not changed since) is NOT waiting, so a restart of the
@@ -103,11 +104,12 @@ def pending_count(db, mode: str | None = None) -> int:
     mode = mode or robot_mode()
     cond = or_(Invoice.miro_status.is_(None), Invoice.miro_status == "")
     if mode != "CHECK":
-        cond = or_(cond, Invoice.miro_status == "CHECKED",
-                   (Invoice.miro_status == "FAILED") & (func.coalesce(Invoice.miro_attempts, 0) < 3))
-    # any PO series: what may be processed is decided by the PO document type (EKKO.BSART) at extraction
-    q = select(Invoice).where(Invoice.status == "MATCHED", Invoice.queue == "MATCHED", Invoice.pushed_at.is_not(None), cond)
-    n = 0
+        cond = or_(cond, Invoice.miro_status == "CHECKED")        # FAILED waits for "Re-queue", like in the robot
+    # exactly what the robot itself picks (miro/db.py): PO series 51 / 61 / 83, queued for the robot
+    series = or_(*[Invoice.po_number.like(f"{p}%") for p in ("51", "61", "83")])
+    q = select(Invoice).where(Invoice.status == "MATCHED", Invoice.queue == "MATCHED", Invoice.pushed_at.is_not(None),
+                              series, cond).order_by(Invoice.id)
+    found: list[tuple] = []
     checked: dict[int, datetime] = {}
     if mode == "CHECK":
         for inv_id, at in db.execute(select(AuditLog.invoice_id, func.max(AuditLog.created_at)).where(
@@ -122,8 +124,21 @@ def pending_count(db, mode: str | None = None) -> int:
             u = (u if u.tzinfo else u.replace(tzinfo=timezone.utc)) if u else None
             if u is None or u <= a + timedelta(seconds=3):
                 continue                                          # already dry-run checked, unchanged since
-        n += 1
-    return n
+        found.append((inv.id, str(inv.updated_at), str(inv.pushed_at)))
+    return found
+
+
+def pending_count(db, mode: str | None = None) -> int:
+    return len(_waiting(db, mode))
+
+
+def _auto_start(reason: str) -> None:
+    """Automatic start: only when a matched invoice is really waiting. No invoice = no robot run, no log."""
+    with session_factory()() as db:
+        waiting = _waiting(db)
+    if not waiting or waiting == _idle_set:
+        return
+    log.info("%d matched invoice(s) waiting - starting robot: %s", len(waiting), trigger("AUTO", reason))
 
 
 # ------------------------------------------------------------------------------ status / start
@@ -273,8 +288,10 @@ def _summarise(db, started: datetime) -> dict:
 
 
 def _execute(run_id: int, by: str | None, requeue_invoice_id: int | None = None) -> None:
-    global _running_id, _rerun, _proc, _stopped_by_user
+    global _running_id, _rerun, _proc, _stopped_by_user, _idle_set
     cfg = get_settings()
+    with session_factory()() as db:
+        waiting_before = _waiting(db)
     root, _ = robot_paths()
     log_dir = Path(cfg.robot_log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -358,10 +375,15 @@ def _execute(run_id: int, by: str | None, requeue_invoice_id: int | None = None)
         log.exception("folder sweep after the robot run failed")
     log.info("robot run %s ended: %s exit=%s summary=%s error=%s log=%s", run_id, status_, code, run.summary, error, log_file)
     _note_outcome(status_, run.summary or {}, requeue_invoice_id)
+    if requeue_invoice_id is None:
+        _idle_set = waiting_before if status_ == "DONE" and not run.summary and waiting_before else None
+        if _idle_set:
+            log.warning("robot found nothing to do for invoice id(s) %s - no automatic start until they change",
+                        [w[0] for w in _idle_set])
     with _lock:
         again, _rerun, _running_id = _rerun, False, None
     if again:
-        trigger(by, "AUTO")
+        _auto_start("AUTO")
 
 
 def _note_outcome(status_: str, summary: dict, requeue_invoice_id: int | None) -> None:
@@ -403,8 +425,7 @@ def _loop() -> None:
         elif due and now_t >= due and _running_id is None:
             _auto_due = None
             try:
-                r = trigger("AUTO", "AUTO")
-                log.info("auto-start robot (event): %s", r)
+                _auto_start("AUTO")
             except Exception:
                 log.exception("auto start failed (event)")
 
@@ -414,13 +435,7 @@ def _loop() -> None:
             cfg = get_settings()
             if cfg.robot_enabled and cfg.robot_auto_run and configured()[0]:
                 try:
-                    with session_factory()() as db:
-                        waiting = pending_count(db)
-                    if waiting > 0:
-                        log.info("Periodic check: %d matched invoice(s) waiting — starting robot", waiting)
-                        log.info("periodic robot start: %s", trigger("AUTO", "AUTO_PERIODIC"))
-                    else:
-                        log.debug("Periodic check: no matched invoices waiting")
+                    _auto_start("AUTO_PERIODIC")
                 except Exception:
                     log.exception("periodic matched-invoice check failed")
 
