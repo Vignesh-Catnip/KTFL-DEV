@@ -12,15 +12,29 @@ from sqlalchemy import select
 
 from ..config import get_settings
 from ..database import session_factory
-from ..models import Job
+from ..models import Invoice, Job
 from .persist import audit
 from . import pdfio, robot, workflow
 from .pipeline import process_pdf
+from .textutil import is_service_po
 
 log = logging.getLogger("clearmatch.worker")
 _stop = threading.Event()
 _threads: list[threading.Thread] = []
 _wake = threading.Event()
+
+
+def _auto_push(db, invoice_id: int | None) -> None:
+    """Matched straight from extraction -> queued for the MIRO robot. Reconciliation invoices still need
+    edit + "Push to SAP MIRO" (an edit clears pushed_at)."""
+    inv = db.get(Invoice, invoice_id) if invoice_id else None
+    if inv is None or inv.status != "MATCHED" or inv.queue != "MATCHED" or inv.miro_status or inv.pushed_at:
+        return
+    if is_service_po(inv.po_number or ""):
+        return
+    inv.pushed_by, inv.pushed_at = "AUTO", datetime.now(timezone.utc)
+    audit(db, "PUSHED_TO_MIRO", inv.id, {"auto": True}, "AUTO", commit=False)
+    db.commit()
 
 
 def _friendly_error(exc: Exception, raw: str) -> str:
@@ -135,6 +149,7 @@ def run_job(job_id: int) -> None:
             else:
                 workflow.safe(workflow.place_after_extraction, job, res.outcome, res.queue)  # stays in processing, or -> exception/ocr_error
             if res.outcome == "CREATED" and res.queue == "MATCHED":
+                _auto_push(db, res.invoice_id)          # no Push click for an invoice matched at extraction
                 robot.schedule_auto()                   # matched invoices go to the MIRO robot by themselves
         except Exception as exc:
             db.rollback()
