@@ -134,9 +134,10 @@ class Config:
 
     # ---- timing / output -----------------------------------------------------------------
     wait_timeout: float = 30.0
-    sap_response_timeout: float = 40.0    # SAP silent for this long -> timeout: close SAP, reopen, check, then continue
+    sap_response_timeout: float = 15.0    # SAP silent for this long -> timeout: close SAP, reopen, check, then continue
     sap_hard_restart: bool = True         # SAP frozen / "Not Responding": end SAP Logon completely and start it again (like closing SAP by hand)
-    sap_kill_seconds: float = 40.0        # SAP Logon "Not Responding" for this long -> ended by the watchdog
+    idle_close_minutes: float = 5.0       # after the last invoice wait this long for new ones, then close SAP completely (0 = off)
+    sap_kill_seconds: float = 30.0        # SAP Logon "Not Responding" for this long -> ended by the watchdog
     save_wait_timeout: float = 30.0       # the save (post / park) itself may take longer than a normal step
     poll_interval: float = 0.3
     step_delay: float = 0.0               # seconds to pause on every step (watch mode), e.g. 1.5
@@ -230,6 +231,7 @@ def load_config() -> Config:
         sap_response_timeout=_env_float("MIRO_SAP_RESPONSE_TIMEOUT", Config.sap_response_timeout),
         save_wait_timeout=_env_float("MIRO_SAVE_WAIT_TIMEOUT", Config.save_wait_timeout),
         sap_hard_restart=_env_bool("MIRO_SAP_HARD_RESTART", Config.sap_hard_restart),
+        idle_close_minutes=_env_float("MIRO_IDLE_CLOSE_MINUTES", Config.idle_close_minutes),
         sap_kill_seconds=_env_float("MIRO_SAP_KILL_SECONDS", Config.sap_kill_seconds),
         poll_interval=_env_float("MIRO_POLL_INTERVAL", Config.poll_interval),
         step_delay=_env_float("MIRO_STEP_DELAY", Config.step_delay),
