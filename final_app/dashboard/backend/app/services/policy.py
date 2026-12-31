@@ -29,11 +29,14 @@ log = logging.getLogger("clearmatch.policy")
 def invoice_type(h: dict) -> str:
     """'SUBCONTRACT' | 'SERVICE' | 'MATERIAL' (raw material = material of a RAW_MATERIAL_PLANTS plant).
     DECIDED BY THE PO DOCUMENT TYPE (EKKO.BSART via the confirmed mapping, h['invoice_type'] set by resolve_type) - whatever PO comes,
-    its document type tells which invoice it is. Only when the type cannot be read from SAP / the mapping the PO series is the fallback
-    (83 subcontract, 71/81/82 service, else material)."""
+    its document type tells which invoice it is. The PO number is NOT looked at: with a document type list loaded, a type that cannot
+    be read is handled as the plain material flow and the invoice goes to the document type exception (never posted).
+    Only an installation without any document type list still uses the PO series."""
     t = clean(h.get("invoice_type")).upper()
     if t in ("SUBCONTRACT", "SERVICE", "MATERIAL"):
         return t
+    if load_doc_type_map() is not None:
+        return "MATERIAL"
     po = clean(h.get("po_number"))
     if is_subcontract_po(po):
         return "SUBCONTRACT"
@@ -53,7 +56,7 @@ def is_raw_material_h(h: dict) -> bool:
 
 def resolve_type(gw, h: dict) -> None:
     """Reads EKKO.BSART of the PO and sets h['po_doc_type'] and h['invoice_type'] (from the mapping's 'type'). Runs BEFORE the SAP
-    enrichment so that the right flow (material / subcontract / service) is used. Unreadable -> '' (PO series fallback).
+    enrichment so that the right flow (material / subcontract / service) is used. Unreadable -> '' (document type exception).
     OVERRIDE: when BSART maps to SUBCONTRACT but EKBZ has freight/packing condition rows (ZFEQ/ZPKQ), the invoice
     is raw material → type is set to MATERIAL and h['_zsub_raw_material'] = True."""
     h["invoice_type"], h["po_doc_type"] = "", ""
