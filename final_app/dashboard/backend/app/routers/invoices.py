@@ -256,6 +256,9 @@ def sap_lookup(invoice_id: int, body: dict, db: Session = Depends(get_db),
     # Override with user-supplied values
     if "po_number" in body and body["po_number"]:
         h["po_number"] = str(body["po_number"]).strip()
+        if h["po_number"] != (inv.po_number or ""):
+            from ..services.policy import resolve_type
+            resolve_type(gw, h)                        # a newly typed PO: its document type decides the flow
     if "grn_number" in body and body["grn_number"]:
         h["grn_number"] = str(body["grn_number"]).strip()
 
