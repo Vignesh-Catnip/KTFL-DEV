@@ -449,11 +449,11 @@ def sap_enrich(gw: SapGateway | None, h: dict, lines: list[dict], allow_grn_swit
             src["po_number"] = "SAP_MSEG"
             notes.append(f"PO {old_po} (read from the invoice) does not exist in SAP - PO {new_po} taken from SAP SQL "
                          f"(GRN {h['grn_number'] or '-'} / invoice no / line items). Please verify it.")
-            if is_subcontract_po(new_po):               # 83 series: only EKBE is used from here on
-                from .rawmaterial import has_freight_packing
-                if has_freight_packing(gw, new_po):        # ZSUB + freight/packing = raw material, not subcontract
-                    h["invoice_type"], h["_zsub_raw_material"] = "MATERIAL", True
-                    return notes + enrich_raw_material(gw, h, lines, allow_grn_switch)
+            from .policy import resolve_type
+            resolve_type(gw, h)                          # the PO found in SQL: its document type decides the flow
+            if h.get("_zsub_raw_material"):              # ZSUB + freight/packing = raw material, not subcontract
+                return notes + enrich_raw_material(gw, h, lines, allow_grn_switch)
+            if _is_sub(h):                               # subcontract: only EKBE is used from here on
                 return notes + enrich_subcontract(gw, h, lines, allow_grn_switch)
     all_pos = sorted(set(sap_pos) | set(h["po_numbers_printed"]) |
                      ({h["po_number"]} if is_valid_po(h["po_number"]) else set()))
