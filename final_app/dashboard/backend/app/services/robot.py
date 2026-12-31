@@ -105,10 +105,9 @@ def _waiting(db, mode: str | None = None) -> list[tuple]:
     cond = or_(Invoice.miro_status.is_(None), Invoice.miro_status == "")
     if mode != "CHECK":
         cond = or_(cond, Invoice.miro_status == "CHECKED")        # FAILED waits for "Re-queue", like in the robot
-    # exactly what the robot itself picks (miro/db.py): PO series 51 / 61 / 83, queued for the robot
-    series = or_(*[Invoice.po_number.like(f"{p}%") for p in ("51", "61", "83")])
+    # exactly what the robot itself picks (miro/db.py): any PO, queued for the robot
     q = select(Invoice).where(Invoice.status == "MATCHED", Invoice.queue == "MATCHED", Invoice.pushed_at.is_not(None),
-                              series, cond).order_by(Invoice.id)
+                              cond).order_by(Invoice.id)
     found: list[tuple] = []
     checked: dict[int, datetime] = {}
     if mode == "CHECK":
@@ -303,6 +302,11 @@ def _execute(run_id: int, by: str | None, requeue_invoice_id: int | None = None)
         env = dict(os.environ)
         if cfg.robot_mode.strip():
             env["MIRO_MODE"] = cfg.robot_mode.strip().upper()
+        doc_types = Path(cfg.po_doc_type_file or "data/po_doc_types.json")      # one document type list for app and robot
+        if not doc_types.is_file():
+            doc_types = Path(__file__).resolve().parents[2] / doc_types
+        if doc_types.is_file():
+            env["MIRO_DOC_TYPE_FILE"] = str(doc_types.resolve())
         kw: dict = {}
         if os.name == "nt":
             kw["creationflags"] = 0x08000000                    # CREATE_NO_WINDOW
