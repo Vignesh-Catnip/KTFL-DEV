@@ -82,8 +82,6 @@ class MiroDb:
         doc_cols = self._doc_cols()
         # Optional single-invoice filter (used when dashboard re-queues one invoice)
         id_filter = "AND id = %(inv_id)s" if invoice_id is not None else ""
-        # Only PO series 51 / 61 (material) and 83 (subcontract) are processed (anything else is an exception, never touched by the robot)
-        id_filter += " AND (po_number LIKE '51%%' OR po_number LIKE '61%%' OR po_number LIKE '83%%')"
 
         pushed_filter = "" if invoice_id is not None else "AND pushed_at IS NOT NULL"
         checked_filter = "" if invoice_id is not None else """AND NOT EXISTS (
@@ -92,7 +90,7 @@ class MiroDb:
         if mode == "CHECK":
             sql = f"""
             SELECT id, invoice_number, invoice_date, po_number, grn_number, vendor, vendor_code,
-                   updated_at, currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
+                   updated_at, invoice_type, po_doc_type, currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
 
                    COALESCE(miro_status, '') AS miro_status, COALESCE(miro_attempts, 0) AS miro_attempts
               FROM invoices
@@ -113,7 +111,7 @@ class MiroDb:
                                              # dashboard "Re-queue" (which clears the status) sends it back. CHECKED is re-picked in PARK/POST.
         sql = f"""
             SELECT id, invoice_number, invoice_date, po_number, grn_number, vendor, vendor_code,
-                   updated_at, currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
+                   updated_at, invoice_type, po_doc_type, currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
                    COALESCE(miro_status, '') AS miro_status, COALESCE(miro_attempts, 0) AS miro_attempts
               FROM invoices
              WHERE status = %(st)s
