@@ -50,14 +50,16 @@ class MiroDb:
         self.conn.commit()
 
     def _doc_cols(self) -> str:
-        """', doc_type, doc_type_desc' when the dashboard has added these columns to invoices (Details-tab Doc. Type)."""
+        """', doc_type, doc_type_desc, freight_charge ...' for the optional invoices columns the dashboard has added
+        (Details-tab Doc. Type; raw material freight / loading & packing / insurance)."""
         if getattr(self, "_doc_cols_cache", None) is None:
             with self._cur() as cur:
                 cur.execute("""SELECT column_name FROM information_schema.columns
-                                WHERE table_name = 'invoices' AND column_name IN ('doc_type', 'doc_type_desc')""")
+                                WHERE table_name = 'invoices' AND column_name IN
+                                ('doc_type', 'doc_type_desc', 'freight_charge', 'loading_packing_charge', 'insurance_charge', 'service_entry_sheet', 'po_doc_type', 'invoice_type')""")
                 have = {r["column_name"] for r in cur.fetchall()}
             self.conn.commit()
-            self._doc_cols_cache = "".join(f", {c}" for c in ("doc_type", "doc_type_desc") if c in have)
+            self._doc_cols_cache = "".join(f", {c}" for c in ("doc_type", "doc_type_desc", "freight_charge", "loading_packing_charge", "insurance_charge", "service_entry_sheet", "po_doc_type", "invoice_type") if c in have)
         return self._doc_cols_cache
 
 
@@ -90,7 +92,7 @@ class MiroDb:
         if mode == "CHECK":
             sql = f"""
             SELECT id, invoice_number, invoice_date, po_number, grn_number, vendor, vendor_code,
-                   updated_at, invoice_type, po_doc_type, currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
+                   updated_at, currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
 
                    COALESCE(miro_status, '') AS miro_status, COALESCE(miro_attempts, 0) AS miro_attempts
               FROM invoices
@@ -111,7 +113,7 @@ class MiroDb:
                                              # dashboard "Re-queue" (which clears the status) sends it back. CHECKED is re-picked in PARK/POST.
         sql = f"""
             SELECT id, invoice_number, invoice_date, po_number, grn_number, vendor, vendor_code,
-                   updated_at, invoice_type, po_doc_type, currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
+                   updated_at, currency, subtotal, tax, total, gst_tax_code, sap_tax_code, plant_code, hsn_sac, tax_code, business_place{doc_cols},
                    COALESCE(miro_status, '') AS miro_status, COALESCE(miro_attempts, 0) AS miro_attempts
               FROM invoices
              WHERE status = %(st)s
