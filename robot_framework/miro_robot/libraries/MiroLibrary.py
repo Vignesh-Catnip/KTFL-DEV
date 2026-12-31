@@ -21,8 +21,8 @@ from robot.api.deco import keyword, library        # noqa: E402
 
 from miro.config import load_config                # noqa: E402
 from miro.db import MiroDb                         # noqa: E402
-from miro.matching import (MiroDataError, extract_journal_number, is_duplicate_message, is_subcontract, plan_hsn, plan_selection, wht_type,   # noqa: E402
-                           with_default_hsn)   # noqa: E402
+from miro.matching import (MiroDataError, extra_charges, extract_journal_number, is_duplicate_message, is_service, is_subcontract, plan_hsn, plan_selection,   # noqa: E402
+                           wht_type, with_default_hsn)   # noqa: E402
 from miro.miro_screen import MiroScreen, connect_sap       # noqa: E402
 from miro.sapgui import (SapError, SapLogonError, SapTimeoutError, SapWatchdog, dismiss_crash_dialogs, kill_sap,   # noqa: E402
                          sap_not_responding)
@@ -278,7 +278,7 @@ class MiroLibrary:
         and clear every other WTax code."""
         start = len(self.miro.log)
         try:
-            keep = wht_type(invoice, self.cfg.doc_type_file)
+            keep = wht_type(invoice, self.cfg.doc_type_file)      # 194Q / 194C of the PO document type (business Excel)
             self.miro.note(f"Withholding tax {keep} (PO document type {invoice.get('po_doc_type')})")
             self.miro.handle_withholding_tax(keep)
             self._check_abap(invoice, "withholding_tax")
@@ -294,7 +294,10 @@ class MiroLibrary:
         dup = self.miro.already_entered_message()
         if dup:                                                 # journal already in SAP -> no line items are read
             raise MiroDataError(f"SAP duplicate-invoice: {dup}")
-        rows = self.miro.read_rows(grn=str(invoice.get("grn_number") or ""))   # fast: heavy columns only for GRN rows
+        # service invoice: the Service Entry Sheet identifies the line (the GRN number is read too, only as a fallback hint in the log)
+        ref = str(invoice.get("service_entry_sheet") or "") if is_service(invoice) else str(invoice.get("grn_number") or "")
+        want_blank = bool(extra_charges(invoice)) and not is_service(invoice)   # freight / packing / insurance rows carry no GRN
+        rows = self.miro.read_rows(grn=ref, with_blank_ref=want_blank)          # fast: heavy columns only for the GRN rows (+ blank-ref rows when charges exist)
         # GRN value may differ from the invoice taxable value by freight etc. that is later
         # booked as unplanned delivery costs -> allow that much difference here
         plan = plan_selection(rows, invoice, self.cfg.amount_tolerance + self.cfg.max_unplanned_cost)
@@ -304,14 +307,20 @@ class MiroLibrary:
         self.miro.select_rows(plan.indexes)
         self._sel_txt = ",".join(str(i + 1) for i in plan.indexes)   # original row numbers
         if self.cfg.refresh_items:
-            old_rows = [r.index + 1 for r in plan.rows]
-            plan.rows = self.miro.refresh_items(plan.rows)          # new row numbers after Refresh
+            old_rows = [r.index + 1 for r in plan.all_rows]
+            new_rows = self.miro.refresh_items(plan.all_rows)       # new row numbers after Refresh (GRN rows + charge rows)
+            order = {r.index: i for i, r in enumerate(plan.all_rows)}      # Refresh keeps the order of the rows
+            ncharge = {r.index for r in plan.charge_rows}
+            plan.rows = [n for o, n in zip(plan.all_rows, new_rows) if o.index not in ncharge]
+            plan.charge_rows = [n for o, n in zip(plan.all_rows, new_rows) if o.index in ncharge]
             logger.info(f"Refresh: rows {old_rows} kept, other rows removed -> now rows "
-                        f"{[r.index + 1 for r in plan.rows]}", also_console=True)
+                        f"{[r.index + 1 for r in new_rows]}", also_console=True)
         self._plan = plan
-        msg = (f"Selected {len(plan.rows)} row(s) {[r.index + 1 for r in plan.rows]} for GRN "
-               f"{invoice['grn_number']} = {plan.selected_amount:,.2f} "
+        msg = (f"Selected {len(plan.rows)} row(s) {[r.index + 1 for r in plan.rows]} for "
+               f"{'Service Entry Sheet ' + str(invoice.get('service_entry_sheet')) if is_service(invoice) else 'GRN ' + str(invoice['grn_number'])} = {plan.selected_amount:,.2f} "
                f"(invoice taxable {float(invoice.get('subtotal') or 0):,.2f})")
+        if plan.charge_rows:
+            msg += f"; charge rows (no GRN) {[r.index + 1 for r in plan.charge_rows]} = {sum(r.amount for r in plan.charge_rows):,.2f}"
         if plan.other_grns:
             msg += f"; other GRNs left unselected: {plan.other_grns}"
         self.miro.note(msg)
@@ -531,15 +540,15 @@ class MiroLibrary:
         self.sap, self.miro, self._sap_timeout = None, None, False
         time.sleep(3)                                      # let SAP finish closing the window before looking for / opening one
         hard = getattr(self.cfg, "sap_hard_restart", False) and self.cfg.sap_backend == "gui"
-        for attempt in (1, 2):
-            if hard and (attempt == 2 or sap_not_responding()):
+        for attempt in (1, 2, 3):
+            if hard:                                       # SAP did not answer: always close it completely, then start it again
                 # closing one connection through a frozen SAP Logon does nothing - close SAP completely (as a person
                 # does by hand) and let get_scripting_application() start it again
                 logger.warn("SAP RECOVERY: ending SAP Logon / SAP GUI completely and starting SAP again")
                 ok = kill_sap()
                 if not ok:
                     logger.warn("some SAP processes are still running after the kill")
-                time.sleep(3)
+                time.sleep(5)                              # let Windows release SAP before it is started again
             try:
                 self.sap = connect_sap(self.cfg)
                 self.sap.say = self._say
