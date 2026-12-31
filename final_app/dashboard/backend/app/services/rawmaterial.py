@@ -34,6 +34,26 @@ def raw_plants() -> set[str]:
     return {p.strip() for p in (getattr(get_settings(), "raw_material_plants", "") or "").split(",") if p.strip()}
 
 
+# raw material is decided by the PO document type (EKKO.BSART), never by plant or PO number
+RAW_MATERIAL_DOC_TYPES = {"ZRDO", "ZRMO"}
+
+
+def is_raw_material_doc(gw, h: dict) -> bool:
+    """ZRDO / ZRMO, a ZSUB PO that carries freight / packing, or any material invoice that itself charges freight /
+    packing (it is compared with SAP rather than left unchecked)."""
+    if h.get("_zsub_raw_material"):
+        return True
+    bs = clean(h.get("po_doc_type")).upper()
+    try:
+        from .policy import fetch_bsart
+        bs = fetch_bsart(gw, clean(h.get("po_number"))) or bs
+    except Exception as exc:
+        log.warning("EKKO.BSART read failed: %s", exc)
+    if bs in RAW_MATERIAL_DOC_TYPES:
+        return True
+    return any(to_float(h.get(k)) for k in ("freight_charge", "loading_packing_charge", "insurance_charge"))
+
+
 def _is_gr(r: dict) -> bool:
     return clean(r.get("BEWTP")).upper() == "E" and clean(r.get("BWART")) == "101"
 
@@ -117,8 +137,8 @@ def freight_packing_amounts(gw, po: str, grn: str, inv: str) -> dict:
 def check_sap_charges(gw, h: dict, snap: dict) -> list[str]:
     """Raw material only: freight and packing + insurance of the invoice against EKBZ - totals and row by row.
     Nothing is multiplied: invoice values are compared with the SAP amounts. A difference -> h['sap_mismatches'] (RECONCILE)."""
-    plant = clean(h.get("plant_code"))
-    if plant and plant not in raw_plants() and not h.get("_zsub_raw_material"):
+    h["_raw_material"] = is_raw_material_doc(gw, h)
+    if not h["_raw_material"]:
         return []                                        # not a raw material invoice: EKBZ is not read
     inv_f = round(to_float(h.get("freight_charge")), 2)
     inv_p = round(to_float(h.get("loading_packing_charge")) + to_float(h.get("insurance_charge")), 2)
@@ -233,6 +253,7 @@ def enrich_raw_material(gw, h: dict, lines: list[dict], allow_grn_switch: bool =
     src = h.setdefault("field_sources", {})
     h["sap_checked"] = True
     h["sap_mismatches"], h["line_mismatches"], h["grn_ambiguous"] = [], [], []
+    h["_raw_material"] = is_raw_material_doc(gw, h)          # raw material line tolerance: by document type, not plant
     h["po_in_sap"], h["grn_in_sap"] = False, False
     h["multi_po_flag"], h["red_flag_reason"] = False, ""
     snap = {"checked_at": datetime.now(timezone.utc).isoformat(), "grn": clean(h.get("grn_number")), "po": {}, "po_items": [],
@@ -411,7 +432,7 @@ def enrich_raw_material(gw, h: dict, lines: list[dict], allow_grn_switch: bool =
         snap["po_items"] = json_safe([r for r in own if (clean(r["EBELN"]), clean(r["EBELP"])) in on_grn] or own)
         vision = [l for l in lines if l.get("source", "VISION") == "VISION"]
         if vision:
-            tol_pct = cfg.raw_line_amount_tolerance_pct if clean(h.get("plant_code")) in raw_plants() else 0.0
+            tol_pct = cfg.raw_line_amount_tolerance_pct if h.get("_raw_material") else 0.0
             h["line_mismatches"], extra = compare_lines(vision, grr, ekpo_map, merge=True, amount_tol_pct=tol_pct)
             if h["line_mismatches"]:                       # the goods receipt may hold the charges too (or not): try the other reading
                 for amounts in amount_variants(h, lines):
