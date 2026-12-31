@@ -21,7 +21,7 @@ from robot.api.deco import keyword, library        # noqa: E402
 
 from miro.config import load_config                # noqa: E402
 from miro.db import MiroDb                         # noqa: E402
-from miro.matching import (MiroDataError, extract_journal_number, is_duplicate_message, is_subcontract, plan_hsn, plan_selection,   # noqa: E402
+from miro.matching import (MiroDataError, extract_journal_number, is_duplicate_message, is_subcontract, plan_hsn, plan_selection, wht_type,   # noqa: E402
                            with_default_hsn)   # noqa: E402
 from miro.miro_screen import MiroScreen, connect_sap       # noqa: E402
 from miro.sapgui import (SapError, SapLogonError, SapTimeoutError, SapWatchdog, dismiss_crash_dialogs, kill_sap,   # noqa: E402
@@ -274,11 +274,13 @@ class MiroLibrary:
     @keyword("Fix Withholding Tax")
     @_track
     def fix_withholding_tax(self, invoice):
-        """Withholding tax tab: keep only the 194Q TDS line (PO series 51 / 61) - or only 194C for subcontract invoices
-        (PO series 83) - and clear every other WTax code."""
+        """Withholding tax tab: keep only the TDS line (194Q or 194C) of the invoice's PO document type
+        and clear every other WTax code."""
         start = len(self.miro.log)
         try:
-            self.miro.handle_withholding_tax("194C" if is_subcontract(invoice) else "194Q")
+            keep = wht_type(invoice, self.cfg.doc_type_file)
+            self.miro.note(f"Withholding tax {keep} (PO document type {invoice.get('po_doc_type')})")
+            self.miro.handle_withholding_tax(keep)
             self._check_abap(invoice, "withholding_tax")
         finally:                                        # show what the step saw / did, also when it failed
             for line in self.miro.log[start:]:
